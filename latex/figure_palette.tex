@@ -1,0 +1,31 @@
+\ifdefined\ThesisFigurePaletteLoaded\else
+\def\ThesisFigurePaletteLoaded{1}
+\definecolor{ThesisBlue}{HTML}{2463A0}
+\definecolor{ThesisOrange}{HTML}{C77518}
+\definecolor{ThesisTeal}{HTML}{238575}
+\definecolor{ThesisViolet}{HTML}{8662A6}
+\definecolor{ThesisRose}{HTML}{B5455E}
+\definecolor{ThesisInk}{HTML}{34383D}
+\definecolor{ThesisMuted}{HTML}{718096}
+\definecolor{ZoPerturbation}{HTML}{B5455E}
+\definecolor{ZoWeight}{HTML}{6B7D2C}
+\definecolor{ZoCovariance}{HTML}{8662A6}%
+\definecolor{ZoAdaptation}{HTML}{8662A6}%
+\colorlet{ThesisContextFill}{ThesisBlue!12}
+\colorlet{ThesisTargetFill}{ThesisOrange!18}
+\colorlet{ThesisPanelFill}{ThesisBlue!5}
+\colorlet{ThesisGrid}{ThesisBlue!20}
+\tikzset{
+    boydscale/.style={x=1cm,y=1cm},
+    point/.style={circle,fill=ThesisBlue,inner sep=0pt,minimum size=3.5pt},
+    convexset/.style={fill=ThesisContextFill,draw=ThesisBlue,thick},
+    primarypath/.style={thick,ThesisBlue},
+    secondarypath/.style={semithick,dashed,ThesisOrange},
+    thesis context/.style={draw=ThesisBlue,fill=ThesisContextFill},
+    thesis target/.style={draw=ThesisOrange,fill=ThesisTargetFill},
+    thesis model/.style={draw=ThesisInk,fill=ThesisInk,text=white},
+    thesis axis/.style={->,draw=ThesisMuted},
+    thesis guide/.style={draw=ThesisGrid,thin},
+    thesis sample/.style={ThesisOrange,dotted,semithick}
+}
+\fi

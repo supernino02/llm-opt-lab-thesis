@@ -1,0 +1,20 @@
+% LOCKED
+\section{Objectives and Gradient Estimators}\label{app:additional_landscapes}
+This section complements Section~\ref{sec:objective_landscapes}.
+All experiments use Qwen2.5-0.5B, and every $\pm$ is the standard deviation over the seeds.
+
+The random directions of Figures~\ref{fig:landscape_proxy_a} and~\ref{fig:landscape_pairs} use $\sigma=10^{-3}$, with the accuracy on GSM8K evaluated along 200 of the 500 directions and the correlation on COPA measured along 16 directions.
+In Figure~\ref{fig:landscape_proxy_a}, the correlations between the changes in reference log-probability and in accuracy are $0.74$ on TREC, $0.95$ on COPA and $-0.15$ on GSM8K.
+
+Table~\ref{tab:landscape_directions} reports the tie rates of Figure~\ref{fig:landscape_pairs} and the share of candidates at $\sigma=10^{-3}$ that improve on the pre-trained model.
+
+\input{parts/appendices/2_additional_results/tables/additional_landscapes/random_directions}
+
+In Figure~\ref{fig:landscape_proxy_b}, the TREC run is MeZO optimizing the cross-entropy with one antithetic pair per iteration ($\sigma=10^{-3}$, 1600 iterations on all 256 training prompts), reaching $83.4\%\pm1.0$ validation accuracy over three seeds; on GSM8K, the highlighted curve is the lowest-scoring run of Table~\ref{tab:landscape_validation_gsm8k_ce}, which reports the full sweep of ES on the GSM8K cross-entropy.
+In an earlier configuration on GSM8K using the strict answer format of Appendix~\ref{app:gsm8k_response}, where the pre-trained model is correct on $4.5\%$ of the test prompts, 25 runs of ES on the same cross-entropy raise test accuracy by up to 28 points, with a correlation of $0.84$ between the changes in accuracy and in log-probability across the runs.
+
+\input{parts/appendices/2_additional_results/tables/additional_landscapes/validation_gsm8k_ce}
+
+In Figure~\ref{fig:landscape_minibatch_a}, ES evaluates $p=32$ candidates at $\sigma=10^{-3}$ for 100 iterations on all 256 training prompts and for 400 iterations on 64 prompts; Table~\ref{tab:landscape_validation_es_minibatch} reports the final and best validation accuracies, while Figure~\ref{fig:landscape_minibatch_b} uses the strict answer format of Appendix~\ref{app:gsm8k_response}.
+
+\input{parts/appendices/2_additional_results/tables/additional_landscapes/validation_es_minibatch}

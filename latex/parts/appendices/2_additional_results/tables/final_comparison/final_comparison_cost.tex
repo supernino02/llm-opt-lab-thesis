@@ -1,0 +1,31 @@
+% LOCKED
+% Complete 12-column Table B.2 (tab:final_comparison_cost).
+\begin{table}[p]
+    \centering
+    \small
+    \setlength{\tabcolsep}{2.6pt}
+    \caption{
+        Cost of the runs, median over the seeds, for every task and model size: GPU-hours of the training.
+        The last row estimates the GPU-hours of all the runs of each setting, summing those of every method times the number of settings of its grid (Table~\ref{tab:final_comparison_grid}) plus the two additional seeds computed only on the best-performing configuration.
+    }
+    \label{tab:final_comparison_cost}
+    \begin{tabular}{@{\hspace{3pt}}c@{\hspace{6pt}}l c c c c c c c c c c c c@{\hspace{3pt}}}
+        \hline
+        & & \multicolumn{3}{c}{SNLI} & \multicolumn{3}{c}{SST-5} & \multicolumn{3}{c}{TREC} & \multicolumn{3}{c}{COPA} \\
+        \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+        & \textbf{Method} & \textbf{0.5B} & \textbf{1.5B} & \textbf{3B} & \textbf{0.5B} & \textbf{1.5B} & \textbf{3B} & \textbf{0.5B} & \textbf{1.5B} & \textbf{3B} & \textbf{0.5B} & \textbf{1.5B} & \textbf{3B} \\
+        \hline
+        \multirow{8}{*}{\rotatebox[origin=c]{90}{GPU-hours}}
+        & MeZO & 1.31 & 1.20 & 2.33 & 0.92 & 2.20 & 2.95 & 1.07 & 1.02 & 1.76 & 1.15 & 1.12 & 2.06 \\
+        & HiZOO & 3.50 & 4.82 & 3.89 & 2.46 & 5.57 & 3.09 & 2.84 & 2.94 & 3.22 & 2.32 & 3.12 & 3.54 \\
+        & s-HiZOO & 3.03 & 1.46 & 3.33 & 2.07 & 4.76 & 2.94 & 2.32 & 2.37 & 2.58 & 1.79 & 2.52 & 2.97 \\
+        & LOZO & 1.40 & 1.84 & 2.41 & 1.00 & 2.36 & 2.98 & 1.15 & 1.12 & 1.91 & 1.26 & 1.22 & 2.18 \\
+        & ES & 1.31 & 0.72 & 1.39 & 0.92 & 1.27 & 2.45 & 1.06 & 0.72 & 1.11 & 1.12 & 0.80 & 1.23 \\
+        & SNES & 1.40 & 1.74 & 1.48 & 1.00 & 2.01 & 2.63 & 1.16 & 0.84 & 1.23 & 1.21 & 0.92 & 1.46 \\
+        & Greedy & 1.42 & 0.77 & 1.45 & 1.00 & 1.36 & 2.56 & 1.16 & 0.76 & 1.14 & 1.26 & 0.84 & 1.24 \\
+        & SFT & 0.18 & 0.21 & 0.27 & 0.18 & 0.21 & 0.28 & 0.18 & 0.20 & 0.27 & 0.18 & 0.21 & 0.29 \\
+        \hline
+        & Total & 91.3 & 85.1 & 111.2 & 64.2 & 133.0 & 132.6 & 73.5 & 67.3 & 88.7 & 68.6 & 72.5 & 100.5 \\
+        \hline
+    \end{tabular}
+\end{table}

@@ -1,0 +1,28 @@
+% LOCKED
+\chapter{Experimental Results}\label{chap:experimental_results}
+In Chapter~\ref{chap:optimization_methods} we derived each zeroth-order method by analogy with first-order optimization procedures since, in expectation, finite differences and Evolution Strategies retrieve the exact direction defined by the gradient of the smoothed objective.
+In practice, however, each iteration can afford only a small number of objective evaluations ($p$ between 2 and 128 in our experiments): far fewer than the $D+1$ evaluations required to determine even a first-order local surrogate model -- as introduced in Section~\ref{subsec:local_surrogate_models} --, since for a language model we operate in the regime $p\ll D$.
+This chapter therefore tests how far the first-order analogy holds in this setting, moving from the geometry of the objective landscape around the pre-trained model, up to increasingly structured algorithms.
+
+In each section, we address a question that arises naturally along this progression:
+\begin{itemize}
+    \item \textbf{Section~\ref{sec:objective_landscapes} (Objectives and Gradient Estimators):} Is a finite-difference approximation enough to provide a direction of improvement around the pre-trained model, or can we only move at random?
+    Following the first-order setting further, is the cross-entropy a valid optimization proxy for a discontinuous accuracy metric, and how does the minibatch size shape the landscape seen by the estimator?
+    \item \textbf{Section~\ref{sec:population_size} (Population Size and Update Scaling):} Assuming that the landscape admits a usable descent direction, it is natural to ask how coarse its approximation can be: is a population as in ES really needed over the single pair of MeZO, or is a single pair already enough at a fixed evaluation budget, with ES simply averaging several noisy steps at once?
+    \item \textbf{Section~\ref{sec:peft_rlvr} (Subspace Restrictions):} When zeroth-order optimization is treated as a noisy first-order method, can the parameter-efficient techniques introduced in Section~\ref{sec:search_space_parametrization} -- which consistently improve training with backpropagated gradients -- save memory, speed up training, or reduce variance here as well, or are we dealing with a fundamentally different regime?
+    \item \textbf{Section~\ref{sec:anisotropic_perturbations} (Adaptive and Anisotropic Perturbations):} If $p$ evaluations recover a usable direction of improvement, can one extract even more information from the landscape to learn structure beyond a first-order direction -- such as a scale or a diagonal curvature preconditioner for each coordinate --, or is coordinatewise adaptation inherently out of reach when $p\ll D$?
+    \item \textbf{Section~\ref{sec:final_comparison} (Benchmarking the Methods):} Once all the methods are tuned on their own grids and given comparable budgets of evaluations, is any of them better than the others across tasks and model sizes, or does their ranking change from one setting to the next?
+\end{itemize}
+
+Each section states its claims and provides the plots that support them; the settings needed to interpret them and the supporting tables are collected in Appendix~\ref{app:additional_results}, which follows the same five-part order.
+Finally, since each configuration is evaluated over only a few random seeds, minor gaps cannot be separated from run-to-run variability: throughout the chapter, two methods are therefore said to match whenever their difference lies within the spread across seeds.
+
+\input{parts/3_experiments/2_results/sections/01_objective_landscapes}
+
+\input{parts/3_experiments/2_results/sections/02_population_size}
+
+\input{parts/3_experiments/2_results/sections/03_parameter_efficient_fine_tuning}
+
+\input{parts/3_experiments/2_results/sections/04_anisotropic_perturbations}
+
+\input{parts/3_experiments/2_results/sections/05_final_comparison}

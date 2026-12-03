@@ -1,0 +1,35 @@
+% LOCKED
+% Data: final comparison of the methods (scripts/final_comparison/README.md).
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \setlength{\extrarowheight}{2pt}
+    \caption{
+        The grids give the population $p$, displacement $\sigma$, learning rate $\alpha$ in the convention of each implementation, smoothing $1-\beta$ of HiZOO, rank $r$ and resampling period $\nu$ of LOZO, and learning rate $\eta$ of the scales of SNES.
+        The population $p$ counts perturbed candidates, and HiZOO and s-HiZOO also evaluate the unperturbed model at each step.
+        SNES inherits $\sigma$ and $\alpha$ from the ES configuration selected for that task and model, and greedy search inherits $\sigma$.
+    }
+    \label{tab:final_comparison_grid}
+    \begin{tabular}{@{\hspace{3pt}}l|c c c c c c c c@{\hspace{3pt}}}
+        \hline
+        \textbf{Hyperparameter} & \textbf{MeZO} & \textbf{HiZOO} & \textbf{s-HiZOO} & \textbf{LOZO} & \textbf{ES} & \textbf{SNES} & \textbf{Greedy} & \textbf{SFT} \\
+        \hline
+        $p$ & 2 & 2 & 2 & 2 & 32 & 32 & 4 & -- \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $\sigma$ & $\phantom{5{\cdot}}10^{-3}$ & $\phantom{5{\cdot}}10^{-3}$ & $\phantom{5{\cdot}}10^{-3}$ & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}l@{}}$10^{-4}$ \\ $10^{-3}$\end{tabular} & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$5{\cdot}$ & $10^{-4}$ \\ $\phantom{5{\cdot}}$ & $10^{-3}$ \\ $2{\cdot}$ & $10^{-3}$\end{tabular} & best ES & best ES & -- \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $\alpha$ & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$\phantom{5{\cdot}}$ & $10^{-7}$ \\ $5{\cdot}$ & $10^{-7}$ \\ $\phantom{5{\cdot}}$ & $10^{-6}$ \\ $5{\cdot}$ & $10^{-6}$ \\ $\phantom{5{\cdot}}$ & $10^{-5}$\end{tabular} & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$\phantom{5{\cdot}}$ & $10^{-7}$ \\ $5{\cdot}$ & $10^{-7}$ \\ $\phantom{5{\cdot}}$ & $10^{-6}$ \\ $5{\cdot}$ & $10^{-6}$ \\ $\phantom{5{\cdot}}$ & $10^{-5}$\end{tabular} & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$\phantom{5{\cdot}}$ & $10^{-7}$ \\ $5{\cdot}$ & $10^{-7}$ \\ $\phantom{5{\cdot}}$ & $10^{-6}$ \\ $5{\cdot}$ & $10^{-6}$ \\ $\phantom{5{\cdot}}$ & $10^{-5}$\end{tabular} & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}l@{}}$10^{-7}$ \\ $10^{-6}$\end{tabular} & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$5{\cdot}$ & $10^{-4}$ \\ $\phantom{5{\cdot}}$ & $10^{-3}$ \\ $2{\cdot}$ & $10^{-3}$\end{tabular} & best ES & -- & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}r@{}l@{}}$5{\cdot}$ & $10^{-6}$ \\ $\phantom{5{\cdot}}$ & $10^{-5}$ \\ $2{\cdot}$ & $10^{-5}$\end{tabular} \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $1-\beta$ & -- & $\phantom{5{\cdot}}10^{-8}$ & $\phantom{5{\cdot}}10^{-8}$ & -- & -- & -- & -- & -- \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $r$ & -- & -- & -- & 2 & -- & -- & -- & -- \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $\nu$ & -- & -- & -- & 50 & -- & -- & -- & -- \\
+        \arrayrulecolor{black!20}\hline\arrayrulecolor{black}
+        $\eta$ & -- & -- & -- & -- & -- & \setlength{\extrarowheight}{0pt}\begin{tabular}[t]{@{}l@{}}$10^{-3}$ \\ $10^{-2}$ \\ $10^{-1}$ \\ $1$\end{tabular} & -- & -- \\
+        \hline
+        Configurations & 5 & 5 & 5 & 4 & 9 & 4 & 1 & 3 \\
+        \hline
+    \end{tabular}
+\end{table}

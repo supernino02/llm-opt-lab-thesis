@@ -1,0 +1,56 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1.6cm,y=1.55cm]
+        \pgfmathdeclarefunction{ermcurvea}{1}{\pgfmathparse{
+            0.2+2/(1+exp(-2.8*#1))}}
+        \pgfmathdeclarefunction{ermcurveb}{1}{\pgfmathparse{
+            1.4+0.25*#1+0.25*cos(deg(1.7*#1))}}
+        \def\ermsamples{
+            -1.25/0.10,-0.95/-0.12,-0.60/0.12,-0.25/-0.08,
+            0.20/0.06,0.60/-0.12,0.95/0.10,1.25/-0.05}
+
+        \foreach \paneloffset/\predictor/\candidate/\panelletter in {
+            0/ermcurvea/A/a,4.65/ermcurveb/B/b} {
+            \begin{scope}[shift={(\paneloffset,0)}]
+                \draw[->,ThesisMuted] (-1.55,0) -- (1.65,0)
+                    node[right,font=\footnotesize] {$x$};
+                \draw[->,ThesisMuted] (-1.55,0) -- (-1.55,2.4)
+                    node[above,font=\footnotesize] {$y$};
+
+                \foreach \samplex/\sampleerror in \ermsamples {
+                    \draw[ThesisMuted,densely dotted,line width=0.65pt]
+                        (\samplex,{\predictor(\samplex)}) --
+                        (\samplex,{ermcurvea(\samplex)+\sampleerror});
+                }
+                \draw[primarypath,line width=1pt]
+                    plot[domain=-1.4:1.4,samples=150]
+                    (\x,{\predictor(\x)});
+                \node[right=2pt,font=\footnotesize]
+                    at (1.4,{\predictor(1.4)}) {$f_{\candidate}$};
+
+                \foreach \samplex/\sampleerror in \ermsamples {
+                    \node[point,fill=ThesisInk] at
+                        (\samplex,{ermcurvea(\samplex)+\sampleerror}) {};
+                }
+                \node[font=\small] at (0.05,-0.5)
+                    {\textbf{(\panelletter) Candidate $f_{\candidate}$}};
+            \end{scope}
+        }
+        \begin{scope}[shift={(4.65,0)}]
+            \pgfmathsetmacro{\residualx}{0.95}
+            \pgfmathsetmacro{\residualtarget}{ermcurvea(\residualx) +0.10}
+            \pgfmathsetmacro{\residualprediction}{ermcurveb(\residualx)}
+            \pgfmathsetmacro{\residualmidpoint}{
+                (\residualtarget+\residualprediction)/2}
+        \end{scope}
+
+        \node[font=\small] at (2.375,-1.03) {
+            $\hat{\mathcal{L}}_{\mathcal{D}_N}(f_A)
+            <\hat{\mathcal{L}}_{\mathcal{D}_N}(f_B)$};
+    \end{tikzpicture}
+    \caption{Empirical-risk comparison for squared-error loss.
+    Both panels show the same training data (filled points), with the residuals $r_i=y_i-f(x_i)$ as vertical dotted segments, each contributing $\ell(f(x_i),y_i)=r_i^2$.
+    Averaging these losses gives the empirical risk.
+    $f_A$ is preferred over $f_B$ under this criterion.}
+    \label{fig:empirical_risk_comparison}
+\end{figure}

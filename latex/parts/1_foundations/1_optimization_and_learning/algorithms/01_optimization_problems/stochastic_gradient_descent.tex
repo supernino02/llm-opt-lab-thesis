@@ -1,0 +1,12 @@
+\begin{minialgorithm}{Stochastic gradient descent.}
+\label{alg:stochastic_gradient_descent}
+\begin{algorithmic}
+\Require Initial point $x_0$, step sizes $\{\alpha_k\}$, and iteration budget $K$.
+\For{$k=0,\ldots,K-1$}
+    \State Draw $\xi_k\sim\mathcal{D}$ independently of the previous iterations.
+    \State $v_k\gets\nabla_x g(x_k,\xi_k)$.
+    \State $x_{k+1}\gets x_k-\alpha_k v_k$.
+\EndFor
+\State \Return $x_K$.
+\end{algorithmic}
+\end{minialgorithm}

@@ -1,0 +1,111 @@
+\usetikzlibrary{decorations.pathmorphing}
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\small},
+        token/.style={draw=ThesisBlue, fill=ThesisContextFill, rounded corners=1pt,
+                      minimum height=0.60cm, text width=0.90cm,
+                      align=center, inner sep=2pt},
+        selected/.style={token,thesis target},
+        model/.style={draw, rounded corners=2pt, fill=ThesisInk, draw=ThesisInk, text=white,
+                      minimum width=1.55cm, minimum height=0.85cm},
+        flow/.style={->, semithick},
+        sampling/.style={flow, decorate,
+            decoration={snake, amplitude=0.5mm, segment length=2mm,
+                        post length=1.5mm}}
+    ]
+        \node at (0,0.7) {$\mathbf{c}_1=\mathbf{x}$};
+        \node[token] (a1) at (-1.15,0) {The};
+        \node[token] (a2) at (0,0) {sky};
+        \node[token] (a3) at (1.15,0) {is};
+        \coordinate (merge1) at (0,-0.48);
+        \foreach \i in {1,2,3}
+            \draw[semithick] (a\i.south) |- (merge1);
+        \node[model] (model1) at (0,-1.35) {$f_\theta$};
+        \draw[flow] (merge1) -- (model1.north);
+        \draw[flow] (model1.south) -- (0,-2.15);
+
+        \begin{scope}[shift={(-1.50,-3.45)}]
+            \draw[->,ThesisMuted] (0,0) -- (3.20,0);
+            \draw[->,ThesisMuted] (0,0) -- (0,1.15);
+            \fill[ThesisOrange!66] (0.10,0) rectangle (0.50,0.58);
+            \fill[ThesisOrange!95] (1.30,0) rectangle (1.70,0.98);
+            \fill[ThesisOrange!28] (2.20,0) rectangle (2.60,0.04);
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (0.30,0) {cloudy};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (1.50,0) {clear};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (2.40,0) {car};
+            \node at (2.95,0.17) {$\cdots$};
+        \end{scope}
+        \node[selected] (y1) at (0,-4.85) {clear};
+        \node[anchor=east] at (-0.70,-4.85) {$y_1=$};
+        \draw[sampling] (0,-3.95) -- (y1.north);
+
+        \node at (5.70,0.7) {$\mathbf{c}_2=[\mathbf{c}_1,y_1]$};
+        \node[token] (b1) at (3.975,0) {The};
+        \node[token] (b2) at (5.125,0) {sky};
+        \node[token] (b3) at (6.275,0) {is};
+        \node[selected] (b4) at (7.425,0) {clear};
+        \draw[flow] (y1.east) -- (2.60,-4.85) -- (2.60,1.40)
+            -- node[above] {Append $y_1$} (7.425,1.40) -- (b4.north);
+
+        \coordinate (merge2) at (5.70,-0.48);
+        \foreach \i in {1,2,3,4}
+            \draw[semithick] (b\i.south) |- (merge2);
+        \node[model] (model2) at (5.70,-1.35) {$f_\theta$};
+        \draw[flow] (merge2) -- (model2.north);
+        \draw[flow] (model2.south) -- (5.70,-2.15);
+
+        \begin{scope}[shift={(4.20,-3.45)}]
+            \draw[->,ThesisMuted] (0,0) -- (3.20,0);
+            \draw[->,ThesisMuted] (0,0) -- (0,1.15);
+            \fill[ThesisOrange!95] (0.25,0) rectangle (0.65,0.98);
+            \fill[ThesisOrange!28] (1.20,0) rectangle (1.60,0.04);
+            \fill[ThesisOrange!57] (2.20,0) rectangle (2.60,0.45);
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (0.45,0) {\texttt{.}};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (1.40,0) {car};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (2.40,0) {and};
+            \node at (2.95,0.17) {$\cdots$};
+        \end{scope}
+        \node[selected] (y2) at (5.70,-4.85) {\texttt{.}};
+        \node[anchor=east] at (5.00,-4.85) {$y_2=$};
+        \draw[sampling] (5.70,-3.95) -- (y2.north);
+        \node at (11.40,0.7) {$\mathbf{c}_3=[\mathbf{c}_2,y_2]$};
+        \node[token] (c1) at (9.10,0) {The};
+        \node[token] (c2) at (10.25,0) {sky};
+        \node[token] (c3) at (11.40,0) {is};
+        \node[selected] (c4) at (12.55,0) {clear};
+        \node[selected] (c5) at (13.70,0) {\texttt{.}};
+        \draw[flow] (y2.east) -- (8.30,-4.85) -- (8.30,1.40)
+            -- node[above] {Append $y_2$} (13.70,1.40) -- (c5.north);
+
+        \coordinate (merge3) at (11.40,-0.48);
+        \foreach \i in {1,2,3,4,5}
+            \draw[semithick] (c\i.south) |- (merge3);
+        \node[model] (model3) at (11.40,-1.35) {$f_\theta$};
+        \draw[flow] (merge3) -- (model3.north);
+        \draw[flow] (model3.south) -- (11.40,-2.15);
+
+        \begin{scope}[shift={(9.90,-3.45)}]
+            \draw[->,ThesisMuted] (0,0) -- (3.20,0);
+            \draw[->,ThesisMuted] (0,0) -- (0,1.15);
+            \fill[ThesisOrange!39] (0.25,0) rectangle (0.65,0.20);
+            \fill[ThesisOrange!100] (1.20,0) rectangle (1.60,1.05);
+            \fill[ThesisOrange!28] (2.20,0) rectangle (2.60,0.04);
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (0.45,0) {The};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (1.40,0) {\texttt{<EOS>}};
+            \node[below,font=\footnotesize,text height=1.5ex,text depth=0.25ex] at (2.40,0) {car};
+            \node at (2.95,0.17) {$\cdots$};
+        \end{scope}
+        \node[selected,text width=1.05cm] (y3) at (11.40,-4.85) {\texttt{<EOS>}};
+        \node[anchor=east] at (10.55,-4.85) {$y_3=$};
+        \draw[sampling] (11.40,-3.95) -- (y3.north);
+    \end{tikzpicture}
+    }
+    \caption{Three steps of autoregressive generation.
+    A sampled token is appended to the context before the same model $f_\theta$ predicts the next distribution.
+    Here, $y_1=\text{\enquote{clear}}$ extends the prompt \enquote{The sky is}, $y_2$ is a period, and $y_3=\texttt{<EOS>}$ ends generation.
+    Probabilities and token boundaries are illustrative; only selected vocabulary entries are shown.}
+    \label{fig:autoregressive_generation}
+\end{figure}

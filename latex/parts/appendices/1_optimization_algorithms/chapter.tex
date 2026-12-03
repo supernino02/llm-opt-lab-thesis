@@ -1,0 +1,23 @@
+% LOCKED
+\newenvironment{algorithmentry}{\par\addvspace{\bigskipamount}\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\addvspace{\bigskipamount}}
+\chapter{Optimization Algorithms}\label{app:optimization_algorithms}
+This appendix collects the pseudocode of the update rules introduced in Section~\ref{subsec:iterative_methods}, and of the zeroth-order iteration of Section~\ref{subsec:zo_common_formulation}.
+
+\begin{algorithmentry}
+\section*{Adam}
+Algorithm~\ref{alg:adam} updates the two moving averages of Equation~\eqref{eq:adam_moments}, corrects their bias towards zero, and applies the coordinatewise update of Equation~\eqref{eq:adam_update}.
+
+\input{parts/appendices/1_optimization_algorithms/algorithms/adam}
+\end{algorithmentry}
+
+\begin{algorithmentry}
+\section*{Zeroth-Order Iteration}
+Algorithm~\ref{alg:zo_iteration} implements one iteration of Equations~\eqref{eq:zo_candidates} and~\eqref{eq:zo_common_update} in place: only the seeds of the perturbations are stored, and each $z_j\sim\mathcal{N}(0,I_D)$ is regenerated from its seed whenever it is needed.
+
+Every modification of the parameters goes through \textsc{Perturb}, which adds $\Sigma^{1/2}\sum_l c_l z_l$ to $\theta$ in place: passing $(+1,z_j)$ forms the $j$-th candidate, passing $(-1,z_j)$ restores $\theta_k$ -- up to the rounding errors of Section~\ref{sec:numerical_considerations} --, and passing $(-\alpha_k w_j/p,\,z_j)_{j=1}^{p}$ applies the full update in a single pass over the parameters.
+
+Full $\mathcal{O}(D^2)$ covariances are not supported; nonetheless $\Sigma=\operatorname{blockdiag}(\Sigma_1,\ldots,\Sigma_M)$ acts -- at most -- within each of the $M$ parameter tensors of the model.
+\textsc{Perturb} therefore never materializes a $D$-dimensional noise vector: it iterates over one parameter tensor $\theta_b$ at a time, draws the matching noise tensor $z_{l,b}$ on the fly, applies $\Sigma_b^{1/2}$ -- scaling elementwise by the tensor's scales, or via a low-rank product as in LOZO --, and updates $\theta_b$ in place.
+
+\input{parts/appendices/1_optimization_algorithms/algorithms/zo_iteration}
+\end{algorithmentry}

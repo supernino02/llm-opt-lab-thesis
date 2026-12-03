@@ -1,0 +1,45 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=3.3cm,y=1.3cm]
+        \draw[->,ThesisMuted] (-1.0,0) -- (1.0,0) node[right] {$x$};
+        \draw[->,ThesisMuted] (-1.0,0) -- (-1.0,4.8)
+            node[above] {Objective value};
+
+        \draw[ThesisTeal,thin]
+            plot[domain=-0.85:0.85,samples=100]
+            (\x,{3*(\x+0.12)^2+0.80});
+        \draw[ThesisOrange,dashed]
+            plot[domain=-0.85:0.85,samples=100]
+            (\x,{3*(\x+0.06)^2+0.98});
+        \draw[ThesisViolet,densely dotted,thick]
+            plot[domain=-0.85:0.85,samples=100]
+            (\x,{3*(\x-0.14)^2+0.78});
+        \draw[primarypath,line width=1pt]
+            plot[domain=-0.85:0.85,samples=100]
+            (\x,{3*(\x+1/75)^2+0.8904});
+
+        \node[point,fill=ThesisTeal] at (-0.12,0.80) {};
+        \node[point,fill=ThesisOrange] at (-0.06,0.98) {};
+        \node[point,fill=ThesisViolet] at (0.14,0.78) {};
+        \draw[densely dashed,ThesisMuted] (-0.013333333,0) -- (-0.013333333,0.8904);
+        \node[below] at (-0.013333333,0) {$x^\star$};
+        \node[point,minimum size=5pt] at (-0.013333333,0.8904) {};
+
+        \draw[primarypath,line width=1pt] (-0.52,4.45) -- (-0.33,4.45);
+        \node[right,font=\footnotesize] at (-0.28,4.45)
+            {$f(x)=\mathbb{E}_{\xi}[g(x,\xi)]$};
+        \draw[ThesisTeal,thin] (-0.52,4.12) -- (-0.33,4.12);
+        \node[right,font=\footnotesize] at (-0.28,4.12) {$g(x,\xi_1)$};
+        \draw[ThesisOrange,dashed] (-0.52,3.79) -- (-0.33,3.79);
+        \node[right,font=\footnotesize] at (-0.28,3.79) {$g(x,\xi_2)$};
+        \draw[ThesisViolet,densely dotted,thick] (-0.52,3.46) -- (-0.33,3.46);
+        \node[right,font=\footnotesize] at (-0.28,3.46) {$g(x,\xi_3)$};
+        \node[point,fill=ThesisMuted] at (-0.425,2.98) {};
+        \node[right,font=\scriptsize,align=left] at (-0.28,2.98)
+            {Minimizer};
+    \end{tikzpicture}
+    \caption{Sampled functions $g(x,\xi_i)$ and their expected objective $f(x)$ (blue).
+    Each realization $\xi_i$ yields a different minimizer, which need not be the same as the minimizer $x^\star$ of the expected objective.
+    }
+    \label{fig:stochastic_loss_landscapes}
+\end{figure}

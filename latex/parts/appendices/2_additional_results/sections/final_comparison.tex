@@ -1,0 +1,22 @@
+% LOCKED
+% REFERENCED FROM: 05_final_comparison.tex, Benchmarking the Methods.
+\section{Benchmarking the Methods}\label{app:final_comparison}
+This section complements Section~\ref{sec:final_comparison}.
+Every method optimizes the cross-entropy on all 256 training prompts of the task at every iteration and is validated on 1\,024 prompts, 500 for COPA.
+The zeroth-order methods use about 2\,720 perturbed evaluations with Qwen2.5-0.5B and 1\,024 with the larger models, with 2\,000 across model sizes on SST-5.
+SFT takes 100 full-batch steps of AdamW.
+
+Table~\ref{tab:final_comparison_grid} reports the hyperparameter grids used across tasks and models.
+Table~\ref{tab:final_comparison_values} reports the pre-trained and final validation accuracies for each setting.
+The final accuracies are used in Figures~\ref{fig:final_comparison_delta_ranges} and~\ref{fig:final_comparison_cost}.
+Table~\ref{tab:final_comparison_cost} gives the GPU-hours of the training runs.
+
+Tables~\ref{tab:final_comparison_grid} and~\ref{tab:final_comparison_cost} also retain s-HiZOO, omitted from the main text because it coincides with HiZOO in accuracy (Section~\ref{sec:anisotropic_perturbations}) while avoiding the cost of the per-coordinate scales.
+The zeroth-order runs keep the model in fp16 on V100 GPUs -- restoring the parameter anchor before every evaluation with Qwen2.5-0.5B and for s-HiZOO on SNLI with Qwen2.5-1.5B (Section~\ref{sec:numerical_considerations}) --, whereas SFT runs in bf16 on A100 GPUs; in Table~\ref{tab:final_comparison_cost}, GPU-hours exclude the validation passes, hence only considering the time used during the training steps.
+
+\input{parts/appendices/2_additional_results/tables/final_comparison/final_comparison_grid}
+
+\FloatBarrier
+\input{parts/appendices/2_additional_results/tables/final_comparison/final_comparison_values}
+
+\input{parts/appendices/2_additional_results/tables/final_comparison/final_comparison_cost}

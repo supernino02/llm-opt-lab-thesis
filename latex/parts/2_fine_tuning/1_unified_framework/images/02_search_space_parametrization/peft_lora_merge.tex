@@ -1,0 +1,98 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk},
+        frozen mat/.style={draw=ThesisBlue,fill=ThesisContextFill,semithick,rounded corners=2pt},
+        train mat/.style={draw=ThesisOrange,fill=ThesisTargetFill,semithick,rounded corners=2pt},
+        merged mat/.style={draw=ThesisTeal,fill=ThesisTeal!12,semithick,rounded corners=2pt},
+        dim line/.style={ThesisMuted!80,thin},
+        dim tick/.style={ThesisMuted!80,thin},
+        dim label/.style={font=\scriptsize,text=ThesisMuted,inner sep=1.5pt}
+    ]
+        \def\mh{2.10}
+        \def\nw{1.85}
+        \def\rt{0.50}
+        \def\halfm{1.05}
+        \def\halfr{0.25}
+        \def\bx{3.45}
+        \def\ax{4.60}
+        \def\wx{9.45}
+
+        \node[font=\small\bfseries,anchor=base] at ({0.5*(\ax+\nw)},1.88) {Training};
+        \node[font=\small\bfseries,anchor=base] at ({\wx+0.5*\nw},1.88) {Inference};
+
+        \draw[frozen mat] (0,-\halfm) rectangle (\nw,\halfm);
+        \node[font=\small] at (0.5*\nw,0) {$W_{0}$};
+
+        \draw[dim line] (-0.22,-\halfm) -- (-0.22,\halfm);
+        \draw[dim tick] (-0.29,-\halfm) -- (-0.15,-\halfm);
+        \draw[dim tick] (-0.29,\halfm)  -- (-0.15,\halfm);
+        \node[dim label,anchor=east] at (-0.30,0) {$m$};
+
+        \draw[dim line] (0,\halfm+0.20) -- (\nw,\halfm+0.20);
+        \draw[dim tick] (0,\halfm+0.13) -- (0,\halfm+0.27);
+        \draw[dim tick] (\nw,\halfm+0.13) -- (\nw,\halfm+0.27);
+        \node[dim label,anchor=south] at (0.5*\nw,\halfm+0.24) {$n$};
+
+        \draw[ThesisBlue,thick] (0,-\halfm-0.26) -- (\nw,-\halfm-0.26);
+        \node[text=ThesisBlue,anchor=base] at (0.5*\nw,-\halfm-0.66) {frozen};
+
+        \node[font=\normalsize] at (2.40,0) {$+$};
+
+        \draw[train mat] (\bx,-\halfm) rectangle (\bx+\rt,\halfm);
+        \node[font=\small] at (\bx+0.5*\rt,0) {$B$};
+
+        \draw[dim line] (\bx-0.20,-\halfm) -- (\bx-0.20,\halfm);
+        \draw[dim tick] (\bx-0.27,-\halfm) -- (\bx-0.13,-\halfm);
+        \draw[dim tick] (\bx-0.27,\halfm)  -- (\bx-0.13,\halfm);
+        \node[dim label,anchor=east] at (\bx-0.27,0) {$m$};
+
+        \draw[dim line] (\bx,\halfm+0.20) -- (\bx+\rt,\halfm+0.20);
+        \draw[dim tick] (\bx,\halfm+0.13) -- (\bx,\halfm+0.27);
+        \draw[dim tick] (\bx+\rt,\halfm+0.13) -- (\bx+\rt,\halfm+0.27);
+        \node[dim label,anchor=south] at (\bx+0.5*\rt,\halfm+0.24) {$r$};
+
+        \node[font=\normalsize] at ({\bx+\rt+0.325},0) {$\cdot$};
+
+        \draw[train mat] (\ax,-\halfr) rectangle (\ax+\nw,\halfr);
+        \node[font=\small] at (\ax+0.5*\nw,0) {$A$};
+
+        \draw[dim line] (\ax,\halfr+0.20) -- (\ax+\nw,\halfr+0.20);
+        \draw[dim tick] (\ax,\halfr+0.13) -- (\ax,\halfr+0.27);
+        \draw[dim tick] (\ax+\nw,\halfr+0.13) -- (\ax+\nw,\halfr+0.27);
+        \node[dim label,anchor=south] at (\ax+0.5*\nw,\halfr+0.24) {$n$};
+
+        \draw[dim line] (\ax+\nw+0.20,-\halfr) -- (\ax+\nw+0.20,\halfr);
+        \draw[dim tick] (\ax+\nw+0.13,-\halfr) -- (\ax+\nw+0.27,-\halfr);
+        \draw[dim tick] (\ax+\nw+0.13,\halfr)  -- (\ax+\nw+0.27,\halfr);
+        \node[dim label,anchor=west] at (\ax+\nw+0.27,0) {$r$};
+
+        \draw[ThesisOrange,thick] (\bx,-\halfm-0.26) -- (\ax+\nw,-\halfm-0.26);
+        \node[text=ThesisOrange,anchor=base] at ({0.5*(\bx+\ax+\nw)},-\halfm-0.66)
+            {trained, rank $\le r$};
+
+        \draw[->,thick,ThesisMuted] (7.35,0) -- (8.95,0);
+        \node[anchor=south] at (8.15,0.10) {merge};
+        \node[font=\scriptsize,text=ThesisMuted,anchor=north] at (8.15,-0.10) {after training};
+
+        \draw[merged mat] (\wx,-\halfm) rectangle (\wx+\nw,\halfm);
+        \node[font=\small] at (\wx+0.5*\nw,0) {$W$};
+
+        \draw[dim line] (\wx,\halfm+0.20) -- (\wx+\nw,\halfm+0.20);
+        \draw[dim tick] (\wx,\halfm+0.13) -- (\wx,\halfm+0.27);
+        \draw[dim tick] (\wx+\nw,\halfm+0.13) -- (\wx+\nw,\halfm+0.27);
+        \node[dim label,anchor=south] at (\wx+0.5*\nw,\halfm+0.24) {$n$};
+
+        \draw[dim line] (\wx+\nw+0.22,-\halfm) -- (\wx+\nw+0.22,\halfm);
+        \draw[dim tick] (\wx+\nw+0.15,-\halfm) -- (\wx+\nw+0.29,-\halfm);
+        \draw[dim tick] (\wx+\nw+0.15,\halfm)  -- (\wx+\nw+0.29,\halfm);
+        \node[dim label,anchor=west] at (\wx+\nw+0.30,0) {$m$};
+
+        \draw[ThesisTeal,thick] (\wx,-\halfm-0.26) -- (\wx+\nw,-\halfm-0.26);
+        \node[text=ThesisTeal,anchor=base] at (\wx+0.5*\nw,-\halfm-0.66) {$W = W_{0} + BA$};
+    \end{tikzpicture}
+    \caption{Low-rank adaptation, and the merge that follows it.
+    The pre-trained matrix $W_{0}$ is frozen and only the two factors $A$ and $B$ are trained, their product being of rank at most $r$.
+    Once the optimization is over, the two contributions are summed into a single matrix $W$ of the same size as $W_{0}$: the model deployed at inference time therefore has the same architecture as the original one.}
+    \label{fig:peft_lora}
+\end{figure}

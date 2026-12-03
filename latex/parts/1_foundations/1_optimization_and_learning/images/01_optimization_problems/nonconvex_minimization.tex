@@ -1,0 +1,31 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1.55cm,y=1.35cm]
+        \draw[->,ThesisMuted] (-3.55,0) -- (3.45,0) node[right] {$x$};
+        \draw[->,ThesisMuted] (-3.55,0) -- (-3.55,3.35) node[above] {$f(x)$};
+
+        \draw[primarypath]
+            plot[domain=-3.2:3.15,samples=250,smooth]
+            (\x,{0.12*(\x+0.5)^2+0.55*sin(deg(2.7*\x))+1.05});
+
+        \node[point,fill=white,draw=ThesisBlue!65,line width=0.8pt] at (-2.769771,1.156565) {};
+        \node[font=\footnotesize,text=ThesisBlue!75,below] at (-2.769771,1.04)
+            {Local minimum};
+        \node[point,fill=white,draw=ThesisBlue!65,line width=0.8pt] at (1.616058,1.070487) {};
+        \node[font=\footnotesize,text=ThesisBlue!75,below] at (1.616058,0.95)
+            {Local minimum};
+
+        \draw[densely dashed,ThesisMuted]
+            (-3.55,0.500757) -- (-0.577158,0.500757) -- (-0.577158,0);
+        \node[left] at (-3.55,0.500757) {$p^\star$};
+        \node[below] at (-0.577158,0) {$x^\star$};
+        \node[point,minimum size=5pt] at (-0.577158,0.500757) {};
+        \node[font=\footnotesize,above] at (-0.577158,1.75) {Global minimum};
+        \draw[thin,ThesisMuted] (-0.577158,1.73) -- (-0.577158,0.62);
+    \end{tikzpicture}
+    \caption{
+        A one-dimensional nonconvex objective with multiple local minima.
+        The goal of an optimization problem is to find a point $x^\star$ with the lowest objective value, $p^\star=f(x^\star)$.
+    }
+    \label{fig:nonconvex_minimization}
+\end{figure}

@@ -1,0 +1,105 @@
+% LOCKED
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        lab/.style={font=\scriptsize},
+        title/.style={font=\scriptsize,align=center},
+        rowlabel/.style={font=\footnotesize\bfseries},
+        search/.style={draw=ThesisInk,densely dotted,semithick}
+    ]
+
+        \node[rowlabel] at (0.975,1.630) {TREC};
+        \node[rowlabel] at (5.275,1.630) {COPA};
+        \node[rowlabel] at (9.575,1.630) {GSM8K};
+        \draw[ThesisMuted!50,line width=0.6pt] (3.125,1.880) -- (3.125,-3.000);
+        \draw[ThesisMuted!50,line width=0.6pt] (7.425,1.880) -- (7.425,-3.000);
+
+        \node[rowlabel,rotate=90,align=center] at (-1.400,0.000) {CE\\{\mdseries cross-entropy}};
+        \node[inner sep=0pt] at (0.000,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/trec_ce_n16.png}};
+        \draw[ThesisInk] (-0.850,-0.850) rectangle (0.850,0.850);
+        \draw[search] (0.000,0.000) circle (0.425);
+        \fill[ThesisInk] (0.000,0.000) circle (0.04);
+        \node[title] at (0.000,1.130) {16 prompts};
+
+        \node[inner sep=0pt] at (1.950,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/trec_ce_n1024.png}};
+        \draw[ThesisInk] (1.100,-0.850) rectangle (2.800,0.850);
+        \draw[search] (1.950,0.000) circle (0.425);
+        \fill[ThesisInk] (1.950,0.000) circle (0.04);
+        \node[title] at (1.950,1.130) {1024 prompts};
+
+        \node[inner sep=0pt] at (4.300,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/balanced_copa_ce_n16.png}};
+        \draw[ThesisInk] (3.450,-0.850) rectangle (5.150,0.850);
+        \draw[search] (4.300,0.000) circle (0.425);
+        \fill[ThesisInk] (4.300,0.000) circle (0.04);
+        \node[title] at (4.300,1.130) {16 prompts};
+
+        \node[inner sep=0pt] at (6.250,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/balanced_copa_ce_n1000.png}};
+        \draw[ThesisInk] (5.400,-0.850) rectangle (7.100,0.850);
+        \draw[search] (6.250,0.000) circle (0.425);
+        \fill[ThesisInk] (6.250,0.000) circle (0.04);
+        \node[title] at (6.250,1.130) {1000 prompts};
+
+        \node[inner sep=0pt] at (8.600,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/gsm8k_ce_n16.png}};
+        \draw[ThesisInk] (7.750,-0.850) rectangle (9.450,0.850);
+        \draw[search] (8.600,0.000) circle (0.425);
+        \fill[ThesisInk] (8.600,0.000) circle (0.04);
+        \node[title] at (8.600,1.130) {16 prompts};
+
+        \node[inner sep=0pt] at (10.550,0.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/gsm8k_ce_n256.png}};
+        \draw[ThesisInk] (9.700,-0.850) rectangle (11.400,0.850);
+        \draw[search] (10.550,0.000) circle (0.425);
+        \fill[ThesisInk] (10.550,0.000) circle (0.04);
+        \node[title] at (10.550,1.130) {256 prompts};
+
+        \node[rowlabel,rotate=90,align=center] at (-1.400,-2.000) {VR\\{\mdseries accuracy}};
+        \node[inner sep=0pt] at (0.000,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/trec_acc_n16.png}};
+        \draw[ThesisInk] (-0.850,-2.850) rectangle (0.850,-1.150);
+        \draw[search] (0.000,-2.000) circle (0.425);
+        \fill[ThesisInk] (0.000,-2.000) circle (0.04);
+        \node[title] at (0.000,-0.870) {};
+
+        \node[inner sep=0pt] at (1.950,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/trec_acc_n1024.png}};
+        \draw[ThesisInk] (1.100,-2.850) rectangle (2.800,-1.150);
+        \draw[search] (1.950,-2.000) circle (0.425);
+        \fill[ThesisInk] (1.950,-2.000) circle (0.04);
+        \node[title] at (1.950,-0.870) {};
+
+        \node[inner sep=0pt] at (4.300,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/balanced_copa_acc_n16.png}};
+        \draw[ThesisInk] (3.450,-2.850) rectangle (5.150,-1.150);
+        \draw[search] (4.300,-2.000) circle (0.425);
+        \fill[ThesisInk] (4.300,-2.000) circle (0.04);
+        \node[title] at (4.300,-0.870) {};
+
+        \node[inner sep=0pt] at (6.250,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/balanced_copa_acc_n1000.png}};
+        \draw[ThesisInk] (5.400,-2.850) rectangle (7.100,-1.150);
+        \draw[search] (6.250,-2.000) circle (0.425);
+        \fill[ThesisInk] (6.250,-2.000) circle (0.04);
+        \node[title] at (6.250,-0.870) {};
+
+        \node[inner sep=0pt] at (8.600,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/gsm8k_acc_n16.png}};
+        \draw[ThesisInk] (7.750,-2.850) rectangle (9.450,-1.150);
+        \draw[search] (8.600,-2.000) circle (0.425);
+        \fill[ThesisInk] (8.600,-2.000) circle (0.04);
+        \node[title] at (8.600,-0.870) {};
+
+        \node[inner sep=0pt] at (10.550,-2.000) {\includegraphics[width=1.700cm]{parts/3_experiments/2_results/images/01_objective_landscapes/gsm8k_acc_n256.png}};
+        \draw[ThesisInk] (9.700,-2.850) rectangle (11.400,-1.150);
+        \draw[search] (10.550,-2.000) circle (0.425);
+        \fill[ThesisInk] (10.550,-2.000) circle (0.04);
+        \node[title] at (10.550,-0.870) {};
+
+        \shade[bottom color=ThesisOrange,top color=ThesisBlue,middle color=black!3] (11.750,-2.850) rectangle (11.970,0.850);
+        \draw[ThesisInk,thin] (11.750,-2.850) rectangle (11.970,0.850);
+        \node[lab,anchor=north west] at (12.010,0.850) {better};
+        \node[lab,anchor=south west] at (12.010,-2.850) {worse};
+
+    \end{tikzpicture}
+
+    \caption{
+        The objectives of Qwen2.5-0.5B on a random subspace spanned by two Gaussian noise vectors starting from the pre-trained model.
+        The dotted circle has radius $\sigma=10^{-3}$, a typical perturbation scale for MeZO and ES.
+        The colour shows the change in performance with respect to the pre-trained model: blue where the perturbed model is better, orange where it is worse, on a separate scale in each panel.
+    }
+    \label{fig:landscapes}
+\end{figure}

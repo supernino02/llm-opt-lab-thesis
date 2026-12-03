@@ -1,0 +1,115 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk},
+        flow/.style={->,semithick,ThesisMuted,rounded corners=2pt},
+        box/.style={rounded corners=2pt,inner sep=5pt,align=center},
+        heading/.style={font=\scriptsize\bfseries,align=center}
+    ]
+        \node[font=\footnotesize\bfseries,anchor=west] at (-1.2,8.6)
+            {(a) REINFORCE: one rollout per prompt};
+        \node[heading] at (0.1,7.8) {Prompt};
+        \node[heading] at (3,7.8) {Model};
+        \node[heading] at (5.35,7.8) {Rollout};
+        \node[heading] at (7.75,7.8) {Reward};
+        \node[heading] at (11.5,7.8) {Gradient};
+        \node[box,draw=ThesisBlue,fill=ThesisContextFill,
+            text width=3.1cm,font=\scriptsize,minimum height=1cm] (rfprompt) at (0.1,6.5)
+            {Write an expression\\equal to $6$ using\\$1,2,3$ exactly once.\\Use $+,-,\times,\div$.};
+        \node[box,draw=ThesisInk,fill=ThesisInk,text=white,
+            minimum width=1.3cm,minimum height=1cm] (rfmodel) at (3,6.5)
+            {$f_\theta$};
+        \node[box,draw=ThesisOrange,fill=ThesisTargetFill,
+            minimum width=1.6cm,minimum height=0.7cm] (rfresponse) at (5.35,6.5)
+            {$\mathbf{y}$: \enquote{\texttt{1+2+3}}};
+        \node[box,draw=ThesisTeal,fill=ThesisTeal!10,
+            minimum width=1.4cm,minimum height=0.7cm] (rfreward) at (7.75,6.5)
+            {$r=1$};
+        \node[box,draw=ThesisViolet,fill=ThesisViolet!8,
+            minimum width=4.45cm,minimum height=1cm] (rfgradient) at (11.5,6.5)
+            {$\widehat{g}_{\mathrm{RF}}=\nabla_\theta\log\pi_\theta(\mathbf{y}\mid\mathbf{x})$};
+        \draw[flow] (rfprompt.east) -- (rfmodel.west);
+        \draw[flow] (rfmodel.east) -- (rfresponse.west);
+        \draw[flow] (rfresponse.east) -- (rfreward.west);
+        \draw[flow] (rfreward.east) -- (rfgradient.west);
+
+        \node[box,draw=ThesisBlue,fill=ThesisContextFill,
+            text width=3.1cm,font=\scriptsize,minimum height=1cm] (rfzeroprompt) at (0.1,4.4)
+            {Write an expression\\equal to $9$ using\\$1,2,4$ exactly once.\\Use $+,-,\times,\div$.};
+        \node[box,draw=ThesisInk,fill=ThesisInk,text=white,
+            minimum width=1.3cm,minimum height=1cm] (rfzeromodel) at (3,4.4)
+            {$f_\theta$};
+        \node[box,draw=ThesisOrange,fill=ThesisTargetFill,
+            minimum width=1.6cm,minimum height=0.7cm] (rfzeroresponse) at (5.35,4.4)
+            {$\mathbf{y}$: \enquote{\texttt{1+2-4}}};
+        \node[box,draw=ThesisTeal,fill=ThesisTeal!10,
+            minimum width=1.4cm,minimum height=0.7cm] (rfzeroreward) at (7.75,4.4)
+            {$r=0$};
+        \node[box,draw=ThesisViolet,fill=ThesisViolet!8,
+            minimum width=4.45cm,minimum height=1cm] (rfzerogradient) at (11.5,4.4)
+            {$\widehat{g}_{\mathrm{RF}}=\mathbf{0}$};
+        \draw[flow] (rfzeroprompt.east) -- (rfzeromodel.west);
+        \draw[flow] (rfzeromodel.east) -- (rfzeroresponse.west);
+        \draw[flow] (rfzeroresponse.east) -- (rfzeroreward.west);
+        \draw[flow] (rfzeroreward.east) -- (rfzerogradient.west);
+
+        \node[font=\footnotesize\bfseries,anchor=west] at (-1.2,2.95)
+            {(b) GRPO: group-relative comparison};
+        \node[heading] at (0.1,2.1) {Prompt};
+        \node[heading] at (3,2.1) {Model};
+        \node[heading] at (5.35,2.1) {Rollouts};
+        \node[heading] at (7.75,2.1) {Rewards};
+        \node[heading] at (10.1,2.1) {Relative\\advantages};
+        \node[heading] at (12.9,2.1) {Gradient};
+
+        \node[box,draw=ThesisBlue,fill=ThesisContextFill,
+            text width=3.1cm,font=\scriptsize,minimum height=1cm] (prompt) at (0.1,0)
+            {Write an expression\\equal to $6$ using\\$1,2,3$ exactly once.\\Use $+,-,\times,\div$.};
+        \node[box,draw=ThesisInk,fill=ThesisInk,text=white,
+            minimum width=1.3cm,minimum height=1cm] (model) at (3,0)
+            {$f_{\theta}$};
+        \draw[flow] (prompt.east) -- (model.west);
+
+        \draw[draw=ThesisMuted!45,dashed,rounded corners=4pt]
+            (6.75,-1.75) rectangle (11.25,1.6);
+        \node[font=\scriptsize,text=ThesisMuted,fill=white,inner sep=2pt]
+            at (9.0,-1.75) {Group baseline: $\bar r=2/3$};
+
+        \foreach \g/\yy/\answer/\reward/\advantage in
+            {1/1.05/1+2+3/1/0.71,2/0/1*2*3/1/0.71,3/-1.05/1+2-3/0/-1.41} {
+            \node[box,draw=ThesisOrange,fill=ThesisTargetFill,
+                minimum width=1.6cm,minimum height=0.7cm]
+                (response\g) at (5.35,\yy) {$\mathbf{y}_{\g}$: \enquote{\texttt{\answer}}};
+            \node[box,draw=ThesisTeal,fill=ThesisTeal!10,
+                minimum width=1.4cm,minimum height=0.7cm]
+                (reward\g) at (7.75,\yy) {$r_{\g}=\reward$};
+            \node[box,draw=ThesisViolet,fill=ThesisViolet!8,
+                minimum width=1.95cm,minimum height=0.7cm,inner sep=3pt]
+                (advantage\g) at (10.1,\yy) {$A_{\g}\approx\advantage$};
+            \draw[flow] (response\g.east) -- (reward\g.west);
+            \draw[flow] (reward\g.east) -- (advantage\g.west);
+        }
+        \draw[flow] (model.east) -- (response2.west);
+        \draw[flow] (3.85,0) |- (response1.west);
+        \draw[flow] (3.85,0) |- (response3.west);
+
+        \node[box,draw=ThesisViolet,fill=ThesisViolet!8,
+            text width=1.9cm,minimum height=1cm] (gradient) at (12.9,0)
+            {$\nabla_\theta\widetilde{\mathcal{L}}_{\mathrm{GRPO}}$};
+        \draw[semithick,ThesisMuted,rounded corners=2pt]
+            (advantage1.east) -- (11.4,1.05) -- (11.4,-1.05)
+            -- (advantage3.east);
+        \draw[flow] (advantage2.east) -- (gradient.west);
+    \end{tikzpicture}
+    \begin{subcaptiongroup}
+        \phantomcaption\label{fig:rlvr_rollout_verification_a}
+        \phantomcaption\label{fig:rlvr_rollout_verification_b}
+    \end{subcaptiongroup}
+    \caption{REINFORCE and GRPO on Countdown-style tasks~\cite{Pan2025TinyZero} (see Appendix~\ref{app:tasks_and_prompts} for a verbatim Countdown prompt and response).
+    (a)~One rollout per prompt supplies a reward-weighted score-function estimate; an incorrect expression gives reward $0$ and hence no gradient contribution.
+    (b)~Both \texttt{1+2+3} and \texttt{1*2*3} are valid to obtain $6$, whereas \texttt{1+2-3} is not.
+    Each reward is centered on the group mean $\bar r=2/3$ and divided by the group's population standard deviation, giving the advantages: correct expressions are reinforced, and the incorrect one is penalized.
+    In both implementations, gradients depend on the log-probabilities of the complete multi-token expressions.}
+    \label{fig:rlvr_rollout_verification}
+\end{figure}

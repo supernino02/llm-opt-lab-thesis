@@ -1,0 +1,18 @@
+\section{Optimization Rules}\label{sec:optimization_rules}
+
+The final component of the fine-tuning pipeline is the choice of optimizer, to implement an optimization algorithm as defined in Section~\ref{subsec:iterative_methods}: given the gradient information available at iteration $k$, the optimizer determines how this information is transformed into a search direction and hence into the parameter update.
+The update rules themselves -- gradient descent, Newton's method, momentum and Adam -- have already been introduced in Section~\ref{subsec:iterative_methods}~\cite{ruderOverviewGradientDescent2017,nocedal2006numerical}; here, they are recast in a common form, independently of whether the gradient information is obtained through first-order or zeroth-order methods.
+
+Suppose that at iteration $k$ we have access to gradient information $g_k\in\mathbb{R}^{D}$, exact or estimated, and denote by $s_k$ the \emph{internal state} of the optimizer.
+An optimizer can then be represented abstractly as a mapping in the form
+\[
+    (d_k,s_{k+1}) = \Omega(g_k,s_k),
+    \qquad
+    \theta_{k+1} = \theta_k+\alpha_k d_k,
+\]
+where $d_k$ is the direction used in the parameter update and $\alpha_k>0$ denotes the learning rate, as in Equation~\eqref{eq:iterative_update}.
+The state is empty for gradient descent, the average $m$ for momentum, and the two averages $(m,v)$ with the iteration counter for Adam: none, one and two additional vectors of the size of the parameters, respectively.
+
+Under this formulation, the mechanism used to obtain $g_k$ and the optimizer used to transform it are treated as distinct components of the fine-tuning procedure.
+The same update rule can therefore, in principle, be applied to different sources of gradient information, whether computed by differentiation or by objective evaluations, while tighter couplings such as adaptive zeroth-order methods are discussed in Sections~\ref{sec:putting_components_together} and~\ref{subsec:zo_common_formulation}.
+Their concrete implementations are deferred to Chapter~\ref{chap:optimization_methods} (and specifically Section~\ref{sec:zeroth_order_fine_tuning_methods} for zeroth-order methods), while the framework implementations and storage details of these components are described in Appendix~\ref{app:experimental_framework}.

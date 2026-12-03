@@ -1,0 +1,118 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=1.06cm,>=Latex,every node/.style={text=ThesisInk},
+    level line/.style={ThesisBlue!38,line width=.25pt},
+    grad vec/.style={ThesisBlue,line width=1.25pt,-{Latex[length=4.8pt]}},
+    comp vec/.style={ThesisOrange,line width=1.05pt,-{Latex[length=4.2pt]}},
+    guide line/.style={ThesisMuted!85,densely dashed,line width=.55pt},
+    anchor point/.style={circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisInk,draw=white,line width=.35pt},
+    vec label/.style={font=\scriptsize,inner sep=1.5pt},
+]
+\begin{scope}[xshift=0.000cm]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!3!white] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!5!white] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \fill[ThesisBlue!8!white] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \fill[ThesisBlue!12!white] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \fill[ThesisBlue!17!white] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \fill[ThesisBlue!23!white] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \fill[ThesisBlue!30!white] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \fill[ThesisBlue!38!white] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \fill[ThesisBlue!46!white] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[grad vec] (0,0) -- (0.8000,0.6500);
+        \node[vec label,text=ThesisBlue,anchor=south west] at (0.8300,0.6900) {$\nabla f(x)$};
+        \node[anchor point] at (0,0) {};
+        \node[vec label,anchor=north east] at (-0.07,-0.07) {$x$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-1.480,-1.020) rectangle (2.020,1.480);
+    \node[font=\footnotesize,text=ThesisMuted,anchor=north] at (0.270,-1.080) {$x_1$};
+    \node[font=\footnotesize,text=ThesisMuted,anchor=east] at (-1.530,0.230) {$x_2$};
+    \node[font=\small,anchor=base] at (0.270,1.660) {True gradient};
+\end{scope}
+\begin{scope}[xshift=4.590cm]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!3!white] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!5!white] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \fill[ThesisBlue!8!white] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \fill[ThesisBlue!12!white] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \fill[ThesisBlue!17!white] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \fill[ThesisBlue!23!white] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \fill[ThesisBlue!30!white] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \fill[ThesisBlue!38!white] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \fill[ThesisBlue!46!white] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[guide line] (0.8000,0) -- (0.8000,0.6500);
+        \draw[guide line] (0,0.6500) -- (0.8000,0.6500);
+        \draw[comp vec] (0,0) -- (0.8000,0);
+        \draw[comp vec] (0,0) -- (0,0.6500);
+        \node[vec label,text=ThesisOrange,anchor=north] at (0.4400,-0.08) {$c_1 e_1$};
+        \node[vec label,text=ThesisOrange,anchor=east] at (-0.08,0.3575) {$c_2 e_2$};
+        \draw[grad vec] (0,0) -- (0.8000,0.6500);
+        \node[vec label,text=ThesisBlue,anchor=south west] at (0.8300,0.6900) {$\nabla f(x)$};
+        \node[anchor point] at (0,0) {};
+        \node[vec label,anchor=north east] at (-0.07,-0.07) {$x$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-1.480,-1.020) rectangle (2.020,1.480);
+    \node[font=\footnotesize,text=ThesisMuted,anchor=north] at (0.270,-1.080) {$x_1$};
+    \node[font=\footnotesize,text=ThesisMuted,anchor=east] at (-1.530,0.230) {$x_2$};
+    \node[font=\small,anchor=base] at (0.270,1.660) {Canonical basis};
+\end{scope}
+\begin{scope}[xshift=9.180cm]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!3!white] (-1.480,-1.020) rectangle (2.020,1.480);
+        \fill[ThesisBlue!5!white] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \fill[ThesisBlue!8!white] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \fill[ThesisBlue!12!white] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \fill[ThesisBlue!17!white] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \fill[ThesisBlue!23!white] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \fill[ThesisBlue!30!white] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \fill[ThesisBlue!38!white] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \fill[ThesisBlue!46!white] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=3.0332,y radius=2.1448];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=2.4495,y radius=1.7321];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.9235,y radius=1.3601];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=1.4283,y radius=1.0100];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.9226,y radius=0.6524];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.6164,y radius=0.4359];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.3464,y radius=0.2449];
+        \draw[level line] (-0.800,-0.325) ellipse [x radius=0.1673,y radius=0.1183];
+        \draw[guide line] (0.3918,0.8403) -- (0.8000,0.6500);
+        \draw[guide line] (0.4082,-0.1903) -- (0.8000,0.6500);
+        \draw[comp vec] (0,0) -- (0.3918,0.8403);
+        \draw[comp vec] (0,0) -- (0.4082,-0.1903);
+        \node[vec label,text=ThesisOrange,anchor=south east] at (0.1555,0.5122) {$d_1 s_1$};
+        \node[vec label,text=ThesisOrange,anchor=north west] at (0.1229,-0.2066) {$d_2 s_2$};
+        \draw[grad vec] (0,0) -- (0.8000,0.6500);
+        \node[vec label,text=ThesisBlue,anchor=south west] at (0.8300,0.6900) {$\nabla f(x)$};
+        \node[anchor point] at (0,0) {};
+        \node[vec label,anchor=north east] at (-0.07,-0.07) {$x$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-1.480,-1.020) rectangle (2.020,1.480);
+    \node[font=\footnotesize,text=ThesisMuted,anchor=north] at (0.270,-1.080) {$x_1$};
+    \node[font=\footnotesize,text=ThesisMuted,anchor=east] at (-1.530,0.230) {$x_2$};
+    \node[font=\small,anchor=base] at (0.270,1.660) {Orthonormal basis};
+\end{scope}
+\end{tikzpicture}
+\caption{The true gradient (left) reconstructed in the canonical (center) and a rotated orthonormal basis (right).
+The coefficients $c_i$ and $d_i$ are directional derivatives at $x$ along the basis vectors $e_i$ and $s_i$, respectively.
+Multiplying each coefficient by its basis vector gives the orange components, whose sum is the blue gradient.}
+\label{fig:orthonormal_basis_sampling}
+\end{figure}

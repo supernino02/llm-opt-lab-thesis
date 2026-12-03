@@ -1,0 +1,90 @@
+\begin{figure}[htbp]
+    \centering
+    \colorlet{OlmoMMLU}{ThesisInk}
+    \colorlet{OlmoAIME}{ThesisTeal}
+    \definecolor{OlmoIFEval}{HTML}{AD4267}
+    \definecolor{OlmoZebra}{HTML}{7B7929}
+    \begin{tikzpicture}[x=0.9cm,y=1cm,>=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk}]
+        \node[font=\small\bfseries,anchor=west] at (0,4.35)
+            {(a) Computational cost divided by training stage};
+        \node[anchor=south,align=center,font=\scriptsize] at (0,3.4) {H100 GPU-hours};
+        \foreach \exponent/\tick in {2/100,3/{1\,000},4/{10\,000},5/{100\,000}} {
+            \pgfmathsetmacro{\yy}{(\exponent-2)*0.85}
+            \draw[ThesisGrid] (0,\yy) -- (12.2,\yy);
+            \node[anchor=east] at (-0.12,\yy) {$\tick$};
+        }
+        \foreach \xx/\value/\labeltext/\col/\stagename in {
+            1/234.475/{234\,475}/ThesisBlue/Pre-training,
+            3/4.848/{4\,848}/ThesisViolet/Mid-training,
+            5/4.781/{4\,781}/ThesisViolet/{Context\\extension},
+            7/2.409/{2\,409}/ThesisOrange/{Thinking SFT},
+            9/0.286/286/ThesisOrange/DPO,
+            11/9.760/{9\,760}/ThesisOrange/RLVR} {
+            \pgfmathsetmacro{\yy}{(ln(\value)/ln(10)+1)*0.85}
+            \fill[\col!85] (\xx-0.48,0) rectangle (\xx+0.48,\yy);
+            \node[anchor=south] at (\xx,\yy+0.06) {$\labeltext$};
+            \node[align=center,anchor=north,text width=1.8cm]
+                at (\xx,-0.13) {\stagename};
+        }
+        \draw[ThesisMuted] (0,3.1) -- (0,0) -- (12.2,0);
+        \draw[ThesisViolet,thick] (2.1,3.12) -- (5.9,3.12);
+        \node[text=ThesisViolet,anchor=south] at (4,3.2) {Mid-training bridge};
+        \draw[ThesisOrange,thick] (6.1,3.12) -- (11.9,3.12);
+        \node[text=ThesisOrange,anchor=south] at (9,3.2) {Post-training};
+
+        \begin{scope}[yshift=-6.5cm]
+            \node[font=\small\bfseries,anchor=west] at (0,4.25)
+                {(b) Checkpoint scores across the training pipeline};
+            \node[anchor=south,font=\scriptsize] at (0,3.45) {Score};
+            \foreach \tick in {55,60,65,70,75,80,85,90} {
+                \pgfmathsetmacro{\yy}{(\tick-55)*(3.3/35)}
+                \draw[ThesisGrid] (0,\yy) -- (12.2,\yy);
+                \node[anchor=east] at (-0.1,\yy) {\tick};
+            }
+            \draw[ThesisMuted] (0,3.3) -- (0,0) -- (12.2,0);
+            \draw[OlmoMMLU,very thick] (1,{(62.3-55)*(3.3/35)}) -- (3,{(66.9-55)*(3.3/35)}) -- (5,{(66.9-55)*(3.3/35)});
+            \draw[OlmoMMLU,very thick,densely dashed] (5,{(66.9-55)*(3.3/35)}) -- (7,{(74.9-55)*(3.3/35)});
+            \draw[OlmoMMLU,very thick] (7,{(74.9-55)*(3.3/35)}) -- (9,{(74.8-55)*(3.3/35)}) -- (11,{(77.8-55)*(3.3/35)});
+            \foreach \xx/\val in {1/62.3,3/66.9,5/66.9} {
+                \fill[OlmoMMLU] (\xx,{(\val-55)*(3.3/35)}) circle (2.4pt);
+            }
+            \foreach \xx/\val in {7/74.9,9/74.8,11/77.8} {
+                \draw[OlmoMMLU,fill=white,thick] (\xx-0.065,{(\val-55)*(3.3/35)-0.065}) rectangle +(0.13,0.13);
+            }
+            \node[anchor=south,text=OlmoMMLU,fill=white,inner sep=1pt] at (1,{(62.3-55)*(3.3/35)+0.12}) {62.3};
+            \node[anchor=west,text=OlmoMMLU,fill=white,inner sep=1pt] at (11.2,{(77.8-55)*(3.3/35)}) {77.8};
+            \node[anchor=west,text=OlmoMMLU] at (12.4,{(77.8-55)*(3.3/35)}) {MMLU};
+            \draw[OlmoAIME,thick] (7,{(69.6-55)*(3.3/35)}) -- (9,{(74.6-55)*(3.3/35)}) -- (11,{(71.6-55)*(3.3/35)});
+            \draw[OlmoAIME,fill=white,thick] (6.945,{(69.6-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \draw[OlmoAIME,fill=white,thick] (8.945,{(74.6-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \draw[OlmoAIME,fill=white,thick] (10.945,{(71.6-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \node[anchor=west,text=OlmoAIME,fill=white,inner sep=1pt] at (11.2,{(71.6-55)*(3.3/35)}) {71.6};
+            \node[anchor=west,text=OlmoAIME] at (12.4,{(71.6-55)*(3.3/35)}) {AIME 2024};
+            \draw[OlmoIFEval,thick] (7,{(77.9-55)*(3.3/35)}) -- (9,{(75.9-55)*(3.3/35)}) -- (11,{(88.2-55)*(3.3/35)});
+            \draw[OlmoIFEval,fill=white,thick] (6.945,{(77.9-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \draw[OlmoIFEval,fill=white,thick] (8.945,{(75.9-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \draw[OlmoIFEval,fill=white,thick] (10.945,{(88.2-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            \node[anchor=west,text=OlmoIFEval,fill=white,inner sep=1pt] at (11.2,{(88.2-55)*(3.3/35)}) {88.2};
+            \node[anchor=west,text=OlmoIFEval] at (12.4,{(88.2-55)*(3.3/35)}) {IFEval};
+            \draw[OlmoZebra,thick] (7,{(57.9-55)*(3.3/35)}) -- (9,{(60.6-55)*(3.3/35)}) -- (11,{(66.5-55)*(3.3/35)});
+
+            \foreach \xx/\val in {7/57.9,9/60.6,11/66.5} {
+                \draw[OlmoZebra,fill=white,thick] (\xx-0.055,{(\val-55)*(3.3/35)-0.055}) rectangle +(0.11,0.11);
+            }
+            \node[anchor=west,text=OlmoZebra,fill=white,inner sep=1pt] at (11.2,{(66.5-55)*(3.3/35)}) {66.5};
+            \node[anchor=west,text=OlmoZebra] at (12.4,{(66.5-55)*(3.3/35)}) {ZebraLogic};
+            \foreach \xx/\lab in {1/Pre-training,3/Mid-training,5/{Context\\extension},7/{Thinking SFT},9/DPO,11/RLVR}
+                \node[align=center,anchor=north,text width=1.8cm] at (\xx,-0.13) {\lab};
+            \fill[ThesisInk] (3.7,3.65) circle (2.4pt);
+            \node[anchor=west] at (3.9,3.65) {Five-shot};
+            \draw[ThesisInk,fill=white,thick] (6.65,3.585) rectangle +(0.13,0.13);
+            \node[anchor=west] at (6.92,3.65) {Zero-shot};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Workload costs and checkpoint scores of incremental training stages for \textbf{Olmo 3 Think 7B}.
+    (a) Resources used by each training stage, quantified in H100 GPU-hours on a logarithmic scale.
+    (b) Benchmark scores reported in the Olmo 3 technical report, evaluated at the end of each training stage~\cite{olmo3}.
+    Marker shapes distinguish the evaluation protocols used before and after SFT; scores across this change are not directly comparable.}
+    \label{fig:olmo3_stage_costs_and_scores}
+\end{figure}

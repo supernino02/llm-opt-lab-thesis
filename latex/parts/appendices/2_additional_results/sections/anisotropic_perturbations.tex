@@ -1,0 +1,21 @@
+% LOCKED
+\section{Adaptive and Anisotropic Perturbations}\label{app:anisotropic_perturbations}
+This section complements Section~\ref{sec:anisotropic_perturbations}.
+Every run optimizes the cross-entropy of the reference response on the 256 training prompts of its task, all of them at every iteration, and keeps the model in fp16; the runs with Qwen2.5-0.5B also restore the anchor before every evaluation (Section~\ref{sec:numerical_considerations}), while those with the larger models do not.
+Every $\pm$ is the standard deviation over the seeds.
+
+Table~\ref{tab:snes_sweep_rates} reports the sweeps of SNES and ES, both with the coordinate scales of SNES capped at $10^{-3}$ and with the upper bound relaxed to $1$.
+
+\input{parts/appendices/2_additional_results/tables/anisotropic_perturbations/snes_sweep_rates}
+
+Table~\ref{tab:hizoo_diffusion} extends panels~(a) and~(c) of Figure~\ref{fig:hizoo_diagonal_diffusion} to every setting.
+
+\input{parts/appendices/2_additional_results/tables/anisotropic_perturbations/hizoo_diffusion}
+
+Table~\ref{tab:hizoo_large_values} reports the runs of Figure~\ref{fig:hizoo_scale_decay}, extending it to Qwen2.5-1.5B and Qwen2.5-3B.
+
+\input{parts/appendices/2_additional_results/tables/anisotropic_perturbations/hizoo_large_values}
+
+Table~\ref{tab:hizoo_rte_values} reports the runs on RTE, extending Figure~\ref{fig:hizoo_diagonal_diffusion}~(b) to Qwen2.5-0.5B, to diagonals that spread faster, and to MeZO at the initial learning rate of HiZOO.
+
+\input{parts/appendices/2_additional_results/tables/anisotropic_perturbations/hizoo_rte_values}

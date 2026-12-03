@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{
+        ES on the cross-entropy of the GSM8K references in an earlier configuration of the pipeline, one run per $\sigma$ and learning rate, the latter in units of $\sigma$: log-probability per token of the references and score (\%) on the test prompts at the end of the run, from $-0.80$ and 42.3 for the pre-trained model, and the best score along it.
+        The score is the correctness plus 0.1 for an answer in the format \texttt{\#\#\#\# N}.
+    }
+    \label{tab:landscape_validation_gsm8k_ce}
+    \begin{tabular}{c c c c c}
+        \hline
+        $\boldsymbol{\sigma}$ & \textbf{Rate} & \textbf{Log-probability} & \textbf{Score} & \textbf{Best} \\
+        \hline
+        $1\cdot10^{-4}$ & 1 & $-0.62$ & 38.4 & 42.5 \\
+        $1\cdot10^{-4}$ & 2 & $-0.57$ & 41.2 & 42.3 \\
+        $5\cdot10^{-4}$ & 1 & $-0.54$ & 42.7 & 42.7 \\
+        $5\cdot10^{-4}$ & 2 & $-0.57$ & 34.6 & 42.7 \\
+        $1\cdot10^{-3}$ & 1 & $-0.56$ & 34.7 & 43.7 \\
+        $1\cdot10^{-3}$ & 2 & $-0.71$ & 17.9 & 42.3 \\
+        \hline
+    \end{tabular}
+\end{table}

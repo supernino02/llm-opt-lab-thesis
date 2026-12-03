@@ -1,0 +1,29 @@
+% LOCKED
+\section{Tasks and Responses}\label{app:tasks_and_prompts}
+This section reports one training example of each task of Table~\ref{tab:experimental_tasks}, verbatim, as it is stored in the prepared data.
+A record is made of a system instruction and a user message, which are rendered with the chat template of the model to form the prompt, and of a reference response.
+
+For the classification tasks, a response is counted as correct if, after stripping leading and trailing whitespace and case-folding, it matches the reference label exactly; for GSM8K, the verifier compares the number following \texttt{\#\#\#\#} -- falling back to the last number in the response when strict matching does not succeed -- with the answer of the record; for Countdown, it evaluates the expression between the \texttt{<{}answer>{}} tags, which must use each number once and equal the target, so that the reference expression is only one of the valid answers.
+
+\input{parts/appendices/2_additional_results/tables/tasks_and_prompts/task_examples}
+
+\clearpage
+\phantomsection
+\subsection*{Example of a Countdown Prompt and Response}\label{app:countdown_response}
+The records above are not the text read by the model: they are first rendered with its chat template, which encloses each message, preceded by its role, between the special tokens \texttt{<{}|im\_start|>{}} and \texttt{<{}|im\_end|>{}}, and ends with the header of the assistant turn, so that the response is generated as the next message of the conversation.
+
+The example below reports, verbatim, a rendered Countdown prompt of the validation set, together with the greedy response of Qwen2.5-1.5B-Instruct before any fine-tuning.
+
+Notably, the \texttt{<{}think>{}} tags are not part of the chat template, but the model has already been instructed to follow this format, with a CoT inside the tags and the final expression inside the \texttt{<{}answer>{}} ones.
+Even though the expression differs from the reference, since it uses each number once and equals the target it is nonetheless accepted by the verifier.
+
+\input{parts/appendices/2_additional_results/tables/tasks_and_prompts/countdown_response}
+
+\phantomsection
+\subsection*{Example of a GSM8K Response in the Wrong Format}\label{app:gsm8k_response}
+The example below reports a GSM8K prompt, rendered with the chat template, together with a response whose reasoning and number are right, but in the wrong format.
+The response ends with \texttt{\#\#\#\# \$44} instead of \texttt{\#\#\#\# 44}, so that the strict format of the task, which reads the number right after \texttt{\#\#\#\#}, rejects it.
+In this thesis, following the convention of~\cite{ganNeuralThicketsDiverse2026}, the accuracy is measured with a fallback that reads the last number of the response, so that this response is counted as correct.
+In the strict format the pre-trained Qwen2.5-0.5B is correct on \textbf{4.8\%} of the 1319 test prompts, against \textbf{41.4\%} with the fallback.
+
+\input{parts/appendices/2_additional_results/tables/tasks_and_prompts/gsm8k_response}

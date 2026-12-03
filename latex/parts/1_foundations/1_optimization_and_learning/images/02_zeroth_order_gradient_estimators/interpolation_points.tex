@@ -1,0 +1,104 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \pgfmathdeclarefunction{ipquadratic}{2}{\pgfmathparse{
+            0.3+0.15*#1-0.1*#2+0.25*#1*#1+0.1*#1*#2+0.2*#2*#2}}
+        \pgfmathdeclarefunction{iporiginal}{2}{\pgfmathparse{
+            ipquadratic(#1,#2)+0.35*(#1*#1*#1-#1)+0.25*(#2*#2*#2-#2)}}
+        \pgfmathdeclarefunction{iplinear}{2}{\pgfmathparse{0.3+0.4*#1+0.1*#2}}
+        \begin{scope}[
+            shift={(-4.55,0)},
+            x={(0.95cm,-0.30cm)},
+            y={(0.62cm,0.37cm)},
+            z={(0cm,1.35cm)}]
+            \foreach \v in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\x,\v,{iporiginal(\x,\v)});
+            }
+            \foreach \u in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\u,\x,{iporiginal(\u,\x)});
+            }
+            \draw[->,ThesisMuted] (-1.25,0,0) -- (1.35,0,0)
+                node[right,font=\footnotesize] {$x_1$};
+            \draw[->,ThesisMuted] (0,-1.25,0) -- (0,1.35,0)
+                node[below right,font=\footnotesize] {$x_2$};
+            \draw[->,ThesisMuted] (0,0,0) -- (0,0,1.35)
+                node[above,font=\footnotesize] {$z$};
+            \node[point, fill=black,minimum size=3pt] at (0,0,0.3) {};
+            \node[point, fill=black,minimum size=3pt] at (1,0,0.7) {};
+            \node[point, fill=black,minimum size=3pt] at (0,1,0.4) {};
+            \node[point, fill=black,minimum size=3pt] at (-1,0,0.4) {};
+            \node[point, fill=black,minimum size=3pt] at (0,-1,0.6) {};
+            \node[point, fill=black,minimum size=3pt] at (1,1,0.9) {};
+        \end{scope}
+        \node[font=\small,align=center] at (-4.55,-1.7)
+            {Original function\\$f(x_1,x_2)$};
+
+        \begin{scope}[
+            shift={(0,0)},
+            x={(0.95cm,-0.30cm)},
+            y={(0.62cm,0.37cm)},
+            z={(0cm,1.35cm)}]
+            \foreach \v in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\x,\v,{iplinear(\x,\v)});
+            }
+            \foreach \u in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\u,\x,{iplinear(\u,\x)});
+            }
+            \draw[->,ThesisMuted] (-1.25,0,0) -- (1.35,0,0)
+                node[right,font=\footnotesize] {$x_1$};
+            \draw[->,ThesisMuted] (0,-1.25,0) -- (0,1.35,0)
+                node[below right,font=\footnotesize] {$x_2$};
+            \draw[->,ThesisMuted] (0,0,0) -- (0,0,1.35)
+                node[above,font=\footnotesize] {$z$};
+            \node[point, fill=black,minimum size=3pt] at (0,0,0.3) {};
+            \node[point, fill=black,minimum size=3pt] at (1,0,0.7) {};
+            \node[point, fill=black,minimum size=3pt] at (0,1,0.4) {};
+        \end{scope}
+        \node[font=\small,align=center] at (0,-1.7)
+            {Linear interpolation\\$N(2,1)=3$};
+
+        \begin{scope}[
+            shift={(4.55,0)},
+            x={(0.95cm,-0.30cm)},
+            y={(0.62cm,0.37cm)},
+            z={(0cm,1.35cm)}]
+            \foreach \v in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\x,\v,{ipquadratic(\x,\v)});
+            }
+            \foreach \u in {-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1} {
+                \draw[ThesisBlue!45]
+                    plot[domain=-1:1,samples=25]
+                    (\u,\x,{ipquadratic(\u,\x)});
+            }
+            \draw[->,ThesisMuted] (-1.25,0,0) -- (1.35,0,0)
+                node[right,font=\footnotesize] {$x_1$};
+            \draw[->,ThesisMuted] (0,-1.25,0) -- (0,1.35,0)
+                node[below right,font=\footnotesize] {$x_2$};
+            \draw[->,ThesisMuted] (0,0,0) -- (0,0,1.35)
+                node[above,font=\footnotesize] {$z$};
+            \node[point, fill=black,minimum size=3pt] at (0,0,0.3) {};
+            \node[point, fill=black,minimum size=3pt] at (1,0,0.7) {};
+            \node[point, fill=black,minimum size=3pt] at (0,1,0.4) {};
+            \node[point, fill=black,minimum size=3pt] at (-1,0,0.4) {};
+            \node[point, fill=black,minimum size=3pt] at (0,-1,0.6) {};
+            \node[point, fill=black,minimum size=3pt] at (1,1,0.9) {};
+        \end{scope}
+        \node[font=\small,align=center] at (4.55,-1.7)
+            {Quadratic interpolation\\$N(2,2)=6$};
+
+    \end{tikzpicture}
+    \caption{A nonlinear function of two variables (left) and its linear (center) and quadratic (right) interpolation models.
+    The linear model interpolates three function evaluations; the quadratic model interpolates six.
+    Black points mark the sampled values, from which the interpolation models are constructed.}
+    \label{fig:interpolation_points}
+\end{figure}

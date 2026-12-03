@@ -1,0 +1,114 @@
+\section{Pre-Training}\label{sec:pre_training_supervised}
+
+Pre-training constitutes the first stage of the training pipeline for Large Language Models.
+In the Olmo 3 pipeline considered here, it accounts by far for the largest share of both training data volume and computational cost~\cite{olmo3,morrison2026hidden}, as illustrated in Figure~\ref{fig:olmo3_stage_costs_and_scores}.
+
+While at the beginning the model's parameters are randomly initialized, the goal of this stage is to expose the model to a sufficiently large and diverse corpus of text, so that it can learn the statistical structure of the sequences of tokens from natural language, code, and other textual data, and acquire a broad understanding of the world~\cite{radford2019language}.
+
+\subsection{Dataset Materialization}
+
+Despite the computational and engineering complexity required to perform training at this scale, the underlying learning problem admits a simple formalization.
+In the context of language modeling, pre-training can be framed as a \emph{supervised learning} problem in which a sequence of tokens is used as input and the immediately following token is used as the target -- as illustrated in Figure~\ref{fig:pretraining-pair-construction}.
+
+More precisely, the supervision is \emph{self-supervised}: the input--target pairs are constructed automatically from the training corpus itself, rather than from externally provided labels -- as instead happens during SFT, covered in Section~\ref{sec:gradient_based_supervised_fine_tuning}.
+For simplicity, we will refer to it as supervised learning to highlight the input--target structure of the learning problem.
+
+\input{parts/1_foundations/2_language_models/images/03_pre_training/pretraininig_pair_construction}
+
+Let the original source of data be a \emph{corpus} -- i.e., a collection of text documents from a heterogeneous set of sources, such as books, articles, code repositories, and web pages.
+Each document in the corpus is mapped to a token sequence through a \emph{tokenizer}: each one then yields input--target pairs.
+At the end of the process, we obtain a dataset of supervised pairs used to train the model.
+
+Formally, collecting these pairs across the corpus gives
+\begin{equation}\label{eq:pretraining_dataset}
+    \mathcal{D}_{\mathrm{pre}}
+    =\{(\mathbf{x}_i,y_i)\}_{i=1}^{N},
+\end{equation}
+where $\mathbf{x}_i\in\mathcal{X}$ is a context of at most $L$ preceding tokens, $y_i$ is the immediately following token, and $N$ is the total number of pairs.
+Each token is represented by its corresponding standard basis vector, as in Figure~\ref{fig:pretraining-pair-construction}.
+
+While this formulation is conceptually simple, practical implementations avoid explicitly materializing every overlapping input--target pair\footnote{For scale, Olmo 3 7B is pre-trained on approximately $5.93$ trillion tokens with a sequence length of $8192$ \cite{olmo3}.
+Explicitly storing a full-length, overlapping context for each next-token target, using 32-bit token identifiers, would require approximately $194$ PB of storage, compared with $23.7$ TB for the token sequence alone.}.
+Instead, token sequences are organized into training blocks, from which multiple next-token predictions are computed in parallel using causal attention.
+The corresponding targets are obtained by shifting the token sequence by one position.
+
+\subsection{Training Objective}
+
+The training objective is defined through a loss function comparing the predicted probability vector with the target vector:
+\begin{equation}\label{eq:pretraining_loss_mapping}
+    \ell_{\mathrm{pre}}:
+    \mathbb{R}^{V}\times\mathbb{R}^{V}
+    \to\mathbb{R}.
+\end{equation}
+
+Following the supervised learning framework in Section~\ref{sec:learning_from_data}, the theoretical optimization problem in Equation~\eqref{eq:parametric_erm} becomes:
+\begin{equation}\label{eq:generic_pretraining_objective}
+    \theta_{\mathrm{pre}} \in \arg\min_{\theta\in\mathbb{R}^D}\mathcal{L}_{\mathrm{pre}}(\theta),
+    \qquad
+    \mathcal{L}_{\mathrm{pre}}(\theta)
+    =\frac{1}{N}\sum_{i=1}^{N}
+        \ell_{\mathrm{pre}}\!\left(
+            \boldsymbol{\pi}_\theta(\mathbf{x}_i),
+            y_i
+        \right).
+\end{equation}
+\paragraph*{Cross-Entropy Loss.}
+
+The usual choice of loss during the pre-training phase is based on \emph{cross-entropy} (\textbf{CE})~\cite{goodfellow2016deep}.
+In general, cross-entropy compares a target distribution $\mathbf{p}$ with a predicted distribution $\mathbf{r}$:
+\begin{align}
+    \ell_{\mathrm{CE}}(\mathbf{r},\mathbf{p})
+    &:= \mathcal{H}(\mathbf{p},\mathbf{r})
+    = -\sum_{j=1}^{V}p_j\log r_j \nonumber\\
+    &= -\mathbf{p}^{\top}\log\mathbf{r}.
+    \label{eq:cross_entropy_loss}
+\end{align}
+This loss penalizes assigning low predicted probability to outcomes that receive high probability under the target distribution, as illustrated in Figure~\ref{fig:cross_entropy_loss}.
+
+\input{parts/1_foundations/2_language_models/images/03_pre_training/cross_entropy_loss}
+
+Its use can be motivated by the \emph{Kullback--Leibler} (\textbf{KL}) divergence from the target distribution to the predicted distribution:
+\begin{equation}
+    D_{\mathrm{KL}}(\mathbf{p}\,\Vert\,\mathbf{r})
+    = \ell_{\mathrm{CE}}(\mathbf{r},\mathbf{p})
+      -\mathcal{H}(\mathbf{p}),
+    \label{eq:kl_cross_entropy_decomposition}
+\end{equation}
+where $\mathcal{H}(\mathbf{p})=-\sum_{j=1}^{V}p_j\log p_j$ is the entropy\footnote{The entropy of a distribution is a measure of its uncertainty.
+In the case of one-hot encoded distributions, the entropy is zero.} of the target distribution $\mathbf{p}$.
+For a fixed target distribution, this entropy does not depend on $\mathbf{r}$, so minimizing cross-entropy also minimizes the KL divergence from the target distribution to the prediction~\cite{goodfellow2016deep}.
+
+For pre-training, we choose $\ell_{\mathrm{pre}}=\ell_{\mathrm{CE}}$.
+Since the target $y$ is a standard basis vector, only one term contributes to the sum, and the loss reduces to the negative log-likelihood of the observed token:
+\begin{align}
+    \ell_{\mathrm{pre}}\!\left(
+        \boldsymbol{\pi}_\theta(\mathbf{x}),y
+    \right)
+    &= -y^{\top}\log\boldsymbol{\pi}_\theta(\mathbf{x})
+    \nonumber\\
+    &= -\log\pi_\theta(y\mid\mathbf{x}).
+    \label{eq:next_token_nll}
+\end{align}
+
+\paragraph*{Pre-Training Objective.}
+Putting everything together, the pre-training learning problem in Equation~\eqref{eq:generic_pretraining_objective}, characterized by the token-level loss $\ell_{\mathrm{pre}}$ derived from cross-entropy over the dataset $\mathcal{D}_{\mathrm{pre}}$, is defined as~\cite{radford2019language}
+\begin{equation}\label{eq:cross_entropy_pretraining_objective}
+    \theta_{\mathrm{pre}}
+    \in
+    \arg\min_{\theta\in\mathbb{R}^D}
+    \left[
+        -\frac{1}{N}
+        \sum_{i=1}^{N}
+        \log
+        \pi_\theta
+        \left(
+            y_i
+            \mid
+            \mathbf{x}_i
+        \right)
+    \right].
+\end{equation}
+This formulation is a simplification of the actual pre-training process: some implementations add auxiliary loss terms for regularization or numerical stability~\cite{olmo3}.
+Nonetheless, the cross-entropy loss remains the main term of the objective function, and its formulation highlights pre-training as an optimization problem over the model's parametrization $\theta$.
+
+In practice, the sheer size of the dataset motivates the use of stochastic optimization methods based on minibatches, as discussed in Section~\ref{subsec:parametric_models_and_training}~\cite{bottou2018optimization}; for example, DeepSeek-V3 was pre-trained on $14.8$ trillion pairs of context and target tokens~\cite{DeepSeekV3}.

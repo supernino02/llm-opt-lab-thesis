@@ -1,0 +1,28 @@
+% LOCKED
+\section{Models}\label{sec:experimental_models}
+The experiments use the \texttt{-Instruct} versions of Qwen2.5~\cite{qwen25}, mainly with 0.5B, 1.5B and 3B parameters due to hardware constraints; additional experiments also include the 14B model.
+
+\input{parts/3_experiments/1_methodology/images/02_models_and_benchmarks/qwen_architecture}
+
+This family is a common choice in the recent literature on post-training: ES was scaled to LLMs on the same \texttt{-Instruct} models~\cite{qiu2025evolution}, and Qwen2.5 is the starting point of several RLVR studies -- e.g., TinyZero~\cite{Pan2025TinyZero}, DAPO~\cite{yu2025dapoopensourcellmreinforcement} and Dr.~GRPO~\cite{Liu2025DrGRPO} --, so that our results can be related to theirs.
+Furthermore, it is a recent and competitive family: already before fine-tuning, its models \enquote{understand} the tasks considered here well enough for the training to show an improvement.
+Notably, the \texttt{-Instruct} versions are generative autoregressive models (Section~\ref{subsec:autoregressive_generation}) that have already undergone instruction fine-tuning (Section~\ref{subsubsec:instruction_fine_tuning}): given a system instruction and a question, rendered with the chat template of the model, they verbalize their response in the form of an answer, so that they can be trained with both the objectives of Section~\ref{sec:training_objectives} -- the cross-entropy of a reference response, and a reward computed on the model's verbalizations.
+
+All the models of the family share one architecture, a dense decoder-only transformer, shown in Figure~\ref{fig:qwen_architecture}: every token is processed by all the parameters, and the models differ only in their depth and width.
+This homogeneity makes the family suitable for repeating an experiment across sizes: a difference between two of its models can be attributed to their scale rather than to a change of architecture.
+Moreover, the dense architecture avoids a problem that would arise with mixture-of-experts models -- such as DeepSeek-V3~\cite{DeepSeekV3} -- in zeroth-order fine-tuning: since perturbations are applied to the parameters before inference, perturbing experts that are never selected on the training batch has no effect on the evaluated objective, wasting those perturbation components and injecting pure noise into the unused weights at the update step.
+
+Finally, although zeroth-order optimization does not strictly require homogeneous parameter scales, almost all parameters of Qwen2.5 share the same order of magnitude\footnote{Across Qwen2.5-0.5B, 1.5B and 3B, weight matrices account for over $99.98\%$ of the parameters and have root-mean-square values between $0.01$ and $0.08$, with only normalization gains and biases lying outside this range.}.
+This makes isotropic perturbations~\eqref{eq:zo_isotropic_covariance} viable with a single scalar $\sigma$: without comparable scales across coordinates, a shared $\sigma$ would either destabilize small parameters or barely move large ones, severely degrading isotropic methods such as MeZO and ES (anisotropic alternatives are tested in Section~\ref{sec:anisotropic_perturbations}).
+
+\section{Target Tasks}\label{sec:experimental_tasks}
+Table~\ref{tab:experimental_tasks} summarizes the tasks covered within this thesis: eight of them ask to classify and two of them require to reason.
+The tasks have been chosen to be heterogeneous, so that the observations that arose from the experiments are independent of the kind of question, format or difficulty.
+First, they differ in what is asked and in the cardinality of accepted responses -- from two to six.
+Second, they differ in how the response is verbalized: a lowercase label in SST-2 and SST-5, a capitalized one in SNLI, RTE and TREC, \texttt{Yes} or \texttt{No} in QNLI, \texttt{True} or \texttt{False} in MultiRC, and a whole sentence copied from the prompt in COPA; in GSM8K and Countdown, instead, the response is a \emph{Chain of Thought} (CoT), of which a reference solution -- if any -- is only one of many valid instances.
+Finally, the pre-trained models start from different accuracies, so that the room left to fine-tuning changes from task to task, and from model to model.
+
+For SST-2, SST-5, SNLI, RTE, TREC and QNLI, the training and validation splits are taken from the class-balanced $k$-shot archive of LM-BFF~\cite{gao2021lmbff}; because MultiRC~\cite{wang2019superglue} is not part of that archive and its raw candidate answers are skewed towards \texttt{False}, we balance its splits across the two classes directly, while COPA uses the balanced splits of Kavumba et al.~\cite{kavumba2019balancedcopa} -- so that every classification dataset is class-balanced.
+Task examples and prompts are reported in Appendix~\ref{app:tasks_and_prompts}.
+
+\input{parts/3_experiments/1_methodology/tables/02_models_and_benchmarks/tasks}

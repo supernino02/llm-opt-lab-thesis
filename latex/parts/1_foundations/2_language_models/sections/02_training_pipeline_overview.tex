@@ -1,0 +1,28 @@
+\section{Overview of the Training Pipeline}\label{sec:training_pipeline_overview}
+
+We now provide a high-level overview of the stages involved in training Large Language Models (LLMs), through which a model with randomly initialized parameters progressively acquires language capabilities and is adapted to user intentions and desired behaviours.
+
+There is no single training pipeline that is universally adopted.
+Moreover, development often produces a \emph{family of models}, whose members may share training stages while differing in scale, intended use, or post-training procedure~\cite{olmo3,qwen3}.
+For example, the smaller models in the Qwen3 family -- once pre-trained -- use \emph{knowledge distillation} from larger, more capable models that have already completed post-training, instead of independently following the flagship models' multi-stage post-training recipe~\cite{qwen3}.
+
+The pipeline described here is therefore a representative example.
+In particular, we focus on the \textbf{Olmo 3 Think} family of models~\cite{olmo3}, which serves as a case study in this thesis.
+Figure~\ref{fig:olmo3_stage_costs_and_scores} illustrates the computational cost of its training stages and the performance of the resulting checkpoints.
+
+Within this simplification, we group the process into three main stages: \emph{pre-training}, \emph{mid-training}, including context extension, and \emph{post-training}.
+Each stage builds on the model obtained previously and serves a specific purpose~\cite{olmo3}.
+
+During \textbf{\emph{pre-training}}, the model learns to predict the next token from a broad corpus of text~\cite{radford2019language}.
+This self-supervised learning process produces a \emph{base model}, which provides the starting point for subsequent training.
+
+\textbf{\emph{Mid-training}} continues the training process using a more targeted data mixture, such as mathematical and coding corpora.
+It also includes \emph{context extension}, in which the model is trained on longer sequences to adapt to a longer context.
+
+\textbf{\emph{Post-training}} then adapts the model to desired tasks and behaviours, such as instruction following, \emph{chain-of-thought} reasoning~\cite{Shao2024DeepSeekMath}, and tool use~\cite{schick2023toolformer}, while also aiming to align its responses with human preferences~\cite{Ouyang2022InstructGPT}.
+
+The following sections further detail pre-training and post-training, framing them both as optimization problems, while at the same time highlighting the differences between them.
+Mid-training is not discussed in detail, as it is a continuation of pre-training with a different data mixture and context length, and is therefore conceptually similar to pre-training.
+For the sake of simplification, in the following sections we will use the term \emph{base model} to denote both the model obtained after pre-training and the model obtained after mid-training -- if any; in both cases, that model is used as a starting point for the post-training stage.
+
+\input{parts/1_foundations/2_language_models/images/02_training_pipeline_overview/olmo3_stage_costs_and_scores}

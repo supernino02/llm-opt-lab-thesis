@@ -1,0 +1,80 @@
+% LOCKED
+\section{Adaptive and Anisotropic Perturbations}\label{sec:anisotropic_perturbations}
+MeZO and ES define isotropic perturbations: every coordinate is displaced at the same scale $\sigma$.
+HiZOO and SNES replace this scale with a vector -- i.e., one scale per coordinate -- which is adaptive during the run: HiZOO (Section~\ref{subsec:curvature_aware_zo}) gains information from the estimate of the curvature, while SNES (Section~\ref{subsec:separable_nes}) uses the ranking within the sampled population, to guide the search distribution.
+
+It is immediate to notice that both approaches rely on the assumption that each perturbation can still gain information about the single coordinates, even though every loss value sums the contributions of all the $D$ coordinates, so that a single one accounts for a fraction of order $1/D$ of its variation.
+In this section, we test this assumption: if the values carried no information about the coordinates, the update rule would still move every scale -- dictated only by its own noise -- and the scales would spread as a random walk.
+Therefore, for each pair -- i.e., SNES with ES, and HiZOO with MeZO -- we compare the scales with its random walk, and then remove one ingredient at a time, using the variants of Sections~\ref{subsubsec:snes_variants} and~\ref{subsubsec:hizoo_scalar}, until what is left is the isotropic method itself, showing no degradation in performance.
+
+\subsection{Diagonal Covariance Adaptation}\label{subsec:es_vs_snes}
+SNES differs from ES in two ways at once: its weights are ranks rather than z-scores, and its scales adapt at the rate $\eta$ (Equation~\eqref{eq:snes_update}).
+Together, the two changes do not make it better: tuned on comparable grids of learning rates and initial scales -- and of rates $\eta$ for SNES -- SNES and ES end tied on SST-5 with Qwen2.5-0.5B (Table~\ref{tab:snes_sweep_rates}).
+
+Notably, within each setting of the learning rate and of the initial scale, varying $\eta$ up to 0.1 improved the optimization -- very narrowly, and only in some cases.
+On the other hand, larger rates only degrade it, up to divergence: as long as it is stable, the outcome hardly depends on how fast the scales adapt, but rather on the choice of the other hyperparameters.
+
+If the adaptation mattered, freezing the scales of SNES would change its run.
+Figure~\ref{fig:snes_vs_es} follows SNES and ES from the same initial scale and learning rate, so that with equal scales their updates differ only through the weights, next to two controls on the adaptation: SNES with its scales frozen at $\sigma_0$, and p-SNES (Section~\ref{subsubsec:snes_variants}).
+
+\input{parts/3_experiments/2_results/images/04_anisotropic_perturbations/snes_vs_es}
+
+As shown in Figure~\ref{fig:snes_vs_es}, the three variants of SNES behave basically the same, but differently from ES: they fit the training prompts faster, but end at a higher validation cross-entropy (panel~(d)).
+Since the frozen scales reproduce it, the difference with ES comes from the weights associated with each perturbation, rather than from the adaptive search.
+
+Indeed, for $p=32$ the ranking weights of Equation~\eqref{eq:snes_weights} have $\sum_jw_j^2\approx76.5$, against $\sum_jw_j^2=p$ for the z-scores, so that at the same nominal learning rate the step of SNES is about $\sqrt{76.5/32}\approx1.5$ times longer in norm than that of ES, and is carried mostly by the best half of the population: SNES behaves as ES with a larger learning rate, which is also why, in the sweep of Table~\ref{tab:snes_sweep_rates}, SNES is better than ES at the smallest learning rates and worse at the largest -- it became instable.
+
+The scales themselves do move, in a monotonic increasing trend: this is the spread that noise alone would produce.
+Indeed, if the weights carried no information about the coordinates, each log-scale would perform the random walk of Equation~\eqref{eq:snes_log_scale_walk}, and the measured spread matches it along the whole run (panel~(e)): the scales diffuse rather than adapt.
+
+\input{parts/3_experiments/2_results/images/04_anisotropic_perturbations/snes_zscore_rates}
+
+Finally, z-SNES (Section~\ref{subsubsec:snes_variants}), which replaces the ranking weights with the z-scores of ES, removes the gap in the weights and leaves only the adaptation, so that the two methods coincide for $\eta=0$: any improvement on ES can only come from the adaptive scales.
+As shown in Figure~\ref{fig:snes_zscore_rates}, no rate $\eta$ provides a noticeable one: small rates leave z-SNES equal to ES\footnote{The default rate proposed with SNES, $\eta=(3+\log D)/(5\sqrt{D})$~\cite{schaul2011high}, is of order $10^{-4}$ for these model sizes -- below the smallest rate tested here --, so that the scales could hardly move away from their isotropic start.}, while large ones only degrade it, since the scales merely diffuse as the random walk of Equation~\eqref{eq:snes_log_scale_walk}.
+
+In these settings, SNES does not improve on ES: its ranking weights only change the length and the shape of the step, whose effect the learning rate of ES can match, while its scales diffuse as a random walk, which at best leaves the outcome unchanged and at worst degrades it; z-SNES is therefore ES with noisier scales.
+
+\subsection{Diagonal Curvature Preconditioning}\label{subsec:mezo_vs_hizoo}
+HiZOO also differs from MeZO in two ways at once: it adapts the overall scale of the perturbations to the measured curvature, and it distributes this adaptation across the coordinates, achieving anisotropy (Section~\ref{subsubsec:hizoo_scalar}).
+The question is whether its diagonal $h_{k,i}=(\sigma/\sigma_{k,i})^{2}$ learns the curvature of each coordinate, or merely carries a scale common to all of them, plus noise.
+
+In Equation~\eqref{eq:hizoo_state_update}, each coordinate is characterized only by the square of its own perturbation, while the curvature estimate $c_k$ is shared by all of them.
+Furthermore, the curvature measured along a random direction is an estimate of the trace of the Hessian~\cite{hutchinson1990trace} -- i.e., of the sum of the curvatures of all the coordinates --, hence the update of each coordinate measures half the trace on top of its own curvature\footnote{Equation~\eqref{eq:hizoo_state_update} follows the practical algorithm of HiZOO~\cite{zhao2025hizoo}, which drops the term of its unbiased estimator that would replace $z_i^{2}$ with $z_i^{2}-1$.}, which is smaller by a factor of order $D$.
+The unbiased estimator proposed with HiZOO~\cite{zhao2025hizoo} would not help either, since it removes the trace but not its noise: with one direction per iteration, after $K$ iterations a coordinate stands out only if its curvature holds about $1/\sqrt{2K}$ of the trace -- some 2\% after 1000 iterations --, against the $1/D$ of a typical one.
+Therefore, the diagonal should merely diffuse around its mean $\bar h_k$ -- as a random walk driven by the values of $c_k$ alone --, while the mean is pulled towards half the trace.
+Figure~\ref{fig:hizoo_diagonal_diffusion} tests this on RTE with Qwen2.5-3B, using the smoothing proposed by the original paper, next to p-HiZOO (Section~\ref{subsubsec:hizoo_scalar}); other instances are reported in Appendix~\ref{app:anisotropic_perturbations}.
+
+\input{parts/3_experiments/2_results/images/04_anisotropic_perturbations/hizoo_diagonal_diffusion}
+
+As shown in Figure~\ref{fig:hizoo_diagonal_diffusion}, this is exactly what happens: the diagonal spreads as the random walk (panel~(a)), in every setting (Table~\ref{tab:hizoo_diffusion}).
+Indeed, shuffling it across the coordinates at every iteration leaves the run unchanged (panel~(b)): there is not a notion of \enquote{ownership} between the coordinates and the scales, as they can painlessly be swapped.
+
+Notably, with the smoothing of the paper the diagonal spreads by a few percent only (Table~\ref{tab:hizoo_diffusion}), hence shuffling it could hardly change a run, whatever it carried.
+Therefore, on RTE with Qwen2.5-0.5B, we let it spread faster -- with a larger smoothing $1-\beta'$, at the same mean variance of the perturbations --: even when its spread is 80 times wider, p-HiZOO ends as HiZOO (Table~\ref{tab:hizoo_rte_values})\footnote{At the fastest rate, shuffling even halves the step of p-HiZOO (Factor in Table~\ref{tab:hizoo_rte_values}), since the shuffled scales are applied to perturbations drawn with the original ones.}.
+Furthermore, at no rate does the diagonal correlate with the curvature of its coordinates, here measured by the norms of the rows of the Hessian:\footnote{The norms are estimated with Hessian-vector products along random sign vectors~\cite{hutchinson1990trace}, and the correlation is a median over the tensors; two independent halves of these estimates agree at a Spearman correlation of $0.98$.} their Spearman correlation stays below $2\cdot10^{-4}$.
+
+On the other hand, the mean does evolve: since the diagonal stays close to it, $\lvert c_k\rvert\,\bar h_k$ estimates half the trace (Figure~\ref{fig:hizoo_diagonal_diffusion}~(c)).
+Notably, this trace is precisely what zeroth-order optimization minimizes implicitly~\cite{zhang2025flatminima,song2026edgeofstability}, and on RTE it decreases along the run.
+Nonetheless, in every setting half the trace stays far larger than the mean of the diagonal (Table~\ref{tab:hizoo_diffusion}), hence Equation~\eqref{eq:hizoo_state_update} shrinks the scales of HiZOO at every iteration.
+
+Since the diagonal is a diffusion around its mean, the mean alone should suffice: s-HiZOO (Section~\ref{subsubsec:hizoo_scalar}) keeps only that, so that it is MeZO with its learning rate and its scale both scheduled by the curvature estimate.
+Figure~\ref{fig:hizoo_scale_decay} follows s-HiZOO on SST-5 with Qwen2.5-0.5B, next to MeZO with its scale kept fixed and its learning rate either decayed as the step of s-HiZOO or constant.
+
+\input{parts/3_experiments/2_results/images/04_anisotropic_perturbations/hizoo_scale_decay}
+
+As shown in Figure~\ref{fig:hizoo_scale_decay}, s-HiZOO does not perform worse than HiZOO (panel~(b) and Table~\ref{tab:hizoo_large_values}).
+Furthermore, only the schedule of the learning rate matters, and not the scale $\sigma$: MeZO with its learning rate decayed as fitted in panel~(a) shows the same optimization dynamics (panel~(c)), hence HiZOO is MeZO with a decaying learning rate.
+
+However, the schedule is slow: within our runs, it shrinks the step by less than half (panel~(a)), hence a constant learning rate should do as well, provided that it is small enough to be stable.
+Indeed, at the initial rate of HiZOO, constant MeZO matches HiZOO whenever it does not diverge (panel~(d), and Table~\ref{tab:hizoo_rte_values} on RTE), while a smaller rate reaches the lowest validation cross-entropy of all the runs (panel~(e)).
+Hence, the decay of HiZOO merely acts as a safeguard near the edge of stability, which for zeroth-order methods depends on the whole spectrum of the Hessian rather than on its largest eigenvalue alone~\cite{song2026edgeofstability}.
+
+In these settings, HiZOO is therefore merely a slow decay of the learning rate of MeZO -- at the cost of one additional evaluation per iteration and one vector of the size of the model --, whose effect a constant learning rate below the edge of stability can match.
+This is confirmed in Section~\ref{sec:final_comparison}, where HiZOO does not improve on MeZO across tasks and models.
+
+\subsection*{Takeaway}
+With $p\ll D$ evaluations, the scalar values of a step carry too little information about the single coordinates to learn a per-coordinate scale or curvature preconditioner: in both SNES and HiZOO the coordinate scales diffuse around their mean, reducing each method to a global rescaling or decay of its isotropic baseline, using $\mathcal{O}(D)$ extra memory.
+
+These observations concern only the methods examined in this section, which adapt one scale for each of the $D$ coordinates: adapting a few scales per layer, as DiZO~\cite{tan2025dizo} does, or a low-rank preconditioner, as LOREN~\cite{seung2026loren} does, involves far fewer quantities than $D$, each of which may collect a larger share of the signal.
+
+Section~\ref{sec:final_comparison} puts all the methods of Chapter~\ref{chap:optimization_methods} together across tasks and models, each tuned on its own grid, to verify whether these conclusions hold in practice.

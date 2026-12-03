@@ -1,0 +1,68 @@
+% LOCKED
+\providecommand{\taskrule}{\arrayrulecolor{black!18}\cmidrule[0.3pt]{2-4}\arrayrulecolor{black}}
+\providecommand{\taskgroup}[2]{\multirow{#1}{*}{\rotatebox[origin=c]{90}{\color{black!60}\small\textsc{#2}}}}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.15}
+
+    \caption{
+        Tasks used in the experiments.
+        In the classification tasks the response is one of a few fixed strings, listed as they appear in the system instruction; in the reasoning tasks it is unconstrained text, of which only the final answer is verified.
+    }
+    \label{tab:experimental_tasks}
+
+    \begin{tabular}{
+        @{}c@{\hspace{8pt}}
+        >{\raggedright\arraybackslash}p{0.19\textwidth}
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}p{0.37\textwidth}@{}
+    }
+        \toprule
+        & \textbf{Task} & \textbf{What is asked} & \textbf{Possible responses} \\
+        \midrule
+        \taskgroup{22}{classification}
+        & SST-2 \cite{socher2013sst}
+        & sentiment of a sentence
+        & \texttt{negative}, \texttt{positive} \\
+        \taskrule
+        & SST-5 \cite{socher2013sst}
+        & sentiment of a sentence, on five levels
+        & \texttt{very negative}, \texttt{negative}, \texttt{neutral}, \texttt{positive}, \texttt{very positive} \\
+        \taskrule
+        & SNLI \cite{bowman2015snli}
+        & relation between a premise and a hypothesis
+        & \texttt{Entailment}, \texttt{Neutral}, \texttt{Contradiction} \\
+        \taskrule
+        & RTE \cite{dagan2006pascal,wang2019glue}
+        & whether a hypothesis follows from a premise
+        & \texttt{Entailment}, \texttt{Not entailment} \\
+        \taskrule
+        & TREC \cite{li2002question}
+        & type of a question
+        & \texttt{Description}, \texttt{Entity}, \texttt{Expression}, \texttt{Human}, \texttt{Location}, \texttt{Number} \\
+        \taskrule
+        & QNLI \cite{wang2019glue,rajpurkar2016squad}
+        & whether a sentence answers a question
+        & \texttt{Yes}, \texttt{No} \\
+        \taskrule
+        & MultiRC \cite{khashabi2018multirc,wang2019superglue}
+        & whether a proposed answer to a question on a paragraph is correct
+        & \texttt{False}, \texttt{True} \\
+        \taskrule
+        & COPA \cite{roemmele2011copa,kavumba2019balancedcopa}
+        & more plausible cause or effect of a premise
+        & one of the two alternatives written in the prompt \\
+        \midrule
+        \taskgroup{5}{reasoning}
+        & GSM8K \cite{cobbe2021verifiers}
+        & a grade-school math word problem
+        & reasoning steps, then \texttt{\#\#\#\#} and the final number \\
+        \taskrule
+        & Countdown \cite{gandhi2024sos,Pan2025TinyZero}
+        & reach a target number from given ones, each used once
+        & reasoning steps, then an arithmetic expression between \texttt{<{}answer>{}} tags \\
+        \bottomrule
+    \end{tabular}
+\end{table}

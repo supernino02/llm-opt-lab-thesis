@@ -1,0 +1,49 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=1.55cm,every node/.style={text=ThesisInk},
+    level line/.style={ThesisBlue!38,line width=.25pt},
+    star point/.style={star,star points=5,star point ratio=2.2,inner sep=0pt,minimum size=6.8pt,fill=ThesisInk,draw=white,line width=.3pt},
+    init point/.style={circle,inner sep=0pt,minimum size=4.8pt,fill=ThesisInk,draw=white,line width=.35pt},
+    opt point/.style={circle,inner sep=0pt,minimum size=4.8pt,fill=ThesisOrange,draw=white,line width=.35pt},
+    slice main/.style={ThesisOrange,line width=1.25pt,line cap=round},
+    slice alt/.style={ThesisViolet,dashed,line width=1.05pt,line cap=round},
+    point label/.style={font=\scriptsize,inner sep=1.5pt},
+]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-1.620,-1.120) rectangle (2.280,1.720);
+        \fill[ThesisBlue!3!white] (-1.620,-1.120) rectangle (2.280,1.720);
+        \fill[ThesisBlue!5!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=3.2558,y radius=1.8200];
+        \fill[ThesisBlue!9!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.6833,y radius=1.5000];
+        \fill[ThesisBlue!14!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.1166,y radius=1.1832];
+        \fill[ThesisBlue!20!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.5953,y radius=0.8918];
+        \fill[ThesisBlue!27!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.0954,y radius=0.6124];
+        \fill[ThesisBlue!35!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.5992,y radius=0.3350];
+        \fill[ThesisBlue!44!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.3162,y radius=0.1768];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=3.2558,y radius=1.8200];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.6833,y radius=1.5000];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.1166,y radius=1.1832];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.5953,y radius=0.8918];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.0954,y radius=0.6124];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.5992,y radius=0.3350];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.3162,y radius=0.1768];
+        \draw[slice alt] (-0.900,-0.980) -- (-0.900,1.320);
+        \node[point label,text=ThesisViolet,anchor=south] at (-0.900,1.35) {$\theta_{\mathrm{init}}+\Phi'$};
+        \draw[slice main] (-1.45,-0.400) -- (2.10,-0.400);
+        \node[point label,text=ThesisOrange,anchor=south east] at (2.12,-0.340) {$\theta_{\mathrm{init}}+\Phi$};
+        \node[star point] at (0.70,0.60) {};
+        \node[point label,anchor=south west] at (0.76,0.65) {$\theta^{\star}$};
+        \node[init point] at (-0.90,-0.40) {};
+        \node[point label,anchor=north east] at (-0.96,-0.46) {$\theta_{\mathrm{init}}$};
+        \node[opt point] at (0.1377,-0.4000) {};
+        \node[point label,text=ThesisOrange,anchor=north] at (0.1377,-0.4800) {$\theta^{\star}_{\Phi}$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-1.620,-1.120) rectangle (2.280,1.720);
+    \node[font=\footnotesize,text=ThesisMuted,anchor=north] at (0.330,-1.180) {$\theta_{1}$};
+    \node[font=\footnotesize,text=ThesisMuted,anchor=east] at (-1.680,0.300) {$\theta_{2}$};
+\end{tikzpicture}
+\caption{The models within reach of a selective scheme: an affine coordinate slice through $\theta_{\mathrm{init}}$, here the line obtained by training $\theta_{1}$ alone.
+The point marked on $\theta_{\mathrm{init}}+\Phi$ is an optimal attainable model $\theta^{\star}_{\Phi}$, where the slice is tangent to a level set of $\mathcal{L}$.
+A different support gives a different search space, such as the $\Phi'$ obtained by training $\theta_{2}$ alone, and therefore a different attainable optimum.
+Light-blue level sets are those of $\mathcal{L}$, and $\theta^{\star}$ is its unconstrained minimizer.}
+\label{fig:peft_selective}
+\end{figure}

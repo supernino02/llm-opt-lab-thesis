@@ -1,0 +1,28 @@
+% LOCKED
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \caption{
+        Validation accuracy (\%) of ES at the last validation (mean $\pm$ standard deviation over three seeds): on Qwen2.5-0.5B at the fixed learning rate of Figure~\ref{fig:population_sweep} and at the scaled rates of Figure~\ref{fig:population_scaling}, which coincide at the anchor $p=32$; on Qwen2.5-3B at the fixed learning rate only.
+        The pre-trained model scores 52.9\% on Qwen2.5-0.5B and 31.7\% on Qwen2.5-3B; dashes (--) denote runs that diverged or collapsed before completing the budget, and bold marks the best rule at each population.
+    }
+    \label{tab:population_values}
+    \begin{tabular}{@{\hspace{3pt}}r@{\hspace{7pt}}r@{\;}l@{\hspace{6pt}}r@{\;}l@{\hspace{6pt}}r@{\;}l@{\hspace{9pt}}r@{\;}l@{\hspace{6pt}}r@{\;}l@{\hspace{6pt}}r@{\;}l@{\hspace{9pt}}r@{\;}l@{\hspace{6pt}}r@{\;}l@{\hspace{3pt}}}
+        \hline
+        & \multicolumn{12}{c@{\hspace{9pt}}}{\textbf{Qwen2.5-0.5B}} & \multicolumn{4}{c@{\hspace{3pt}}}{\textbf{Qwen2.5-3B}, fixed $\alpha$} \\
+        \cmidrule(lr){2-13} \cmidrule(lr){14-17}
+        & \multicolumn{6}{c@{\hspace{9pt}}}{Cross-entropy} & \multicolumn{6}{c@{\hspace{9pt}}}{Accuracy} & \multicolumn{2}{c@{\hspace{6pt}}}{Cross-entropy} & \multicolumn{2}{c@{\hspace{3pt}}}{Accuracy} \\
+        \cmidrule(lr){2-7} \cmidrule(lr){8-13}
+        $p$ & \multicolumn{2}{c@{\hspace{6pt}}}{\textbf{Fixed}} & \multicolumn{2}{c@{\hspace{6pt}}}{$\boldsymbol{\alpha\propto\sqrt{p}}$} & \multicolumn{2}{c@{\hspace{9pt}}}{$\boldsymbol{\alpha\propto p}$} & \multicolumn{2}{c@{\hspace{6pt}}}{\textbf{Fixed}} & \multicolumn{2}{c@{\hspace{6pt}}}{$\boldsymbol{\alpha\propto\sqrt{p}}$} & \multicolumn{2}{c@{\hspace{9pt}}}{$\boldsymbol{\alpha\propto p}$} & & & & \\
+        \hline
+        2   & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 0.7 & $\pm\,$0.6 & \textbf{77.5} & $\pm\,$2.1 & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 16.6 & $\pm\,$4.8 & \textbf{77.5} & $\pm\,$2.6 & \multicolumn{2}{c@{\hspace{6pt}}}{--} & \multicolumn{2}{c@{\hspace{3pt}}}{--} \\
+        4   & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 61.7 & $\pm\,$3.4 & \textbf{79.5} & $\pm\,$1.6 & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 49.3 & $\pm\,$4.1 & \textbf{83.8} & $\pm\,$1.8 & \multicolumn{2}{c@{\hspace{6pt}}}{--} & \multicolumn{2}{c@{\hspace{3pt}}}{--} \\
+        8   & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 77.2 & $\pm\,$1.9 & \textbf{80.4} & $\pm\,$1.4 & \multicolumn{2}{c@{\hspace{6pt}}}{--} & 76.5 & $\pm\,$2.4 & \textbf{81.6} & $\pm\,$2.1 & 50.5 & $\pm\,$3.8 & 40.9 & $\pm\,$5.2 \\
+        16  & 75.2 & $\pm\,$1.7 & 80.2 & $\pm\,$1.3 & \textbf{84.6} & $\pm\,$0.9 & 75.7 & $\pm\,$2.3 & \textbf{83.7} & $\pm\,$1.5 & 82.2 & $\pm\,$1.7 & 81.1 & $\pm\,$1.4 & 80.0 & $\pm\,$2.1 \\
+        32  & 82.1 & $\pm\,$0.8 & 82.1 & $\pm\,$0.8 & 82.1 & $\pm\,$0.8 & 80.5 & $\pm\,$3.2 & 80.5 & $\pm\,$3.2 & 80.5 & $\pm\,$3.2 & 84.1 & $\pm\,$0.8 & 76.9 & $\pm\,$2.6 \\
+        64  & 79.9 & $\pm\,$2.1 & \textbf{81.4} & $\pm\,$1.1 & 76.5 & $\pm\,$1.8 & 81.9 & $\pm\,$0.4 & 84.2 & $\pm\,$1.1 & \textbf{84.5} & $\pm\,$0.9 & 80.3 & $\pm\,$0.5 & 67.3 & $\pm\,$6.5 \\
+        128 & 74.3 & $\pm\,$0.4 & \textbf{81.8} & $\pm\,$0.9 & 77.5 & $\pm\,$1.2 & 77.8 & $\pm\,$0.9 & 80.8 & $\pm\,$1.3 & \textbf{82.2} & $\pm\,$1.4 & 74.4 & $\pm\,$1.7 & 62.7 & $\pm\,$0.7 \\
+        \hline
+    \end{tabular}
+\end{table}

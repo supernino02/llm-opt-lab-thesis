@@ -1,0 +1,19 @@
+\section{Pipeline Performance}\label{app:pipeline_performance}
+The zeroth-order pipeline uses one vLLM inference engine~\cite{kwon2023vllm} per GPU, coordinated through Ray~\cite{moritz2018ray}, for both teacher-forced reference scoring (CE) and evaluation of generated responses (VR).
+A pool of CPU processes computes the rewards asynchronously, so that each engine can issue its next request or move to the next candidate before the reward is returned.
+The controller passes perturbation seeds to the engines and receives scalar fitness values.
+The design choices of Figure~\ref{fig:fine_tuning_pipeline} and the zeroth-order components of Table~\ref{tab:zo_strategies} are interchangeable, so that matched runs share the data, evaluation and numerical precision while varying the component under study.
+This rests on the shared notation of Section~\ref{subsec:zo_common_formulation}: since each standard Gaussian vector is regenerated from an integer seed $\kappa$, every iterate of a run is the pre-trained model plus a combination of seeded perturbations,
+\begin{equation}\label{eq:framework_trajectory}
+    \theta_K
+    =\theta_{\mathrm{pre}}
+    +\sum_{k=0}^{K-1}\Sigma_k^{1/2}\sum_{j=1}^{p}c_{k,j}\,z(\kappa_{k,j}),
+    \qquad
+    c_{k,j}=-\frac{\alpha_k}{p}\,w_{k,j},
+\end{equation}
+where $\Sigma_k$ and $w_{k,j}$ are the covariance and the weights of iteration $k$, so that a method only defines its weights and state, while the perturbations, the evaluation and the update are shared by all methods.
+The first-order baselines use the trainers of TRL~\cite{vonwerra2020trl}, with the same data and evaluator.
+
+The timings in Figure~\ref{fig:pipeline_performance} are averaged over five iterations in each of three runs.
+
+\input{parts/appendices/3_experimental_framework/images/02_pipeline_performance/pipeline_performance}

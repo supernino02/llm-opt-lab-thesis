@@ -1,0 +1,39 @@
+% LOCKED
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+
+    \caption{
+        Cross-entropy and accuracy (\%) of MeZO and LOZO on TREC at the last iteration, mean and standard deviation over the seeds.
+        Bold marks the best validation accuracy of each model and scale.
+    }
+    \label{tab:low_rank_perturbations}
+
+    \begin{tabular}{@{\hspace{3pt}}c@{\hspace{8pt}} c l r@{\;}l r@{\;}l r@{\;}l r@{\;}l@{\hspace{3pt}}}
+        \hline
+        & & & \multicolumn{4}{c}{Training} & \multicolumn{4}{c}{Validation} \\
+        \cmidrule(lr){4-7} \cmidrule(lr){8-11}
+        & $\boldsymbol{\sigma}$ & \textbf{Method} & \multicolumn{2}{c}{\textbf{Cross-entropy}} & \multicolumn{2}{c}{\textbf{Accuracy}} & \multicolumn{2}{c}{\textbf{Cross-entropy}} & \multicolumn{2}{c}{\textbf{Accuracy}} \\
+        \hline
+        \multirow{6}{*}{\rotatebox[origin=c]{90}{\emph{Qwen2.5-0.5B}}}
+        & & pre-trained & 1.12 &  & 38.3 &  & 0.74 &  & 53.0 &  \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{2-11}\arrayrulecolor{black}
+        & $1.4\cdot10^{-4}$ & MeZO & 0.16 & $\pm\,$0.02 & 89.1 & $\pm\,$2.6 & 0.27 & $\pm\,$0.01 & 82.3 & $\pm\,$0.4 \\
+        &  & n-LOZO & 0.16 & $\pm\,$0.02 & 88.9 & $\pm\,$1.6 & 0.27 & $\pm\,$0.02 & \textbf{83.2} & $\pm\,$0.6 \\
+        &  & LOZO, published & 0.17 & $\pm\,$0.02 & 88.2 & $\pm\,$1.4 & 0.27 & $\pm\,$0.01 & 82.7 & $\pm\,$0.8 \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{2-11}\arrayrulecolor{black}
+        & $10^{-3}$ & MeZO & 0.28 & $\pm\,$0.02 & 78.9 & $\pm\,$0.6 & 0.30 & $\pm\,$0.01 & \textbf{78.7} & $\pm\,$0.1 \\
+        &  & n-LOZO & 0.28 &  & 79.7 &  & 0.29 &  & \textbf{78.7} &  \\
+        \hline
+        \multirow{5}{*}{\rotatebox[origin=c]{90}{\emph{Qwen2.5-3B}}}
+        & & pre-trained & 1.97 &  & 37.1 &  & 2.44 &  & 31.7 &  \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{2-11}\arrayrulecolor{black}
+        & $1.4\cdot10^{-4}$ & MeZO & 0.28 & $\pm\,$0.02 & 81.4 & $\pm\,$0.5 & 0.45 & $\pm\,$0.02 & 74.4 & $\pm\,$0.4 \\
+        &  & n-LOZO & 0.29 & $\pm\,$0.01 & 80.7 & $\pm\,$1.4 & 0.41 & $\pm\,$0.03 & \textbf{76.2} & $\pm\,$1.9 \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{2-11}\arrayrulecolor{black}
+        & $10^{-3}$ & MeZO & 0.30 & $\pm\,$0.01 & 80.2 & $\pm\,$0.6 & 0.42 & $\pm\,$0.02 & \textbf{76.6} & $\pm\,$0.7 \\
+        &  & n-LOZO & 0.32 & $\pm\,$0.02 & 80.2 & $\pm\,$1.0 & 0.43 & $\pm\,$0.03 & 75.4 & $\pm\,$1.5 \\
+        \hline
+    \end{tabular}
+\end{table}

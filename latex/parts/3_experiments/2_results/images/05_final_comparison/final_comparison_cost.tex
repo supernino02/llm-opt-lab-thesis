@@ -1,0 +1,210 @@
+% LOCKED
+% 12-setting Figure 6.3 (fig:final_comparison_cost): final accuracy change vs. GPU-time speedup over MeZO. SFT removed and axes tightened on 2026-11-30 (0.2-3.2x, -21.2 to +7.5 pp).
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        lab/.style={font=\scriptsize,text=ThesisInk},
+        tiny/.style={font=\tiny,text=ThesisMuted},
+        title/.style={font=\scriptsize\bfseries,text=ThesisInk,align=center},
+        pretrained/.style={draw=ThesisInk,dashed,line width=0.5pt},
+        axislabel/.style={font=\footnotesize,text=ThesisInk},
+        callout/.style={font=\scriptsize,inner sep=1.2pt},
+        leader/.style={draw=ThesisMuted!75,line width=0.45pt},
+        bubble/.style={circle,inner sep=0pt,minimum size=7.0pt,draw=white,line width=0.55pt,fill opacity=0.86},
+        refmark/.style={diamond,inner sep=0pt,minimum size=7.8pt,fill=ThesisInk,draw=white,line width=0.6pt},
+        reference/.style={draw=ThesisInk!55,dashed,line width=0.65pt},
+    ]
+
+        % Faster and better than MeZO: the top-right quadrant
+        \fill[ThesisTeal!6] (6.617,4.580) rectangle (11.400,6.200);
+        \node[lab,text=ThesisTeal!80!ThesisInk,anchor=south east,inner sep=1pt] (paretolab) at (11.400,6.260) {Pareto-improving region (faster \& better than MeZO)};
+        \filldraw[fill=ThesisTeal!14,draw=ThesisTeal!50,line width=0.4pt] ([xshift=-0.27cm,yshift=-0.065cm]paretolab.west) rectangle ([xshift=-0.08cm,yshift=0.065cm]paretolab.west);
+
+        \draw[thesis guide] (0.917,0) -- (0.917,6.200);
+        \draw[ThesisMuted] (0.917,0) -- (0.917,-0.070);
+        \node[lab,anchor=north] at (0.917,-0.090) {0.25$\times$};
+        \draw[thesis guide] (3.767,0) -- (3.767,6.200);
+        \draw[ThesisMuted] (3.767,0) -- (3.767,-0.070);
+        \node[lab,anchor=north] at (3.767,-0.090) {0.5$\times$};
+        \draw[reference] (6.617,0) -- (6.617,6.200);
+        \draw[ThesisMuted] (6.617,0) -- (6.617,-0.070);
+        \node[lab,anchor=north] at (6.617,-0.090) {1$\times$};
+        \draw[thesis guide] (9.467,0) -- (9.467,6.200);
+        \draw[ThesisMuted] (9.467,0) -- (9.467,-0.070);
+        \node[lab,anchor=north] at (9.467,-0.090) {2$\times$};
+        \draw[thesis guide] (0,0.259) -- (11.400,0.259);
+        \draw[ThesisMuted] (0,0.259) -- (-0.070,0.259);
+        \node[lab,anchor=east] at (-0.090,0.259) {$-$20};
+        \draw[thesis guide] (0,1.339) -- (11.400,1.339);
+        \draw[ThesisMuted] (0,1.339) -- (-0.070,1.339);
+        \node[lab,anchor=east] at (-0.090,1.339) {$-$15};
+        \draw[thesis guide] (0,2.420) -- (11.400,2.420);
+        \draw[ThesisMuted] (0,2.420) -- (-0.070,2.420);
+        \node[lab,anchor=east] at (-0.090,2.420) {$-$10};
+        \draw[thesis guide] (0,3.500) -- (11.400,3.500);
+        \draw[ThesisMuted] (0,3.500) -- (-0.070,3.500);
+        \node[lab,anchor=east] at (-0.090,3.500) {$-$5};
+        \draw[reference] (0,4.580) -- (11.400,4.580);
+        \draw[ThesisMuted] (0,4.580) -- (-0.070,4.580);
+        \node[lab,anchor=east] at (-0.090,4.580) {0};
+        \draw[thesis guide] (0,5.660) -- (11.400,5.660);
+        \draw[ThesisMuted] (0,5.660) -- (-0.070,5.660);
+        \node[lab,anchor=east] at (-0.090,5.660) {+5};
+        \draw[ThesisMuted] (0,0) rectangle (11.400,6.200);
+        \node[axislabel] at (5.700,-0.640) {Speedup in GPU time of the training vs.\ MeZO};
+        \node[axislabel,rotate=90] at (-1.000,3.100) {Final accuracy change vs.\ MeZO (pp)};
+
+        \draw[leader] (0.917,4.623) -- (1.297,5.343);
+        \draw[leader] (6.333,5.595) -- (5.583,5.795);
+        \draw[leader] (8.524,5.012) -- (9.104,5.532);
+        \draw[leader] (8.406,1.274) -- (8.806,1.274);
+        \draw[leader] (8.686,0.388) -- (8.036,0.488);
+        \draw[leader] (6.617,4.580) -- (5.950,3.730);
+        % hizoo snli 0.5B: 0.37x, +0.7 pp -> (2.576,4.731)
+        \node[bubble,fill=ThesisViolet] at (2.576,4.731) {};
+        % lozo snli 0.5B: 0.94x, +0.2 pp -> (6.345,4.623)
+        \node[bubble,fill=ThesisOrange] at (6.345,4.623) {};
+        % es_yulu snli 0.5B: 1.00x, +1.5 pp -> (6.631,4.904)
+        \node[bubble,fill=ThesisTeal] at (6.631,4.904) {};
+        % snes_zscore snli 0.5B: 0.93x, +1.9 pp -> (6.332,4.990)
+        \node[bubble,fill=ThesisRose] at (6.332,4.990) {};
+        % greedy snli 0.5B: 0.92x, -3.9 pp -> (6.297,3.738)
+        \node[bubble,fill=ThesisMuted] at (6.297,3.738) {};
+        % hizoo snli 1.5B: 0.25x, +0.2 pp -> (0.917,4.623)
+        \node[bubble,fill=ThesisViolet] at (0.917,4.623) {};
+        % lozo snli 1.5B: 0.66x, +0.3 pp -> (4.880,4.644)
+        \node[bubble,fill=ThesisOrange] at (4.880,4.644) {};
+        % es_yulu snli 1.5B: 1.68x, +1.0 pp -> (8.746,4.796)
+        \node[bubble,fill=ThesisTeal] at (8.746,4.796) {};
+        % snes_zscore snli 1.5B: 0.69x, +1.0 pp -> (5.093,4.796)
+        \node[bubble,fill=ThesisRose] at (5.093,4.796) {};
+        % greedy snli 1.5B: 1.56x, -2.6 pp -> (8.435,4.018)
+        \node[bubble,fill=ThesisMuted] at (8.435,4.018) {};
+        % hizoo snli 3B: 0.60x, -0.2 pp -> (4.507,4.536)
+        \node[bubble,fill=ThesisViolet] at (4.507,4.536) {};
+        % lozo snli 3B: 0.96x, +0.2 pp -> (6.464,4.623)
+        \node[bubble,fill=ThesisOrange] at (6.464,4.623) {};
+        % es_yulu snli 3B: 1.67x, -1.1 pp -> (8.724,4.343)
+        \node[bubble,fill=ThesisTeal] at (8.724,4.343) {};
+        % snes_zscore snli 3B: 1.57x, -0.9 pp -> (8.482,4.385)
+        \node[bubble,fill=ThesisRose] at (8.482,4.385) {};
+        % greedy snli 3B: 1.60x, -4.5 pp -> (8.560,3.607)
+        \node[bubble,fill=ThesisMuted] at (8.560,3.607) {};
+        % hizoo sst5 0.5B: 0.37x, -0.3 pp -> (2.575,4.515)
+        \node[bubble,fill=ThesisViolet] at (2.575,4.515) {};
+        % lozo sst5 0.5B: 0.92x, -0.9 pp -> (6.276,4.385)
+        \node[bubble,fill=ThesisOrange] at (6.276,4.385) {};
+        % es_yulu sst5 0.5B: 1.00x, +1.5 pp -> (6.617,4.904)
+        \node[bubble,fill=ThesisTeal] at (6.617,4.904) {};
+        % snes_zscore sst5 0.5B: 0.92x, +2.2 pp -> (6.276,5.056)
+        \node[bubble,fill=ThesisRose] at (6.276,5.056) {};
+        % greedy sst5 0.5B: 0.92x, -1.0 pp -> (6.276,4.364)
+        \node[bubble,fill=ThesisMuted] at (6.276,4.364) {};
+        % hizoo sst5 1.5B: 0.40x, -0.8 pp -> (2.807,4.407)
+        \node[bubble,fill=ThesisViolet] at (2.807,4.407) {};
+        % lozo sst5 1.5B: 0.93x, -0.4 pp -> (6.338,4.493)
+        \node[bubble,fill=ThesisOrange] at (6.338,4.493) {};
+        % es_yulu sst5 1.5B: 1.74x, +1.0 pp -> (8.891,4.796)
+        \node[bubble,fill=ThesisTeal] at (8.891,4.796) {};
+        % snes_zscore sst5 1.5B: 1.10x, +1.7 pp -> (7.001,4.947)
+        \node[bubble,fill=ThesisRose] at (7.001,4.947) {};
+        % greedy sst5 1.5B: 1.62x, -4.4 pp -> (8.603,3.629)
+        \node[bubble,fill=ThesisMuted] at (8.603,3.629) {};
+        % hizoo sst5 3B: 0.96x, -1.4 pp -> (6.429,4.278)
+        \node[bubble,fill=ThesisViolet] at (6.429,4.278) {};
+        % lozo sst5 3B: 0.99x, +0.1 pp -> (6.583,4.601)
+        \node[bubble,fill=ThesisOrange] at (6.583,4.601) {};
+        % es_yulu sst5 3B: 1.21x, +2.3 pp -> (7.389,5.077)
+        \node[bubble,fill=ThesisTeal] at (7.389,5.077) {};
+        % snes_zscore sst5 3B: 1.12x, +2.7 pp -> (7.090,5.164)
+        \node[bubble,fill=ThesisRose] at (7.090,5.164) {};
+        % greedy sst5 3B: 1.15x, -4.1 pp -> (7.207,3.694)
+        \node[bubble,fill=ThesisMuted] at (7.207,3.694) {};
+        % hizoo trec 0.5B: 0.38x, -1.5 pp -> (2.597,4.256)
+        \node[bubble,fill=ThesisViolet] at (2.597,4.256) {};
+        % lozo trec 0.5B: 0.93x, +4.7 pp -> (6.333,5.595)
+        \node[bubble,fill=ThesisOrange] at (6.333,5.595) {};
+        % es_yulu trec 0.5B: 1.01x, +2.0 pp -> (6.651,5.012)
+        \node[bubble,fill=ThesisTeal] at (6.651,5.012) {};
+        % snes_zscore trec 0.5B: 0.93x, +2.5 pp -> (6.300,5.120)
+        \node[bubble,fill=ThesisRose] at (6.300,5.120) {};
+        % greedy trec 0.5B: 0.92x, -12.6 pp -> (6.279,1.858)
+        \node[bubble,fill=ThesisMuted] at (6.279,1.858) {};
+        % hizoo trec 1.5B: 0.35x, -2.1 pp -> (2.267,4.126)
+        \node[bubble,fill=ThesisViolet] at (2.267,4.126) {};
+        % lozo trec 1.5B: 0.91x, +0.5 pp -> (6.234,4.688)
+        \node[bubble,fill=ThesisOrange] at (6.234,4.688) {};
+        % es_yulu trec 1.5B: 1.42x, +2.1 pp -> (8.050,5.033)
+        \node[bubble,fill=ThesisTeal] at (8.050,5.033) {};
+        % snes_zscore trec 1.5B: 1.21x, +1.8 pp -> (7.416,4.969)
+        \node[bubble,fill=ThesisRose] at (7.416,4.969) {};
+        % greedy trec 1.5B: 1.34x, -14.1 pp -> (7.827,1.534)
+        \node[bubble,fill=ThesisMuted] at (7.827,1.534) {};
+        % hizoo trec 3B: 0.55x, -2.4 pp -> (4.132,4.062)
+        \node[bubble,fill=ThesisViolet] at (4.132,4.062) {};
+        % lozo trec 3B: 0.92x, +0.5 pp -> (6.277,4.688)
+        \node[bubble,fill=ThesisOrange] at (6.277,4.688) {};
+        % es_yulu trec 3B: 1.59x, +2.0 pp -> (8.524,5.012)
+        \node[bubble,fill=ThesisTeal] at (8.524,5.012) {};
+        % snes_zscore trec 3B: 1.43x, +1.6 pp -> (8.081,4.925)
+        \node[bubble,fill=ThesisRose] at (8.081,4.925) {};
+        % greedy trec 3B: 1.55x, -15.3 pp -> (8.406,1.274)
+        \node[bubble,fill=ThesisMuted] at (8.406,1.274) {};
+        % hizoo balanced_copa 0.5B: 0.50x, +0.2 pp -> (3.738,4.623)
+        \node[bubble,fill=ThesisViolet] at (3.738,4.623) {};
+        % lozo balanced_copa 0.5B: 0.92x, -2.6 pp -> (6.267,4.018)
+        \node[bubble,fill=ThesisOrange] at (6.267,4.018) {};
+        % es_yulu balanced_copa 0.5B: 1.03x, +1.6 pp -> (6.736,4.925)
+        \node[bubble,fill=ThesisTeal] at (6.736,4.925) {};
+        % snes_zscore balanced_copa 0.5B: 0.95x, +0.2 pp -> (6.408,4.623)
+        \node[bubble,fill=ThesisRose] at (6.408,4.623) {};
+        % greedy balanced_copa 0.5B: 0.92x, -15.0 pp -> (6.271,1.339)
+        \node[bubble,fill=ThesisMuted] at (6.271,1.339) {};
+        % hizoo balanced_copa 1.5B: 0.36x, -0.2 pp -> (2.406,4.536)
+        \node[bubble,fill=ThesisViolet] at (2.406,4.536) {};
+        % lozo balanced_copa 1.5B: 0.92x, -0.2 pp -> (6.267,4.536)
+        \node[bubble,fill=ThesisOrange] at (6.267,4.536) {};
+        % es_yulu balanced_copa 1.5B: 1.40x, +1.2 pp -> (8.002,4.839)
+        \node[bubble,fill=ThesisTeal] at (8.002,4.839) {};
+        % snes_zscore balanced_copa 1.5B: 1.22x, +0.8 pp -> (7.427,4.752)
+        \node[bubble,fill=ThesisRose] at (7.427,4.752) {};
+        % greedy balanced_copa 1.5B: 1.33x, -8.2 pp -> (7.802,2.808)
+        \node[bubble,fill=ThesisMuted] at (7.802,2.808) {};
+        % hizoo balanced_copa 3B: 0.58x, +0.0 pp -> (4.388,4.580)
+        \node[bubble,fill=ThesisViolet] at (4.388,4.580) {};
+        % lozo balanced_copa 3B: 0.94x, +0.0 pp -> (6.381,4.580)
+        \node[bubble,fill=ThesisOrange] at (6.381,4.580) {};
+        % es_yulu balanced_copa 3B: 1.67x, +0.4 pp -> (8.736,4.667)
+        \node[bubble,fill=ThesisTeal] at (8.736,4.667) {};
+        % snes_zscore balanced_copa 3B: 1.41x, +0.4 pp -> (8.026,4.667)
+        \node[bubble,fill=ThesisRose] at (8.026,4.667) {};
+        % greedy balanced_copa 3B: 1.65x, -19.4 pp -> (8.686,0.388)
+        \node[bubble,fill=ThesisMuted] at (8.686,0.388) {};
+        \node[refmark] at (6.617,4.580) {};
+        \node[callout,text=ThesisViolet!80!ThesisInk,anchor=south west] at (1.297,5.343) {HiZOO, SNLI 1.5B};
+        \node[callout,text=ThesisOrange!80!ThesisInk,anchor=east] at (5.583,5.795) {LOZO, TREC 0.5B};
+        \node[callout,text=ThesisTeal!80!ThesisInk,anchor=west] at (9.104,5.532) {ES, TREC 3B};
+        \node[callout,text=ThesisMuted!80!ThesisInk,anchor=west] at (8.806,1.274) {Greedy, TREC 3B};
+        \node[callout,text=ThesisMuted!80!ThesisInk,anchor=east] at (8.036,0.488) {Greedy, COPA 3B};
+        \node[callout,text=ThesisInk,anchor=north east] at (5.950,3.730) {\textbf{MeZO}};
+        \node[bubble,fill=ThesisViolet,minimum size=5.4pt] at (1.132,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (1.302,-1.140) {HiZOO};
+        \node[bubble,fill=ThesisOrange,minimum size=5.4pt] at (2.577,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (2.747,-1.140) {LOZO};
+        \node[bubble,fill=ThesisTeal,minimum size=5.4pt] at (3.877,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (4.047,-1.140) {ES};
+        \node[bubble,fill=ThesisRose,minimum size=5.4pt] at (4.887,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (5.057,-1.140) {SNES};
+        \node[bubble,fill=ThesisMuted,minimum size=5.4pt] at (6.187,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (6.357,-1.140) {Greedy};
+        \node[refmark,minimum size=6pt] at (7.777,-1.140) {};
+        \node[lab,anchor=west,inner sep=0pt] at (7.947,-1.140) {MeZO (reference)};
+    \end{tikzpicture}
+
+    \caption{
+        Change in final validation accuracy versus speedup in GPU time of the training across all 12 model and task settings, both relative to MeZO in the same setting (black diamond at $1\times$, $0$\,pp; absolute values in Tables~\ref{tab:final_comparison_cost} and~\ref{tab:final_comparison_values}).
+        GPU time counts the training iterations without their validation evaluations, multiplied by the number of GPUs.
+    }
+    \label{fig:final_comparison_cost}
+\end{figure}

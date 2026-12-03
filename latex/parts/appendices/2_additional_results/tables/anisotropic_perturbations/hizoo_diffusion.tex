@@ -1,0 +1,26 @@
+% LOCKED
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \caption{
+        The diagonal of HiZOO, as means over the seeds: the standard deviation of $\log h_{k,i}$ over the coordinates at the last iteration at which it is logged, observed and predicted by the random walk, and the median of $\lvert c_k\rvert\,\bar h_k$ over the first and the last tenth of the run, along with the last value as a percentage of the first.
+    }
+    \label{tab:hizoo_diffusion}
+    \begin{tabular}{@{\hspace{3pt}}c@{\hspace{6pt}}l l r r @{\hspace{14pt}} r r r@{\hspace{3pt}}}
+        \hline
+        & & & \multicolumn{2}{c@{\hspace{14pt}}}{\textbf{std of} $\boldsymbol{\log h_{k,i}}$} & \multicolumn{3}{c}{$\boldsymbol{\lvert c_k\rvert\,\bar h_k}$} \\
+        \cmidrule(r{14pt}){4-5}\cmidrule(l){6-8}
+        & \textbf{Model} & $\boldsymbol{\alpha}$ & \textbf{Obs.} & \textbf{Walk} & \textbf{First} & \textbf{Last} & \textbf{Last / First} \\
+        \hline
+        \multirow{2}{*}{\rotatebox[origin=c]{90}{\emph{RTE}}}
+         & 0.5B & $10^{-6}$ & 0.0191 & 0.0191 & $3.0\cdot10^{4}$ & $2.0\cdot10^{4}$ & 67\% \\
+         & 3B & $10^{-6}$ & 0.0056 & 0.0056 & $1.8\cdot10^{4}$ & $1.3\cdot10^{4}$ & 72\% \\
+        \hline
+        \multirow{3}{*}{\rotatebox[origin=c]{90}{\emph{SST-5}}}
+         & 0.5B & $5\cdot10^{-6}$ & 0.0274 & 0.0275 & $5.8\cdot10^{4}$ & $8.4\cdot10^{4}$ & 145\% \\
+         & 1.5B & $5\cdot10^{-6}$ & 0.0098 & 0.0094 & $2.2\cdot10^{4}$ & $1.7\cdot10^{4}$ & 77\% \\
+         & 3B & $5\cdot10^{-6}$ & 0.0106 & 0.0097 & $3.0\cdot10^{4}$ & $2.3\cdot10^{4}$ & 77\% \\
+        \hline
+    \end{tabular}
+\end{table}

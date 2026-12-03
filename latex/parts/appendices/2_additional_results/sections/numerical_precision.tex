@@ -1,0 +1,9 @@
+% LOCKED
+\section{Numerical Precision of In-Place Perturbations}\label{app:numerical_precision}
+
+\paragraph*{The Precision Sweep Configurations.}
+All parameters of Qwen2.5-0.5B are trained on 256 SST-5 prompts, with 1024 validation prompts.
+MeZO runs 1000 iterations of one antithetic pair on minibatches of 64 prompts, with $\sigma=10^{-3}$ and a learning rate of $5\cdot10^{-7}$.
+ES (VR) runs 100 iterations of 32 candidates on the whole training set, with $\sigma=5\cdot10^{-4}$ and a learning rate of $10^{-3}$; ES (CE) runs 50 iterations.
+
+\input{parts/appendices/2_additional_results/tables/numerical_precision/precision_sweep_all_cells}

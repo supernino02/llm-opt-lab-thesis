@@ -1,0 +1,86 @@
+\begin{figure}[htbp]
+    \centering
+    \vspace*{0.5\baselineskip}
+
+    \begin{tikzpicture}[
+        box/.style={
+            draw=ThesisMuted,
+            rounded corners=2pt,
+            minimum width=2.8cm,
+            text width=2.55cm,
+            minimum height=1.85cm,
+            align=center
+        }
+    ]
+
+        \node[box,thesis context] (objective) at (0,0)
+        {
+            \textbf{Objective definition}\\[4pt]
+            $\mathcal{L}$
+        };
+
+        \node[box,thesis target] (space) at (3.4,0)
+        {
+            \textbf{Search space}\\[4pt]
+            $\Delta,\;\Phi$
+        };
+
+        \node[box,draw=ThesisTeal,fill=ThesisTeal!10] (gradient) at (6.8,0)
+        {
+            \textbf{Gradient\\information}\\[4pt]
+            $g$
+        };
+
+        \node[box,draw=ThesisViolet,fill=ThesisViolet!10,inner xsep=1.5pt,text width=2.73cm] (optimizer) at (10.2,0)
+        {
+            \textbf{Optimization Rules}\\[4pt]
+            $\Omega$
+        };
+
+        \draw[->,ThesisMuted,thick]
+            (objective.east) -- (space.west);
+
+        \draw[->,ThesisMuted,thick]
+            (space.east) -- (gradient.west);
+
+        \draw[->,ThesisMuted,thick]
+            (gradient.east) -- (optimizer.west);
+
+        \node[font=\footnotesize,align=center,anchor=north] at (0,-1.05)
+            {What to optimize?};
+
+        \node[font=\footnotesize,align=center,anchor=north] at (3.4,-1.05)
+            {Where to search?};
+
+        \node[font=\footnotesize,align=center,anchor=north] at (6.8,-1.05)
+            {How to obtain\\local information?};
+
+        \node[font=\footnotesize,align=center,anchor=north] at (10.2,-1.05)
+            {How to move?};
+
+        \node[font=\scriptsize,align=center,text=ThesisMuted,anchor=north] at (0,-1.8)
+            {Demonstrations,\\Preferences, Rewards};
+
+        \node[font=\scriptsize,align=center,text=ThesisMuted,anchor=north] at (3.4,-2.05)
+            {Full FT, Selective, LoRA};
+
+        \node[font=\scriptsize,align=center,text=ThesisMuted,anchor=north] at (6.8,-2.05)
+            {
+                FO, ZO,\\[2pt]
+                Score Functions
+            };
+
+        \node[font=\scriptsize,align=center,text=ThesisMuted,anchor=north] at (10.2,-1.8)
+            {
+                SGD, Momentum, Adam,\\[2pt]
+                Preconditioning, Natural GD
+            };
+
+    \end{tikzpicture}
+
+    \caption{
+        Four design choices for LLM fine-tuning: the objective, search space, gradient information, and optimization rules.
+        An algorithm prescribes one or more of these choices, while a concrete implementation must also specify those left open, as illustrated in Table~\ref{tab:fine_tuning_components}.
+    }
+    \label{fig:fine_tuning_pipeline}
+\end{figure}

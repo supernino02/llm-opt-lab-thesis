@@ -1,0 +1,90 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.72cm,y=1.72cm,>=Latex,every node/.style={text=ThesisInk},
+    level line/.style={ThesisBlue!38,line width=.25pt},
+    star point/.style={star,star points=5,star point ratio=2.2,inner sep=0pt,minimum size=7pt,fill=ThesisInk,draw=white,line width=.3pt},
+    anchor point/.style={circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisInk,draw=white,line width=.3pt},
+    candidate good/.style={circle,inner sep=0pt,minimum size=4.2pt,fill=ZoPerturbation,draw=white,line width=.3pt},
+    candidate bad/.style={circle,inner sep=0pt,minimum size=4.2pt,fill=white,draw=ZoPerturbation,line width=.7pt},
+    point label/.style={font=\scriptsize,inner sep=2.5pt},
+]
+\begin{scope}[xshift=0.000cm]
+\clip[rounded corners=2pt] (-3.150,-1.120) rectangle (0.550,1.120);
+\fill[ThesisBlue!3!white] (-3.150,-1.120) rectangle (0.550,1.120);
+\fill[ThesisBlue!5!white] (0,0) ellipse [x radius=5.6569,y radius=1.4142];
+\fill[ThesisBlue!9!white] (0,0) ellipse [x radius=4.5607,y radius=1.1402];
+\fill[ThesisBlue!14!white] (0,0) ellipse [x radius=3.5777,y radius=0.8944];
+\fill[ThesisBlue!20!white] (0,0) ellipse [x radius=2.7568,y radius=0.6892];
+\fill[ThesisBlue!27!white] (0,0) ellipse [x radius=2.0000,y radius=0.5000];
+\fill[ThesisBlue!35!white] (0,0) ellipse [x radius=1.3266,y radius=0.3317];
+\fill[ThesisBlue!44!white] (0,0) ellipse [x radius=0.7483,y radius=0.1871];
+\draw[level line] (0,0) ellipse [x radius=5.6569,y radius=1.4142];
+\draw[level line] (0,0) ellipse [x radius=4.5607,y radius=1.1402];
+\draw[level line] (0,0) ellipse [x radius=3.5777,y radius=0.8944];
+\draw[level line] (0,0) ellipse [x radius=2.7568,y radius=0.6892];
+\draw[level line] (0,0) ellipse [x radius=2.0000,y radius=0.5000];
+\draw[level line] (0,0) ellipse [x radius=1.3266,y radius=0.3317];
+\draw[level line] (0,0) ellipse [x radius=0.7483,y radius=0.1871];
+\node[star point] at (0,0) {};
+\draw[ZoCovariance,dashed,line width=.7pt] (-1.9000,0.3000) circle [radius=0.5000];
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-1.8526,0.9250);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-2.3657,0.7962);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-2.0296,0.1692);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-0.9501,0.3788);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-1.9215,0.6647);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-1.3366,0.2846);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-1.6060,-0.1869);
+\draw[ThesisMuted!70,line width=.3pt] (-1.9000,0.3000) -- (-2.0834,0.0809);
+\node[candidate bad] at (-1.8526,0.9250) {};
+\node[candidate bad] at (-2.3657,0.7962) {};
+\node[candidate good] at (-2.0296,0.1692) {};
+\node[candidate good] at (-0.9501,0.3788) {};
+\node[candidate bad] at (-1.9215,0.6647) {};
+\node[candidate good] at (-1.3366,0.2846) {};
+\node[candidate good] at (-1.6060,-0.1869) {};
+\node[candidate good] at (-2.0834,0.0809) {};
+\draw[ZoWeight,line width=1.3pt,-{Latex[length=5pt]}] (-1.9000,0.3000) -- (-1.4678,-0.2691);
+\node[anchor point] at (-1.9000,0.3000) {};
+\node[point label,anchor=south east,fill=white,fill opacity=.7,text opacity=1,inner sep=1pt,outer sep=2pt] at (-1.9000,0.3000) {$\theta_k$};
+\node[point label,anchor=north west,text=ZoWeight] at (-1.4678,-0.2691) {$\theta_{k+1}$};
+\end{scope}
+\begin{scope}[xshift=0cm]\node[font=\small,anchor=base] at (-1.300,1.290) {(a) Evolution Strategies: one iteration};\end{scope}
+\begin{scope}[xshift=6.914cm]
+\clip[rounded corners=2pt] (-3.150,-1.120) rectangle (0.550,1.120);
+\fill[ThesisBlue!3!white] (-3.150,-1.120) rectangle (0.550,1.120);
+\fill[ThesisBlue!5!white] (0,0) ellipse [x radius=5.6569,y radius=1.4142];
+\fill[ThesisBlue!9!white] (0,0) ellipse [x radius=4.5607,y radius=1.1402];
+\fill[ThesisBlue!14!white] (0,0) ellipse [x radius=3.5777,y radius=0.8944];
+\fill[ThesisBlue!20!white] (0,0) ellipse [x radius=2.7568,y radius=0.6892];
+\fill[ThesisBlue!27!white] (0,0) ellipse [x radius=2.0000,y radius=0.5000];
+\fill[ThesisBlue!35!white] (0,0) ellipse [x radius=1.3266,y radius=0.3317];
+\fill[ThesisBlue!44!white] (0,0) ellipse [x radius=0.7483,y radius=0.1871];
+\draw[level line] (0,0) ellipse [x radius=5.6569,y radius=1.4142];
+\draw[level line] (0,0) ellipse [x radius=4.5607,y radius=1.1402];
+\draw[level line] (0,0) ellipse [x radius=3.5777,y radius=0.8944];
+\draw[level line] (0,0) ellipse [x radius=2.7568,y radius=0.6892];
+\draw[level line] (0,0) ellipse [x radius=2.0000,y radius=0.5000];
+\draw[level line] (0,0) ellipse [x radius=1.3266,y radius=0.3317];
+\draw[level line] (0,0) ellipse [x radius=0.7483,y radius=0.1871];
+\node[star point] at (0,0) {};
+\draw[ZoWeight,line width=1.1pt,line join=round] (-2.4500,0.5000) -- (-2.2931,0.1432) -- (-1.7062,0.1497) -- (-1.6256,-0.0223) -- (-1.3753,0.1070) -- (-0.9557,-0.0399) -- (-0.7637,0.1093) -- (-0.5358,-0.0233) -- (-0.2712,0.0478) -- (-0.2134,0.0135) -- (-0.2030,-0.0180);
+\draw[ZoAdaptation!100!ThesisInk,line width=.8pt] (-2.4500,0.5000) ellipse [x radius=0.3600,y radius=0.3600];
+\node[anchor point,minimum size=3.6pt] at (-2.4500,0.5000) {};
+\draw[ZoAdaptation!82!ThesisInk,line width=.8pt] (-1.6256,-0.0223) ellipse [x radius=0.4906,y radius=0.2483];
+\node[anchor point,minimum size=3.6pt] at (-1.6256,-0.0223) {};
+\draw[ZoAdaptation!64!ThesisInk,line width=.8pt] (-0.7637,0.1093) ellipse [x radius=0.6529,y radius=0.2160];
+\node[anchor point,minimum size=3.6pt] at (-0.7637,0.1093) {};
+\draw[ZoAdaptation!46!ThesisInk,line width=.8pt] (-0.2030,-0.0180) ellipse [x radius=0.3320,y radius=0.1006];
+\node[anchor point,minimum size=3.6pt] at (-0.2030,-0.0180) {};
+\node[point label,anchor=south] at (-2.4500,0.8600) {$k=0$};
+\node[point label,anchor=north] at (-1.6256,-0.2706) {$k=3$};
+\node[point label,anchor=south] at (-0.7637,0.3253) {$k=6$};
+\node[point label,anchor=north] at (-0.2030,-0.1186) {$k=10$};
+\end{scope}
+\begin{scope}[xshift=6.914cm]\node[font=\small,anchor=base] at (-1.300,1.290) {(b) SNES: the search distribution adapts};\end{scope}
+\end{tikzpicture}
+\caption{Search-distribution updates on an elongated valley (star: minimizer).
+(a)~ES: $p=8$ isotropic samples (dashed: $\sigma$); better-than-average candidates (filled) pull the step, others (open) push it away.
+(b)~SNES: diagonal ellipses ($k=0,3,6,10$) contract along the steep axis and stretch along the valley.}
+\label{fig:es_snes_search_distributions}
+\end{figure}

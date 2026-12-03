@@ -1,0 +1,186 @@
+% LOCKED
+\section{Search-Space Parametrization}
+\label{sec:search_space_parametrization}
+
+Once the objective function of a fine-tuning stage has been specified, the next choice concerns the set of parameter updates over which that objective is optimized.
+Writing $\theta=\theta_{\mathrm{init}}+\phi$, where $\theta_{\mathrm{init}}\in\mathbb{R}^{D}$ is the initial model and $\phi$ its parameter update, we denote by $\Phi$ the set of admissible updates.
+The corresponding set of reachable models is $\theta_{\mathrm{init}}+\Phi$.
+
+\paragraph*{Full-Parameter Fine-Tuning.}
+Full fine-tuning allows all $D$ model parameters to change, so that $\Phi=\mathbb{R}^{D}$.
+This is the unconstrained optimization setting introduced previously (Chapter~\ref{chap:optimization_and_learning}): every parameter direction is admissible.
+
+While this approach provides maximum flexibility, it can be prohibitively expensive in terms of memory and computation for large language models.
+Furthermore, note that reachability does not imply convergence: every model belongs to $\theta_{\mathrm{init}}+\Phi$, but whether an optimization algorithm actually finds a global minimizer depends on the remaining components of the procedure, as discussed in Section~\ref{sec:optimization_rules}.
+
+\paragraph*{Parameter-Efficient Fine-Tuning (PEFT).}
+\emph{Parameter-efficient fine-tuning} (\textbf{PEFT}) instead reduces the number of trainable degrees of freedom~\cite{han2024peftsurvey}.
+For the methods considered in this section, this is achieved without changing the objective function itself: instead, the set over which the objective is minimized is restricted.
+
+Formally, such a method defines a smooth parametrization
+\begin{equation}\label{eq:peft_parametrization}
+    \Delta:\mathbb{R}^{d}\to\mathbb{R}^{D},
+    \qquad d\ll D,
+\end{equation}
+whose image is the set of admissible parameter updates,
+\begin{equation}\label{eq:peft_search_space}
+    \Phi:=\Delta\!\left(\mathbb{R}^{d}\right)\subseteq\mathbb{R}^{D},
+    \qquad
+    \dim\Phi\leq d,
+    \qquad
+    0\in\Phi.
+\end{equation}
+The condition $0\in\Phi$ ensures that the null update is admissible, so that the initialization $\theta_{\mathrm{init}}$ itself belongs to the set of reachable models.
+
+The restricted problem is then
+\begin{equation}\label{eq:peft_problem}
+    \phi^{\star}
+    \in
+    \arg\min_{\phi\in\Phi}
+        \mathcal{L}\!\left(\theta_{\mathrm{init}}+\phi\right),
+\end{equation}
+with $\theta_{\mathrm{init}}$ held fixed.
+An optimal model attainable under the chosen parametrization is therefore $\theta_{\Phi}^{\star} = \theta_{\mathrm{init}}+\phi^{\star}$, which need not coincide with an unconstrained minimizer $\theta^{\star}$ of $\mathcal{L}$ -- as illustrated in the following figures.
+
+Since $\Phi$ is by construction the image of $\Delta$, the same problem can be written in the coordinates that describe it.
+Denoting by $u\in\mathbb{R}^{d}$ a vector such that $\phi=\Delta(u)$,
+\begin{equation}\label{eq:peft_problem_coordinates}
+    u^{\star}
+    \in
+    \arg\min_{u\in\mathbb{R}^{d}}
+        \mathcal{L}\!\left(
+            \theta_{\mathrm{init}}+\Delta(u)
+        \right),
+    \qquad
+    \phi^{\star}=\Delta(u^{\star}).
+\end{equation}
+Notably, while the two formulations describe the same optimization problem, in Equation~\eqref{eq:peft_problem} $\phi^{\star}$ is $D$-dimensional; the low dimensionality of $\Phi$ makes it possible to describe it through the $d$ coordinates of $u^{\star}$ in Equation~\eqref{eq:peft_problem_coordinates}, which are the coordinates actually optimized during the search.
+
+In the literature on PEFT, methods are commonly evaluated in terms of \emph{parameter efficiency}, namely the task performance achieved relative to the number of trainable parameters $d$.
+However, other implementation-dependent quantities are also relevant, including training memory, inference cost, training time, and convergence speed.
+
+\paragraph*{Families of Methods.}
+
+The survey by Han et al.~\cite{han2024peftsurvey} organizes the literature into four classes, according to how the trainable degrees of freedom are introduced:
+
+\begin{itemize}
+
+    \item \emph{Selective} methods let $\Delta$ select $d$ of the $D$ coordinates, chosen by a support $\mathcal{I}$, so that $\Phi$ is the subspace they span and the remaining $D-d$ parameters are frozen.
+
+    \item \emph{Reparametrized} methods let $\Delta$ combine the $d$ coordinates of $u$ into the entries of $\phi$, so that $\Phi$ is a set of dimension at most $d$, not necessarily aligned with the axes of $\mathbb{R}^{D}$.
+    The admissible updates are typically obtained through a low-rank parametrization of selected weight matrices \cite{hu2022lora}.
+
+    \item \emph{Additive} methods introduce new trainable components rather than constructing the update entirely from the existing model parameters.
+    In this case, the original parameters $\theta_{\mathrm{init}}$ are frozen and the formulation of Equation~\eqref{eq:peft_problem} does not directly apply.
+
+    \item \emph{Hybrid} methods combine the previous families, for example by attaching new components to a reparametrized model.
+
+\end{itemize}
+
+Only the first two are described in the following subsections, since they can be expressed directly as restrictions of the update set $\Phi\subseteq\mathbb{R}^{D}$, which is the setting considered here.
+
+Popular additive approaches -- not covered in this work -- include prefix-tuning~\cite{Li2021PrefixTuningOC}, prompt-tuning~\cite{Lester2021ThePO}, and adapters~\cite{Houlsby2019ParameterEfficientTL}.
+
+\subsection{Selective Methods}
+\label{subsec:selective_methods}
+
+A selective scheme with a fixed support freezes $D-d$ coordinates of $\theta_{\mathrm{init}}$ and trains the remaining $d$.
+Let
+\begin{equation}
+    \mathcal{I}\subseteq\{1,\ldots,D\},
+    \qquad
+    |\mathcal{I}|=d,
+\end{equation}
+be the set of indices that are trained, called the \emph{support}.
+The search space is then
+\begin{equation}\label{eq:peft_selective}
+    \Phi
+    =
+    \left\{
+        \phi\in\mathbb{R}^{D}
+        \;:\;
+        \phi_i=0
+        \quad\forall\,i\notin\mathcal{I}
+    \right\},
+\end{equation}
+that is, only the coordinates in $\mathcal{I}$ can be modified, while the others remain fixed at their initial values.
+
+Here $\Delta$ is the linear map that places the $d$ coordinates of $u$ at the indices in $\mathcal{I}$, so that the gradient with respect to $u$ simply collects the entries of $\nabla_{\theta}\mathcal{L}$ indexed by $\mathcal{I}$.
+
+From an implementation perspective, if we have the gradient computed on the full model -- e.g., by backpropagation on the full model -- the selection is therefore realized by masking the gradient during the update step.
+Denoting by $\mathbb{I}_{\mathcal{I}}\in\{0,1\}^{D}$ the indicator vector of $\mathcal{I}$ and by $\odot$ the elementwise product, the update is computed from $\mathbb{I}_{\mathcal{I}}\odot\nabla_{\theta}\mathcal{L}$, so that only the coordinates kept by the mask are modified\footnote{The actual parameter update must respect the mask: weight decay, or momentum (Section~\ref{subsubsec:momentum}) accumulated while a coordinate was still trainable, can otherwise modify frozen coordinates even when their gradients are zero.}.
+Masking a fully computed gradient does not reduce its computation cost; additional savings depend on how the selected parameters are represented and differentiated.
+In particular, derivatives may still need to propagate through frozen layers to reach earlier trainable parameters.
+
+Since $\Phi$ is a coordinate subspace of $\mathbb{R}^{D}$, the models within reach form the affine slice $\theta_{\mathrm{init}}+\Phi$, illustrated in Figure~\ref{fig:peft_selective}.
+
+This is the most direct restriction considered by PEFT, since no new parameters are introduced and $\Phi$ is obtained simply by leaving the remaining coordinate directions fixed.
+Its behaviour therefore depends strongly on the choice of the support $\mathcal{I}$.
+
+\input{parts/2_fine_tuning/1_unified_framework/images/02_search_space_parametrization/peft_selective_slice}
+
+In general, $\mathcal{I}$ is called \emph{structured} when its definition is driven by architecturally meaningful heuristics, such as all bias terms~\cite{benzaken2022bitfit}, the parameters of selected layers, or only the \emph{attention} weights~\cite{han2024peftsurvey}.
+The experiments in Section~\ref{experiment:search_space_parametrization} show how different choices of $\mathcal{I}$ can impact the performance of a fine-tuning procedure.
+
+When the support carries no such structure, it is called \emph{unstructured}: the indices can instead be selected according to numerical criteria, such as estimated Fisher information~\cite{sung2021training,xu2021raise} or the magnitude of parameter changes observed during a preliminary fine-tuning phase~\cite{ansell2022composable}.
+Other approaches use parameter magnitudes, as in Sparse MeZO~\cite{liu2026sparsemezoparametersbetter}\footnote{In Sparse MeZO, the support mask is recomputed dynamically at each iteration by thresholding current parameter magnitudes against fixed per-layer thresholds rather than kept constant, so different coordinates may be updated over training.}, or learn a sparse update through sparsity regularization, as in Diff Pruning~\cite{guo2021parameter}.
+
+Furthermore, the support can be dynamically adjusted during training: for example, the task-free variant of Child-Tuning samples a random mask at each iteration~\cite{xu2021raise}, while LeZO restricts zeroth-order updates to a randomly sampled subset of layers~\cite{wang2024lezo}.
+
+Such methods restrict each individual update rather than imposing a single fixed set $\Phi$ on the accumulated update; over multiple iterations, different coordinates can therefore be modified.
+Within the framework of this chapter, they are hence better described by the gradient-information mechanism and the update rule than by the search space.
+
+\subsection{Reparametrized Methods}\label{subsec:reparametrized_methods}
+
+A reparametrized scheme drops the requirement that the admissible update set be a coordinate subspace.
+Nonetheless, $\Phi$ remains a subset of $\mathbb{R}^{D}$ of dimension at most $d$, while the corresponding reachable set $ \theta_{\mathrm{init}}+\Phi$ must still contain the initialization $\theta_{\mathrm{init}}$.
+
+Motivated by the low intrinsic dimensionality of fine-tuning~\cite{aghajanyan2021intrinsic}, a well-known instance is \emph{low-rank adaptation} (\textbf{LoRA})~\cite{hu2022lora}: by arranging the parameters $\theta$ of the model into structured blocks that reflect the implementation of the architecture, we can identify the weight matrices of the linear layers and choose to adapt only some of them.
+
+For the sake of clarity, we will consider only a single weight matrix\footnote{This is a simplification for the purpose of illustration: LoRA-like approaches are typically applied to multiple weight matrices in practice, each one independently adapted, but defined in a homogeneous way.}
+$W_0\in\mathbb{R}^{m\times n}$ contained in $\theta_{\mathrm{init}}$.
+LoRA parametrizes its update as
+\begin{equation}\label{eq:peft_lora}
+    W=W_0+BA,
+    \qquad
+    B\in\mathbb{R}^{m\times r},
+    \qquad
+    A\in\mathbb{R}^{r\times n},
+    \qquad
+    r\ll\min(m,n),
+\end{equation}
+so that the trainable coordinates are the entries of $A$ and $B$, namely $r\cdot (m+n)$ parameters for each adapted matrix.
+
+Identifying $\phi$ with the $m\times n$ block of the update corresponding to $W_0$, the admissible update set is no longer a coordinate subspace but the set of matrices of rank at most $r$:
+\begin{equation}\label{eq:peft_lora_search_space}
+    \Phi
+    =
+    \left\{
+        \phi\in\mathbb{R}^{m\times n}
+        \;:\;
+        \operatorname{rank}(\phi)\leq r
+    \right\}.
+\end{equation}
+When several matrices are adapted, $\Phi$ is the product of one such set for each of them, while the update is kept at zero on the blocks that are not adapted.
+
+The parametrization $\Delta$ of Equation~\eqref{eq:peft_parametrization} is bilinear: the coordinates of $u$ are the entries of $A$ and $B$, and hence $\Delta(u)=BA$.
+The resulting set is sketched in Figure~\ref{fig:peft_reparametrized}.
+
+\input{parts/2_fine_tuning/1_unified_framework/images/02_search_space_parametrization/peft_reparametrized_set}
+
+The directions along which the model can be updated are therefore not fixed in advance: $A$ and $B$ are trained jointly, so the locally available update directions change throughout optimization.
+
+The original LoRA formulation initializes $A$ with random Gaussian entries and $B$ at zero, so that $\Delta(u)=BA=0$ at the beginning of training~\cite{hu2022lora}.
+Thus, the optimization starts exactly from $\theta_{\mathrm{init}}$, realizing the null update contained in $\Phi$.
+Initializing both factors at zero would also give $BA=0$, but the gradient of each factor, being proportional to the other, would vanish, and gradient descent would never leave the initialization.
+
+Alternative initialization strategies exploit pre-trained weights, as in PiSSA~\cite{meng2024pissa}, or activations computed on the downstream data, as in EVA~\cite{paischer2026parameter}.
+
+Finally, even though the matrices $A$ and $B$ are kept separate during training, the resulting update can be merged into the original matrix $W_0$ after fine-tuning, as illustrated in Figure~\ref{fig:peft_lora}:
+\begin{equation}
+    W=W_0+BA.
+\end{equation}
+The deployed model therefore retains the same architecture and incurs no additional inference-time cost from the LoRA parametrization itself.
+During training, however, $A$ and $B$ remain separate from $W_0$ and must be applied at every forward pass, which adds a non-negligible cost under zeroth-order methods (Section~\ref{subsec:lora_rlvr} and Table~\ref{tab:peft_compute}).
+
+\input{parts/2_fine_tuning/1_unified_framework/images/02_search_space_parametrization/peft_lora_merge}

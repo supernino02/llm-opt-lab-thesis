@@ -1,0 +1,236 @@
+\section{Zeroth-Order Gradient Estimators}\label{sec:zeroth_order}
+In the previous section, we saw that it is possible to use the gradient of the objective function to guide the iterative search procedure.
+More generally, Taylor-based approaches require derivatives up to order $q$ to be accessible -- and computable in a reasonable amount of time -- at each point $x_k$ of the optimization trajectory.
+However, extracting and using the derivatives may not always be a feasible solution.
+
+This situation can arise when derivatives are unavailable, too expensive to compute, or inaccessible because the objective is provided through a black-box interface.
+
+In such cases, a practical alternative is to estimate local gradient information by using function evaluations alone, from a so-called \emph{oracle} that we can query to obtain function values~\cite{Larson_2019}.
+In the following, we will discuss different approaches to estimate the gradient of the objective $f:\mathbb{R}^n\to\mathbb{R}$ using only function evaluations.
+For the local surrogate and finite-difference constructions, we assume that $f$ is differentiable at the point of interest, although its derivatives are not directly available.
+
+\subsection{Local Surrogate Models}\label{subsec:local_surrogate_models}
+When derivatives are unavailable, a practical alternative is to construct a \emph{local polynomial surrogate model}, by interpolating function values sampled around a point $x_k$.
+The resulting model is an explicit local approximation of the original function, which can be used as a proxy, replacing the original function in the optimization process.
+This workaround allows for the use of gradient-based optimization methods, without the need for explicit gradient computation.
+
+In particular, a polynomial of degree at most $q$ in $n$ variables is defined by
+\begin{equation}\label{eq:polynomial_interpolation_points}
+    N(n,q)=\sum_{r=0}^{q}\binom{n+r-1}{r}
+    =\binom{n+q}{q}
+\end{equation}
+coefficients, which can be uniquely determined from $N(n,q)$ function evaluations\footnote{The interpolation points must yield an invertible interpolation matrix for the construction to be valid~\cite{Larson_2019}; if they do not, the interpolation is not unique and the model may be ill-conditioned, due to an incorrect choice of displacement vectors.}.
+
+Figure~\ref{fig:interpolation_points} illustrates how to construct surrogate models of different degrees.
+For example, $q=1$ gives an affine model, which requires $n+1$ evaluations at affinely independent points, such as the center and points along $n$ linearly independent displacement directions.
+In general, for fixed $q$, the number of evaluations grows as $N(n,q)=\mathcal{O}(n^q)$, making higher-degree models increasingly expensive as the dimension grows.
+A full quadratic surrogate -- $q=2$, as in the illustration -- requires $(n+1)(n+2)/2=\mathcal{O}(n^2)$ evaluations to determine all of its coefficients by interpolation.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/02_zeroth_order_gradient_estimators/interpolation_points}
+
+\subsection{Finite-Difference Approximations}\label{subsec:finite_difference_approximations}
+In a first-order interpolation model constructed along coordinate directions, the slopes of the local surrogate model are given by \emph{finite-difference approximations}, whose mathematical construction follows directly from the definition of the derivative.
+These zeroth-order approximations, computed along a suitable set of sampling directions, define a \emph{gradient estimate}~\cite{NesterovSpokoiny2017}.
+
+To motivate this construction, consider first a differentiable one-dimensional function \mbox{$f:\mathbb{R}\to\mathbb{R}$}.
+Its derivative at a point $x$ is defined as
+\begin{equation}
+    f'(x)
+    =
+    \lim_{\sigma\to 0}
+    \frac{f(x+\sigma)-f(x)}{\sigma}.
+\end{equation}
+For a finite displacement $\sigma>0$, we can drop the limit to obtain the \emph{forward finite-difference approximation}
+\begin{equation}
+    f'(x)
+    \approx
+    \frac{f(x+\sigma)-f(x)}{\sigma},
+\end{equation}
+which approximates the derivative using only function values from the oracle $f$.
+
+The same construction extends naturally to a multivariate function $f:\mathbb{R}^n\to\mathbb{R}$.
+Denoting by $\{e_1,\ldots,e_n\}$ the canonical orthonormal basis of $\mathbb{R}^n$, the directional derivative along $e_i$ is, by definition, the $i$-th partial derivative:
+\begin{equation}
+    D_{e_i}f(x)
+    =
+    \lim_{\sigma\to0}
+    \frac{f(x+\sigma e_i)-f(x)}{\sigma}
+    =
+    \partial_i f(x).
+\end{equation}
+Since the canonical vectors form an orthonormal basis, the exact gradient can be reconstructed from those directional derivatives as
+\begin{equation}\label{eq:gradient_basis_decomposition}
+    \nabla f(x)
+    =
+    \sum_{i=1}^{n}
+    \partial_i f(x)\,e_i.
+\end{equation}
+Replacing each component with its finite-difference approximation gives the corresponding \emph{coordinatewise gradient estimator} \textbf{CGE}:
+\begin{equation}\label{eq:forward_gradient_estimator}
+    \boxed{
+    \widetilde{\nabla}_{\sigma} f(x)
+    =
+    \sum_{i=1}^{n}
+    \frac{f(x+\sigma e_i)-f(x)}{\sigma}\,e_i
+    }.
+    \tag{CGE}
+\end{equation}
+Thus, in this construction, the gradient is estimated merely from the variation of the objective along a spanning set of orthonormal vectors used as sampling directions.
+
+\paragraph*{Centered Finite Differences.}
+When $f$ is sufficiently smooth, a more accurate approximation can be obtained by sampling symmetrically around $x$.
+
+In one dimension, the \emph{centered finite difference} is defined as
+\begin{equation}\label{eq:central_difference_1d}
+    f'(x)
+    \approx
+    \frac{f(x+\sigma)-f(x-\sigma)}{2\sigma}.
+\end{equation}
+The same componentwise construction used in~\eqref{eq:gradient_basis_decomposition} gives a centered gradient estimate, which requires $2n$ function evaluations, while the forward gradient estimate requires $n+1$ function evaluations, since the value $f(x)$ is shared across all coordinates.
+The choice between the forward and centered estimates therefore involves a trade-off between evaluation cost and approximation-error guarantees.
+Within~\eqref{eq:forward_gradient_estimator}, the Euclidean gradient-estimation error is $\mathcal{O}(\sqrt{n}\,\sigma)$ for forward differences and $\mathcal{O}(\sqrt{n}\,\sigma^2)$ for centered differences, assuming uniformly bounded second and third directional derivatives, respectively~\cite{nocedal2006numerical}.
+
+\subsection{Generalized Directional Measurements}\label{subsec:directional_measurements}
+A first observation is that it is possible to generalize~\eqref{eq:forward_gradient_estimator} by replacing the canonical basis -- used to define the spanning set of sampling directions -- with any other orthonormal one.
+Indeed, there is no requirement for the sampling directions to coincide with the canonical basis.
+
+More generally, let $S=\{s_1,\ldots,s_n\}$ be an orthonormal basis of $\mathbb{R}^n$.
+For each direction $s_i$, the directional derivative is
+\begin{equation}\label{eq:orthonormal_directional_derivative}
+    D_{s_i}f(x)
+    =\lim_{\sigma\to0}\frac{f(x+\sigma s_i)-f(x)}{\sigma}
+    =s_i^{\top}\nabla f(x).
+\end{equation}
+This scalar measures the variation of the objective along $s_i$.
+Since the vectors form an orthonormal basis, the exact gradient can be reconstructed from these directional derivatives by generalizing the definition in~\eqref{eq:gradient_basis_decomposition} as
+\begin{equation}\label{eq:orthonormal_gradient_decomposition}
+    \nabla f(x)
+    =\sum_{i=1}^{n}D_{s_i}f(x)\,s_i
+    =\sum_{i=1}^{n}\bigl(s_i^{\top}\nabla f(x)\bigr)s_i.
+\end{equation}
+Replacing each directional derivative with its forward finite-difference approximation gives the corresponding gradient estimate
+\begin{equation}\label{eq:orthonormal_gradient_estimator}
+    \boxed{
+    \widetilde{\nabla}_{\sigma,S}f(x)
+    =\sum_{i=1}^{n}\frac{f(x+\sigma s_i)-f(x)}{\sigma}\,s_i
+    }.
+\end{equation}
+Hence, the coordinatewise construction in~\eqref{eq:forward_gradient_estimator} is recovered as the particular case in which the vectors $s_i$ are the canonical basis vectors.
+For a different orthonormal basis, the sampling directions are no longer required to be aligned with the coordinate axes of $\mathbb{R}^n$, as illustrated in Figure~\ref{fig:orthonormal_basis_sampling}.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/02_zeroth_order_gradient_estimators/orthonormal_basis_sampling}
+
+For any fixed orthonormal basis, again the estimate approaches $\nabla f(x)$ as $\sigma\to0$ (provided $f$ is differentiable at $x$).
+At a finite displacement, different bases may give different approximation errors, but for the sake of the discussion, we will limit ourselves to observing that both constructions are valid and can be used to estimate the gradient of a function.
+
+Independently of the basis chosen, this construction still requires $n+1$ evaluations, since the value $f(x)$ is shared across all directions: changing the basis changes where the objective is evaluated, while the number of sampled displacements remains $n$.
+
+The same observations also apply to centered finite differences, with $2n$ function evaluations instead of $n+1$.
+
+\subsection{Randomized Gradient Estimators}\label{subsec:zo_llm}
+While directional measurements allow for the use of an arbitrary orthonormal basis, the computational cost of the estimation remains linear in the dimension $n$.
+However, we can resort to a randomized approach to reduce the number of function evaluations required to estimate the gradient, while still recovering the full finite-difference estimate in expectation.
+
+A first relaxation of Equation~\eqref{eq:orthonormal_gradient_estimator} is obtained by evaluating only a subset of the directions from an orthonormal basis $S=\{s_1,\ldots,s_n\}$.
+Rather than estimating all $n$ components separately, we construct an estimate from only $p\ll n$ directional measurements, also called \emph{perturbations}.
+
+Let
+\begin{equation}\label{eq:sampled_basis_indices}
+    S_p\subseteq S,
+    \qquad |S_p|=p,
+    \qquad 1\leq p\leq n,
+\end{equation}
+be the set of sampled directions, where $p$ denotes its cardinality.
+We draw $S_p$ uniformly from all size-$p$ subsets of $S$; the basis $S$ and the displacement $\sigma>0$ remain fixed.
+Its vectors are orthonormal and span a $p$-dimensional subspace.
+In the directional-derivative limit, the unscaled sum over these directions is the orthogonal projection of the true gradient onto this subspace.
+Restricting the summation only to this subset, and rescaling it, gives the \emph{randomized gradient estimator} (\textbf{RGE}):
+\begin{equation}\label{eq:rge_subset}
+    \boxed{
+    \widetilde{\nabla}_{\sigma,S_p}f(x)
+    =\frac{n}{p}\sum_{s\in S_p}
+    \frac{f(x+\sigma s)-f(x)}{\sigma}\,s
+    }.
+    \tag{RGE}
+\end{equation}
+Figure~\ref{fig:rge_projection} illustrates the two possible single-direction estimates in $\mathbb{R}^2$, and how their average recovers the full gradient in the directional-derivative limit.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/02_zeroth_order_gradient_estimators/rge_projection}
+
+The rescaling factor $n/p$ accounts for the probability $p/n$ that each basis direction is included~\cite{horvitz1952sampling}.
+It ensures that the expectation over the sampled subsets recovers the full finite-difference estimate:
+\begin{equation}\label{eq:rge_subset_expectation}
+    \mathbb{E}_{S_p}\!\left[
+        \widetilde{\nabla}_{\sigma,S_p}f(x)\mid x
+    \right]
+    =\widetilde{\nabla}_{\sigma,S}f(x).
+\end{equation}
+Thus, even if each realization uses only $p$ directions, the expectation over the random sampling recovers the information in the full estimate.
+The expectation above approaches $\nabla f(x)$ as $\sigma\to0$; at a finite displacement, a finite-difference approximation error remains.
+
+For a fixed realization of $S_p$, the estimate combines information from only the $p$ selected directions, and hence a different draw of $S_p$ can measure different components.
+The coordinate-sampled construction is recovered as the particular case in which $S$ is the canonical basis.
+More generally, the directions need not come from a single fixed basis: drawing a fresh set of $p$ orthogonal random directions at each iteration defines a general randomized zeroth-order scheme~\cite{kozak2021zerothorderoptimizationorthogonal}.
+
+\subsection{Gaussian Sampling}\label{subsec:gaussian_sampling}
+If the goal is to recover the gradient \emph{in expectation}, the orthonormality requirement can be further relaxed.
+For the construction based on exact directional derivatives, it is sufficient to sample perturbation vectors from a distribution with zero mean and identity covariance:
+\begin{equation}\label{eq:isotropic_perturbation_condition}
+    \mathbb{E}[z]=0,
+    \qquad \operatorname{Cov}(z)=I_n
+    \qquad\Longrightarrow\qquad
+    \mathbb{E}[zz^{\top}]=I_n.
+\end{equation}
+Indeed, $D_z f(x)=z^{\top}\nabla f(x)$; therefore, its contribution to the reconstruction satisfies
+\begin{equation}\label{eq:gaussian_directional_expectation}
+    \mathbb{E}_{z}\!\left[D_z f(x)\,z\right]
+    =\mathbb{E}_{z}[zz^{\top}]\nabla f(x)
+    =\nabla f(x).
+\end{equation}
+Thus, the gradient can be recovered even if the sampled vectors are neither mutually orthogonal nor of unit length.
+However, recovery \emph{in expectation} does not imply that each realization is close to the true gradient: although the estimate lies in the span of the sampled perturbations, it generally differs from the orthogonal projection of the gradient onto that span.
+
+We now consider the \emph{standard multivariate Gaussian distribution}~\cite{NesterovSpokoiny2017}, due to its convenient mathematical properties -- and its simple implementation through reproducible sampling, discussed in Section~\ref{subsec:ft_zeroth_order_estimations}.
+We draw independent perturbations
+\begin{equation}\label{eq:gaussian_sampling_directions}
+    z_j\overset{\mathrm{i.i.d.}}{\sim}\mathcal{N}(0,I_n),
+    \qquad j=1,\ldots,p.
+\end{equation}
+Let $Z_p=(z_1,\ldots,z_p)$ denote the sampled perturbations.
+Using forward finite differences along these directions gives the corresponding Gaussian randomized gradient estimator:
+\begin{equation}\label{eq:rge_gaussian}
+    \boxed{
+    \widetilde{\nabla}_{\sigma,Z_p}f(x)
+    =\frac{1}{p}\sum_{j=1}^{p}
+    \frac{f(x+\sigma z_j)-f(x)}{\sigma}\,z_j
+    },
+\end{equation}
+where each scalar quotient approximates the directional derivative along $z_j$.
+The factor $1/p$ averages the contributions from the $p$ sampled perturbations.
+
+For a vector $s$ sampled uniformly from the orthonormal basis $S$, $\mathbb{E}[ss^{\top}]=I_n/n$, whereas a standard Gaussian vector satisfies $\mathbb{E}[zz^{\top}]=I_n$.
+Consequently, summing $p$ contributions requires the factors $n/p$ and $1/p$, respectively.
+The estimator in~\eqref{eq:forward_gradient_estimator} uses the complete basis and hence needs no correction for direction subsampling.
+
+\subsubsection{Gaussian Smoothing}
+We now provide another interpretation of the Gaussian randomized gradient estimator, which further motivates its use in practice.
+For a finite displacement $\sigma>0$, the Gaussian estimator is unbiased for the gradient of a \emph{Gaussian-smoothed objective}, defined as the convolution of the original objective with a Gaussian kernel:
+\begin{equation}\label{eq:gaussian_smoothed_objective}
+    f_{\sigma}(x)
+    :=\mathbb{E}_{z\sim\mathcal{N}(0,I_n)}[f(x+\sigma z)]
+    =(f*\mathcal{N}_{\sigma})(x),
+\end{equation}
+where $\mathcal{N}_{\sigma}$ denotes the density of $\mathcal{N}(0,\sigma^2 I_n)$.
+The expectation averages values of $f$ around $x$, with $\sigma$ determining the breadth of the smoothing, as illustrated in Figure~\ref{fig:gaussian_smoothing}.
+More generally, under suitable integrability conditions, Gaussian smoothing can also produce a differentiable objective from a nonsmooth function.
+In that case, the estimator targets the gradient of the smoothed objective, rather than the gradient of the original function -- and hence defines different solutions.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/02_zeroth_order_gradient_estimators/gaussian_smoothing}
+
+One last observation is due: while sampling subsets of an orthonormal basis recovers the full finite-difference estimate in expectation (as reported in Equation~\eqref{eq:rge_subset_expectation}), Gaussian sampling instead recovers the gradient of the smoothed objective~\cite{NesterovSpokoiny2017}:
+\begin{equation}\label{eq:rge_gaussian_expectation}
+    \mathbb{E}_{Z_p}\!\left[
+        \widetilde{\nabla}_{\sigma,Z_p}f(x)\mid x
+    \right]
+    =\nabla f_{\sigma}(x).
+\end{equation}

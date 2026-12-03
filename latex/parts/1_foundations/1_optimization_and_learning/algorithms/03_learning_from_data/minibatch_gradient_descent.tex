@@ -1,0 +1,14 @@
+\begin{minialgorithm}{Minibatch gradient descent.}
+\label{alg:minibatch_gradient_descent}
+\begin{algorithmic}
+\Require Dataset $\mathcal{D}_N$, initial parameters $\theta_0$,
+step sizes $\{\alpha_k\}$, batch size $1\leq B\leq N$,
+and iteration budget $K$.
+\For{$k=0,\ldots,K-1$}
+    \State Sample uniformly a random minibatch $\mathcal{B}_k\subseteq\mathcal{D}_N$ of size $B$.
+    \State $v_k\gets\dfrac{1}{B}\sum_{\xi\in\mathcal{B}_k}\nabla_\theta \ell(\theta_k,\xi)$.
+    \State $\theta_{k+1}\gets\theta_k-\alpha_k v_k$.
+\EndFor
+\State \Return $\theta_K$.
+\end{algorithmic}
+\end{minialgorithm}

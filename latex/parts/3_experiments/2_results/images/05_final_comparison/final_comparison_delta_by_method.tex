@@ -1,0 +1,47 @@
+% LOCKED
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        x=1.28cm,y=1cm,
+        lab/.style={font=\small,text=ThesisInk,inner sep=2pt},
+        tick/.style={font=\scriptsize,text=ThesisInk,inner sep=2pt},
+    ]
+        \draw[ThesisMuted,thin] (-4.1,0) -- (5.15,0);
+        \draw[ThesisMuted,line width=0.55pt] (0,0) -- (0,4.05);
+        \foreach \guide in {-3,3}{
+            \draw[ThesisMuted,densely dotted,thin] (\guide,0) -- (\guide,4.05);
+        }
+        \foreach \position/\ticklabel in {-4/-4,-3/-3,-2/-2,-1/-1,0/0,1/+1,2/+2,3/+3,4/+4,5/+5}{
+            \draw[ThesisMuted,thin] (\position,0) -- (\position,-0.08);
+            \node[tick,anchor=north] at (\position,-0.08) {$\ticklabel$};
+        }
+
+        % Method, row, quartiles (medians of the lower and upper six values), color, and delta/vertical offset pairs.
+        % Equal deltas are separated vertically within each row.
+        \foreach \method/\row/\lowerquartile/\upperquartile/\methodcolor/\settings in {
+            HiZOO/3.6/-1.45/0.10/ThesisViolet/{-2.4/0,-2.1/0,-1.5/0,-1.4/0,-0.8/0,-0.3/0,-0.2/-0.06,-0.2/0.06,0/0,0.2/-0.06,0.2/0.06,0.7/0},
+            LOZO/2.55/-0.30/0.40/ThesisOrange/{-2.6/0,-0.9/0,-0.4/0,-0.2/0,0/0,0.1/0,0.2/-0.06,0.2/0.06,0.3/0,0.5/-0.06,0.5/0.06,4.7/0},
+            ES/1.5/1.00/2.00/ThesisTeal/{-1.1/0,0.4/0,1.0/-0.06,1.0/0.06,1.2/0,1.5/-0.06,1.5/0.06,1.6/0,2.0/-0.06,2.0/0.06,2.1/0,2.3/0},
+            SNES/0.45/0.60/2.05/ThesisRose/{-0.9/0,0.2/0,0.4/0,0.8/0,1.0/0,1.6/0,1.7/0,1.8/0,1.9/0,2.2/0,2.5/0,2.7/0}%
+        }{
+            \node[lab,font=\small\bfseries,anchor=east] at (-4.25,\row) {\method};
+            \draw[\methodcolor,line width=2.5pt]
+                (\lowerquartile,{\row-0.14}) -- (\upperquartile,{\row-0.14});
+            \foreach \delta/\shift in \settings {
+                \fill[\methodcolor!76!ThesisInk]
+                    (\delta,{\row+0.12+\shift}) circle[radius=1.1pt];
+            }
+        }
+        \draw[ThesisOrange!75!ThesisInk,thin] (4.7,2.74) -- (4.7,2.93);
+        \node[tick,text=ThesisOrange!75!ThesisInk,anchor=south east]
+            at (5.15,2.93) {TREC 0.5B ($+4.7$)};
+        \node[lab] at (0.53,-0.67) {Final validation accuracy relative to MeZO (pp)};
+    \end{tikzpicture}
+    \caption{
+        Each dot shows the difference in median final validation accuracy from MeZO in one task--model setting (Table~\ref{tab:final_comparison_values}).
+        The thick bars span the middle half of each method's 12 differences.
+        The dotted guides mark $\pm 3$ percentage points.
+    }
+    \label{fig:final_comparison_delta_by_method}
+    \label{fig:final_comparison_delta_ranges}
+\end{figure}

@@ -1,0 +1,97 @@
+% LOCKED
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={text=ThesisInk}]
+\begin{axis}[name=slice,at={(0.40cm,0.736cm)},scale only axis,width=6.48cm,height=3.888cm,clip=false,
+    axis x line=bottom,axis y line=left,axis line style={ThesisMuted},tick style={ThesisMuted},
+    xmin=-1.27,xmax=1.27,ymin=0,ymax=1.80,
+    xtick={-1,0,1},xticklabels={$\theta_k-\Sigma_k^{1/2}z$,$\theta_k$,$\theta_k+\Sigma_k^{1/2}z$},ytick=\empty,
+    ylabel={$\mathcal{L}$},
+    label style={font=\footnotesize},tick label style={font=\scriptsize}]
+    \draw[ZoAdaptation!60,densely dotted,line width=.6pt]
+        (axis cs:0,0) -- (axis cs:0,1.15);
+    \addplot[ThesisBlue,line width=1.4pt,line cap=round,domain=-1:1,samples=65]
+        {1.15 - 0.25*x + 0.20*(x^2 - 1)};
+    \addplot[ThesisOrange,line width=1.4pt,line cap=round,domain=-1:1,samples=65]
+        {1.15 - 0.25*x + 0.80*(x^2 - 1)};
+    \draw[ZoPerturbation,dashed,line width=1.1pt]
+        (axis cs:-1,1.40) -- (axis cs:1,0.90);
+    \node[font=\scriptsize,text=ThesisBlue,anchor=west,inner sep=1pt]
+        at (axis cs:0.20,1.34) {lower curvature};
+    \node[font=\scriptsize,text=ThesisOrange,anchor=south west,inner sep=1pt]
+        at (axis cs:0.25,0.15) {higher curvature};
+    \node[circle,inner sep=0pt,minimum size=4.8pt,fill=white,draw=ZoPerturbation,line width=.95pt]
+        at (axis cs:-1,1.40) {};
+    \node[font=\scriptsize,anchor=south east,xshift=-2pt,inner sep=1pt]
+        at (axis cs:-1,1.40) {$\mathcal{L}^{-}$};
+    \node[circle,inner sep=0pt,minimum size=4.8pt,fill=white,draw=ZoPerturbation,line width=.95pt]
+        at (axis cs:1,0.90) {};
+    \node[font=\scriptsize,anchor=west,xshift=3pt,inner sep=1pt]
+        at (axis cs:1,0.90) {$\mathcal{L}^{+}$};
+    \node[circle,inner sep=0pt,minimum size=5pt,fill=ZoAdaptation,draw=white,line width=.35pt]
+        at (axis cs:0,0.95) {};
+    \node[font=\scriptsize,anchor=north east,xshift=-3pt,yshift=-1pt,inner sep=1pt]
+        at (axis cs:0,0.95) {$\mathcal{L}^{0}$};
+    \node[circle,inner sep=0pt,minimum size=5pt,fill=ZoAdaptation,draw=white,line width=.35pt]
+        at (axis cs:0,0.35) {};
+    \node[font=\scriptsize,anchor=north east,xshift=-3pt,yshift=-1pt,inner sep=1pt]
+        at (axis cs:0,0.35) {$\mathcal{L}^{0}$};
+\end{axis}
+\node[font=\small,anchor=base] at (3.64cm,4.912cm) {(a) Same slope, different curvature};
+\node[anchor=north,font=\scriptsize,inner sep=0pt] at (3.64cm,-0.254cm) {
+    \begin{tikzpicture}[x=1cm,y=1cm,baseline=-0.5ex]
+        \draw[ZoPerturbation,dashed,line width=1.1pt] (0,0) -- (0.48,0);
+        \node[circle,anchor=center,inner sep=0pt,minimum size=3.8pt,fill=white,draw=ZoPerturbation,line width=.85pt] at (0.24,0) {};
+        \node[anchor=west,font=\scriptsize,inner sep=2pt] at (0.52,0) {MeZO pair};
+        \node[circle,anchor=center,inner sep=0pt,minimum size=4pt,fill=ZoAdaptation,draw=white,line width=.3pt] at (2.80,0) {};
+        \node[anchor=west,font=\scriptsize,inner sep=2pt] at (2.96,0) {extra evaluation};
+    \end{tikzpicture}
+};
+\begin{scope}[xshift=11.25cm,yshift=2.68cm,x=1.800cm,y=1.800cm]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-2.100,-1.080) rectangle (1.500,1.080);
+        \fill[ThesisBlue!3!white] (-2.100,-1.080) rectangle (1.500,1.080);
+        \fill[ThesisBlue!5!white] (0,0) ellipse [x radius=3.2183,y radius=1.1481];
+        \fill[ThesisBlue!9!white] (0,0) ellipse [x radius=2.6726,y radius=0.9535];
+        \fill[ThesisBlue!14!white] (0,0) ellipse [x radius=2.1547,y radius=0.7687];
+        \fill[ThesisBlue!20!white] (0,0) ellipse [x radius=1.6475,y radius=0.5878];
+        \fill[ThesisBlue!27!white] (0,0) ellipse [x radius=1.1952,y radius=0.4264];
+        \fill[ThesisBlue!35!white] (0,0) ellipse [x radius=0.8018,y radius=0.2860];
+        \fill[ThesisBlue!44!white] (0,0) ellipse [x radius=0.4629,y radius=0.1651];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=3.2183,y radius=1.1481];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=2.6726,y radius=0.9535];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=2.1547,y radius=0.7687];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=1.6475,y radius=0.5878];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=1.1952,y radius=0.4264];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=0.8018,y radius=0.2860];
+        \draw[ThesisBlue!38,line width=.25pt] (0,0) ellipse [x radius=0.4629,y radius=0.1651];
+        \node[star,star points=5,star point ratio=2.2,inner sep=0pt,minimum size=6.5pt,fill=ThesisInk,draw=white,line width=.3pt] at (0,0) {};
+        \node[font=\scriptsize,text=ThesisInk,anchor=south west,inner sep=2pt] at (0.04,0.03) {$\theta^{\star}$};
+        \draw[ZoAdaptation,fill=ZoAdaptation!10,fill opacity=.50,line width=1.15pt] (-1.1000,-0.4000) ellipse [x radius=0.8371,y radius=0.2986];
+        \draw[ZoCovariance!75,dashed,line width=0.95pt] (-1.1000,-0.4000) circle [radius=0.5000];
+        \draw[ZoWeight!85,dashed,line width=1.15pt,-{Latex[length=4.5pt]}] (-1.1000,-0.4000) -- (-0.7858,0.4976);
+        \node[circle,inner sep=0pt,minimum size=3.8pt,fill=white,draw=ZoWeight,line width=.85pt] at (-0.7858,0.4976) {};
+        \draw[ZoWeight,line width=1.25pt,-{Latex[length=4.8pt]}] (-1.1000,-0.4000) -- (-0.3080,-0.1120);
+        \node[circle,inner sep=0pt,minimum size=4.0pt,fill=ZoWeight,draw=white,line width=.3pt] at (-0.3080,-0.1120) {};
+        \node[circle,inner sep=0pt,minimum size=4.8pt,fill=ThesisInk,draw=white,line width=.35pt] at (-1.1000,-0.4000) {};
+        \node[font=\scriptsize,text=ThesisInk,anchor=north east,inner sep=2pt] at (-1.1200,-0.4200) {$\theta_k$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-2.100,-1.080) rectangle (1.500,1.080);
+    \node[font=\footnotesize,text=ThesisMuted,anchor=north] at (-0.300,-1.140) {$\theta_1$};
+    \node[font=\footnotesize,text=ThesisMuted,rotate=90,anchor=south] at (-2.160,0.000) {$\theta_2$};
+    \node[font=\small,anchor=base] at (-0.300,1.240) {(b) Adapted scales and preconditioned step};
+    \node[anchor=north,font=\scriptsize,inner sep=0pt] at (-0.300,-1.630) {
+        \begin{tikzpicture}[x=1cm,y=1cm,baseline=-0.5ex]
+            \draw[ZoCovariance!75,dashed,line width=1.05pt] (0,0) -- (0.52,0);
+            \node[anchor=west,font=\scriptsize,inner sep=2pt] at (0.56,0) {MeZO ($\sigma$)};
+            \draw[ZoAdaptation,line width=1.15pt] (2.45,0) -- (2.97,0);
+            \node[anchor=west,font=\scriptsize,inner sep=2pt] at (3.01,0) {HiZOO ($\Sigma_k$)};
+        \end{tikzpicture}
+    };
+\end{scope}
+\end{tikzpicture}
+\caption{MeZO versus HiZOO.
+(a)~Two curves sharing $\mathcal{L}^{\pm}$ give MeZO the same slope; adding $\mathcal{L}^{0}$ tells their curvature apart.
+(b)~On an elongated valley, $\Sigma_k$ shrinks along the steep axis $\theta_2$ and stretches along $\theta_1$, turning the step towards $\theta^{\star}$ (solid arrow) compared to MeZO (dashed arrow).}
+\label{fig:hizoo_curvature_slice}
+\end{figure}

@@ -1,0 +1,62 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.6cm,y=1.35cm]
+        \pgfmathdeclarefunction{fplearningcurve}{1}{\pgfmathparse{
+            0.2+2/(1+exp(-2.8*#1))}}
+
+        \foreach \paneloffset in {0,4.65} {
+            \begin{scope}[shift={(\paneloffset,0)}]
+                \draw[->,ThesisMuted] (-1.55,0) -- (1.65,0)
+                    node[right,font=\footnotesize] {$x$};
+                \draw[->,ThesisMuted] (-1.55,0) -- (-1.55,2.4)
+                    node[above,font=\footnotesize] {$y$};
+                \draw[primarypath,line width=1pt]
+                    plot[domain=-1.4:1.4,samples=150]
+                    (\x,{fplearningcurve(\x)});
+                \node[above left,font=\footnotesize]
+                    at (1.35,{fplearningcurve(1.35)}) {$f$};
+            \end{scope}
+        }
+
+        \begin{scope}
+            \foreach \samplex/\sampleerror in {
+                -1.25/0.10,-0.95/-0.12,-0.60/0.12,-0.25/-0.08,
+                0.20/0.06,0.60/-0.12,0.95/0.10,1.25/-0.05} {
+                \node[point,fill=ThesisInk] at
+                    (\samplex,{fplearningcurve(\samplex)+\sampleerror}) {};
+            }
+            \node[align=center,font=\small] at (0.05,-0.75)
+                {\textbf{(a) Fitting}\\$\mathcal{D}_N\longmapsto f$};
+        \end{scope}
+
+        \begin{scope}[shift={(4.65,0)}]
+            \foreach \samplex/\sampleerror in {
+                -1.25/0.10,-0.95/-0.12,-0.60/0.12,-0.25/-0.08,
+                0.20/0.06,0.60/-0.12,0.95/0.10,1.25/-0.05} {
+                \node[point,fill=black!30] at
+                    (\samplex,{fplearningcurve(\samplex)+\sampleerror}) {};
+            }
+
+            \pgfmathsetmacro{\predictionx}{0.35}
+            \pgfmathsetmacro{\predictiony}{fplearningcurve(\predictionx)}
+            \draw[ThesisOrange,densely dashed]
+                (\predictionx,0) -- (\predictionx,\predictiony)
+                -- (-1.55,\predictiony);
+            \node[below,font=\footnotesize] at (\predictionx,0) {$x'$};
+            \node[left,font=\footnotesize] at (-1.55,\predictiony) {$f(x')$};
+
+            \foreach \newx in {-0.75,0.35,1.05} {
+                \node[point,draw=ThesisOrange,fill=white,line width=0.7pt,
+                    minimum size=5.5pt]
+                    at (\newx,{fplearningcurve(\newx)}) {};
+            }
+            \node[align=center,font=\small] at (0.05,-0.75)
+                {\textbf{(b) Prediction}\\$x'\longmapsto f(x')$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Fitting and prediction in a one-dimensional regression example.
+    Left: observed input--target pairs (filled points) are used to learn the predictor $f$ (curve).
+    Right: the same $f$ is held fixed and evaluated at new inputs, producing the predictions shown as open points.
+    Neither the demonstrations used to train $f$ nor the true target $y'$ are needed at prediction time.}
+    \label{fig:fitting_and_prediction}
+\end{figure}

@@ -1,0 +1,121 @@
+% LOCKED
+\section{Autoregressive Language Modeling}\label{sec:llm_next_token_predictors}
+
+The previous chapter framed \enquote{learning} as the selection of a parametrized predictor, to optimize its behaviour with respect to some observed examples.
+We now specialize this framework to language modeling, where the model is used to predict a distribution over the next token in a sequence, given a textual context.
+Notably, this formulation defines a learning problem where the output of the model is not merely a single token -- e.g., the most likely next token -- but a full probability distribution over all possible next tokens~\cite{bengio2003neural}.
+
+In this thesis, we focus on \emph{autoregressive Large Language Models} (\textbf{LLMs}), which generate text by repeatedly predicting a next-token distribution and appending a token, selected from it, to the context~\cite{radford2019language}, hence producing a complete text sequence.
+Again, we abstract away from their architectural and implementation details, considering them merely as parametrized functions: we first describe their predictions and generation process, then show how next-token prediction fits the supervised-learning framework, preparing the formulation of \emph{pre-training} -- but also \emph{post-training} -- as an optimization problem.
+
+\subsection{Next-Token Prediction}\label{subsec:next_token_prediction}
+
+First, let $\mathcal{V}=\{v_1,\ldots,v_V\}$ be the vocabulary of tokens used by the model, of size $V$.
+The tokens may represent a word, part of a word, punctuation, or special symbolic tokens, managed by the model in a specific way.
+A \emph{tokenizer} maps an arbitrary text into a sequence of tokens within $\mathcal{V}$, through a pre-processing step.
+A variety of tokenizers can be used, such as \emph{WordPiece} (\textbf{WP})~\cite{schuster2012wordpiece} or \emph{byte-pair encoding} (\textbf{BPE})~\cite{sennrich2016subword}: they all serve the same purpose of converting text into a format that can be processed by the model.
+
+Throughout the following discussion, we identify each token $v_j$ with the corresponding standard basis vector of $\mathbb{R}^{V}$.
+Contexts and responses are therefore sequences of these \emph{one-hot encoded} vectors.
+
+Let moreover $L$ be the maximum context length that the model can process.
+The input and target spaces are, respectively,
+\begin{equation}\label{eq:llm_input_output_spaces}
+    \mathcal{X}\subseteq\bigcup_{l=1}^{L}\mathcal{V}^{l},
+    \qquad
+    \mathcal{Y}=\mathcal{V},
+\end{equation}
+where $\mathcal{X}$ and $\mathcal{Y}$ are the spaces of possible \emph{contexts} and \emph{next tokens}.
+An input context is therefore denoted by $\mathbf{x}=(x_1,\ldots,x_l)\in\mathcal{X}$, where each $x_i\in\mathcal{V}$.
+
+For a parameter vector $\theta\in\mathbb{R}^D$, the model returns a vector of $\mathbb{R}^{V}$ representing a probability distribution over the vocabulary:
+\begin{equation}\label{eq:llm_model_mapping}
+    \begin{gathered}
+        f_\theta:\mathcal{X}\to\mathbb{R}^{V},\\
+        [f_\theta(\mathbf{x})]_j\geq0,
+        \quad j=1,\ldots,V,
+        \qquad
+        \sum_{j=1}^{V}[f_\theta(\mathbf{x})]_j=1.
+    \end{gathered}
+\end{equation}
+Thus, the target is a token in $\mathcal{Y}$, whereas the predicted output is a distribution over $\mathcal{Y}$.
+
+To make its probabilistic interpretation explicit, an analogous notation -- more common in the literature -- is often used to denote the model's output as a policy $\pi_\theta(\cdot\mid\mathbf{x})$ over the next token, given the context $\mathbf{x}$:
+\begin{equation}\label{eq:llm_policy_definition}
+    f_\theta(\mathbf{x})
+    =\begin{bmatrix}
+        \pi_\theta(v_1\mid\mathbf{x})\\
+        \vdots\\
+        \pi_\theta(v_V\mid\mathbf{x})
+    \end{bmatrix}
+    =\boldsymbol{\pi}_\theta(\mathbf{x})\in\mathbb{R}^{V},
+\end{equation}
+where $\pi_\theta(v_j\mid\mathbf{x})$ is the probability assigned to token $v_j$ given the context $\mathbf{x}$.
+
+\input{parts/1_foundations/2_language_models/images/01_language_models_and_next_token_predictions/next_token_prediction_pipeline}
+
+\paragraph*{Decoding Strategies.}
+A \emph{decoding} strategy selects a token in $\mathcal{Y}$ from the output distribution of the model, either deterministically or stochastically \cite{wiher2022decoding}.
+We consider two basic strategies.
+In \emph{random sampling}, a token is drawn according to the predicted probabilities:
+\begin{equation}\label{eq:next_token_sampling}
+    Y\sim\pi_\theta(\cdot\mid\mathbf{x}),
+    \qquad
+    \mathbb{P}(Y=v_j\mid\mathbf{x})=\pi_\theta(v_j\mid\mathbf{x}),
+    \tag{Random Sampling}
+\end{equation}
+where the token $y\in\mathcal{Y}$ is a realization of $Y$.
+
+Alternatively, \emph{greedy decoding} selects the token with the highest probability (with ties broken arbitrarily):
+\begin{equation}\label{eq:next_token_greedy_decoding}
+    y \in \arg\max_{v_j \in \mathcal{Y}} \pi_\theta(v_j\mid\mathbf{x}),
+    \tag{Greedy Decoding}
+\end{equation}
+and hence removes any stochasticity from the generation process.
+In practice, greedy decoding provides deterministic generations, whereas sampling allows for more diverse outputs.
+For open-ended text generation, greedy decoding may lead to repetitive sequences, motivating the use of stochastic decoding strategies \cite{holtzman2020iclr-curious,wiher2022decoding}.
+
+\subsection{Autoregressive Generation}\label{subsec:autoregressive_generation}
+
+\emph{Autoregressive generation} repeatedly applies the model and the chosen decoding strategy to an expanding context, so that each generated token is used to further condition the prediction of the next token.
+At each timestep $t$, the sequence of previously generated tokens is denoted by $\mathbf{y}_{<t}=(y_1,\ldots,y_{t-1})$.
+The \emph{autoregressive context} is therefore a concatenation of the prompt and the tokens already generated:
+\begin{equation}\label{eq:autoregressive_context}
+    \mathbf{c}_t:=[\mathbf{x},\mathbf{y}_{<t}],
+    \qquad \mathbf{c}_1=\mathbf{x}.
+\end{equation}
+Given this context, the model outputs the next-token distribution.
+Under random sampling, the next token is hence drawn as follows:
+\begin{equation}\label{eq:autoregressive_sampling}
+    Y_t\sim\pi_\theta(\cdot\mid\mathbf{c}_t).
+\end{equation}
+Its realization $y_t$ is appended to the context, giving $\mathbf{c}_{t+1}=[\mathbf{c}_t,y_t]$, and the process is repeated.
+In the end, the model generates a complete response $\mathbf{y}=(y_1,\ldots,y_T)$.
+
+Generation terminates when the model produces an \enquote{end-of-sequence} token, usually denoted by $\langle\text{EOS}\rangle$, or when a prescribed generation limit is reached.
+This limit is chosen so that every context supplied to the model has length at most $L$.
+
+\input{parts/1_foundations/2_language_models/images/01_language_models_and_next_token_predictions/autoregressive_generation}
+
+So far, we have described how to generate a response one token at a time.
+We can also use the model's conditional probabilities to assign a probability to an entire response.
+This quantity will be useful in later sections -- such as Section~\ref{sec:policy_gradient_methods} -- when defining training objectives that rely on the probability of complete responses.
+By the chain rule of probability, the probability assigned by the model to $\mathbf{y}$ given a prompt $\mathbf{x}$ is~\cite{radford2019language}
+\begin{align}
+    \pi_\theta(\mathbf{y}\mid\mathbf{x})
+    &=\pi_\theta(y_1\mid\mathbf{x})
+      \pi_\theta(y_2\mid[\mathbf{x},y_1])
+      \cdots
+      \pi_\theta(y_T\mid[\mathbf{x},\mathbf{y}_{<T}])
+      \nonumber\\
+    &=\prod_{t=1}^{T}\pi_\theta(y_t\mid\mathbf{c}_t).
+    \label{eq:autoregressive_factorization}
+\end{align}
+
+This expression defines the probability assigned by the model to a response.
+When tokens are sampled directly from the model's conditional distributions (with random sampling), it also gives the probability of generating that response.
+
+Within this short introduction to autoregressive generation, we have described the \emph{inference} phase of a language model, where the parameters $\theta$ are fixed and the model is used to generate text.
+
+In the remaining sections of this chapter, we will describe at a high level the \enquote{learning} phase, where the model's parameters are optimized to improve its performance with respect to a given objective.
+In particular, we will highlight how different stages of the training pipeline rely on different supervision signals and training objectives to shape the model's behaviour.

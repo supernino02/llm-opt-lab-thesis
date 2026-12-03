@@ -1,0 +1,42 @@
+\input{figure_palette}
+\tikzset{
+    boydscale/.style={x=1cm, y=1cm},
+    every node/.style={font=\normalsize}
+}
+
+\captionsetup{
+    width=0.9\textwidth,
+    font=small,
+    labelfont=bf
+}
+
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\apptocmd{\normalsize}{%
+    \setlength{\abovedisplayskip}{12pt plus 3pt minus 9pt}%
+    \setlength{\belowdisplayskip}{12pt plus 3pt minus 9pt}%
+    \setlength{\abovedisplayshortskip}{0pt plus 3pt}%
+    \setlength{\belowdisplayshortskip}{7pt plus 3pt minus 4pt}%
+}{}{}
+
+\DeclareMathOperator{\dom}{\mathbf{dom}}
+\DeclareMathOperator{\epi}{\mathbf{epi}}
+
+\numberwithin{algorithm}{chapter}
+\newenvironment{minialgorithm}[2][0.75\textwidth]{
+    \begin{center}
+    \begin{minipage}{#1}
+    \begin{algorithm}[H]
+    \caption{#2}
+}{
+    \end{algorithm}
+    \end{minipage}
+    \end{center}
+}
+
+\setlength{\emergencystretch}{2em}

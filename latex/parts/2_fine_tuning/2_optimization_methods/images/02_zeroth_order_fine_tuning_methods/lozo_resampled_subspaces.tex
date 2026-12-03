@@ -1,0 +1,226 @@
+% LOCKED
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={text=ThesisInk},
+    planeA/.style={x={(3.75cm,0.32cm)},y={(1.32cm,2.02cm)}},
+    planeB/.style={shift={(A3)},x={(3.50cm,-0.32cm)},y={(-0.54cm,1.92cm)}},
+    planeC/.style={shift={(B3)},x={(1.50cm,3.10cm)},y={(-0.92cm,1.84cm)}},
+    level line/.style={ThesisBlue!45,line width=.28pt},
+    edge halo/.style={white,opacity=0.85,line width=2.0pt,line cap=butt},
+    plane edge/.style={ZoCovariance!90,line width=.75pt,line cap=round,line join=round},
+    hidden edge/.style={ZoCovariance!92,line width=1.05pt,line cap=round,dash pattern=on 0pt off 2.50pt},
+    crease line/.style={ThesisInk!55!ZoCovariance,line width=.65pt,line cap=round},
+    star point/.style={star,star points=5,star point ratio=2.2,inner sep=0pt,minimum size=6.5pt,fill=ThesisInk,draw=white,line width=.3pt},
+    main iterate/.style={circle,inner sep=0pt,minimum size=4.8pt,fill=ThesisInk,draw=white,line width=.35pt},
+    inner iterate/.style={circle,inner sep=0pt,minimum size=3.4pt,fill=ZoWeight,draw=white,line width=.3pt},
+    candidate/.style={circle,inner sep=0pt,minimum size=3.8pt,fill=white,draw=ZoPerturbation,line width=.75pt},
+    pert line/.style={ZoPerturbation!80,line width=.55pt},
+    update step/.style={ZoWeight,line width=1.15pt,-{Latex[length=4pt]},shorten >=2.2pt},
+    point label/.style={font=\scriptsize,inner sep=2pt},
+]
+\begin{scope}[planeA]
+    \coordinate (A0) at (-0.0600,-0.0200);
+    \coordinate (A3) at (0.7400,0.2100);
+\end{scope}
+\begin{scope}[planeB]
+    \coordinate (B3) at (0.7500,-0.1000);
+\end{scope}
+\begin{scope}[planeC]
+    \coordinate (C3) at (0.7700,0.2400);
+\end{scope}
+\begin{scope}[planeB]
+    \clip (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+    \fill[ThesisBlue!4!white] (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+    \fill[ThesisBlue!7!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+    \fill[ThesisBlue!11!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+    \fill[ThesisBlue!16!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+    \fill[ThesisBlue!22!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+    \fill[ThesisBlue!28!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+    \fill[ThesisBlue!35!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+    \fill[ThesisBlue!43!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+    \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+\end{scope}
+\begin{scope}[planeC]
+    \clip (-0.150,-0.280) -- (1.030,-0.280) -- (1.030,0.540) -- (-0.150,0.540) -- cycle;
+    \fill[ThesisBlue!6!white] (-0.150,-0.280) -- (1.030,-0.280) -- (1.030,0.540) -- (-0.150,0.540) -- cycle;
+    \fill[ThesisBlue!9!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=1.3600,y radius=0.7616];
+    \fill[ThesisBlue!14!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=1.1000,y radius=0.6160];
+    \fill[ThesisBlue!20!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.8600,y radius=0.4816];
+    \fill[ThesisBlue!27!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.6500,y radius=0.3640];
+    \fill[ThesisBlue!35!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.4700,y radius=0.2632];
+    \fill[ThesisBlue!44!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.3000,y radius=0.1680];
+    \fill[ThesisBlue!55!white,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.1500,y radius=0.0840];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=1.3600,y radius=0.7616];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=1.1000,y radius=0.6160];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.8600,y radius=0.4816];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.6500,y radius=0.3640];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.4700,y radius=0.2632];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.3000,y radius=0.1680];
+    \draw[level line,rotate around={17.00:(0.8600,0.2700)}] (0.8600,0.2700) ellipse [x radius=0.1500,y radius=0.0840];
+\end{scope}
+\begin{scope}[planeA]
+    \clip (-0.250,-0.220) -- (0.960,-0.220) -- (0.960,0.620) -- (-0.250,0.620) -- cycle;
+    \fill[ThesisBlue!2!white] (-0.250,-0.220) -- (0.960,-0.220) -- (0.960,0.620) -- (-0.250,0.620) -- cycle;
+    \fill[ThesisBlue!5!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=1.3000,y radius=0.7800];
+    \fill[ThesisBlue!8!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=1.0400,y radius=0.6240];
+    \fill[ThesisBlue!12!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.8100,y radius=0.4860];
+    \fill[ThesisBlue!16!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.6100,y radius=0.3660];
+    \fill[ThesisBlue!21!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.4300,y radius=0.2580];
+    \fill[ThesisBlue!27!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.2700,y radius=0.1620];
+    \fill[ThesisBlue!34!white,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.1300,y radius=0.0780];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=1.3000,y radius=0.7800];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=1.0400,y radius=0.6240];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.8100,y radius=0.4860];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.6100,y radius=0.3660];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.4300,y radius=0.2580];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.2700,y radius=0.1620];
+    \draw[level line,rotate around={16.00:(0.6500,0.1900)}] (0.6500,0.1900) ellipse [x radius=0.1300,y radius=0.0780];
+\end{scope}
+\begin{scope}
+    \clip (3.1496cm,-0.1509cm) -- (3.3096cm,-0.1372cm) -- (4.1103cm,1.0880cm) -- (2.9886cm,1.1906cm) -- cycle;
+    \begin{scope}[planeB]
+        \clip (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+        \fill[ThesisBlue!4!white] (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+        \fill[ThesisBlue!7!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+        \fill[ThesisBlue!11!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+        \fill[ThesisBlue!16!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+        \fill[ThesisBlue!22!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+        \fill[ThesisBlue!28!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+        \fill[ThesisBlue!35!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+        \fill[ThesisBlue!43!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+    \end{scope}
+\end{scope}
+\begin{scope}
+    \clip (5.6634cm,-0.5505cm) -- (5.8526cm,-0.5678cm) -- (5.9330cm,-0.4016cm) -- (5.4969cm,0.9613cm) -- (5.1244cm,0.9953cm) -- (5.0094cm,0.7576cm) -- cycle;
+    \begin{scope}[planeB]
+        \clip (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+        \fill[ThesisBlue!4!white] (-0.170,-0.520) -- (0.980,-0.520) -- (0.980,0.280) -- (-0.170,0.280) -- cycle;
+        \fill[ThesisBlue!7!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+        \fill[ThesisBlue!11!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+        \fill[ThesisBlue!16!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+        \fill[ThesisBlue!22!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+        \fill[ThesisBlue!28!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+        \fill[ThesisBlue!35!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+        \fill[ThesisBlue!43!white,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.3000,y radius=0.7540];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=1.0400,y radius=0.6032];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.8100,y radius=0.4698];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.6100,y radius=0.3538];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.4300,y radius=0.2494];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.2700,y radius=0.1566];
+        \draw[level line,rotate around={-8.50:(0.6600,-0.0900)}] (0.6600,-0.0900) ellipse [x radius=0.1300,y radius=0.0754];
+    \end{scope}
+\end{scope}
+\draw[hidden edge] (3.1845cm,-0.1479cm) -- (3.2548cm,-0.1419cm);
+\draw[hidden edge] (3.3397cm,-0.0912cm) -- (4.0802cm,1.0420cm);
+\draw[hidden edge] (6.3986cm,0.6445cm) -- (6.3459cm,0.8321cm);
+\draw[hidden edge] (6.2762cm,0.8900cm) -- (5.5317cm,0.9581cm);
+\draw[hidden edge] (2.9538cm,1.1938cm) -- (2.3608cm,1.2480cm);
+\draw[hidden edge] (2.3209cm,1.2001cm) -- (2.6965cm,-0.1353cm);
+\draw[hidden edge] (5.8765cm,-0.5183cm) -- (5.9177cm,-0.4331cm);
+\draw[hidden edge] (5.1005cm,0.9458cm) -- (5.0334cm,0.8071cm);
+\draw[hidden edge] (5.0340cm,0.7084cm) -- (5.6388cm,-0.5013cm);
+\draw[edge halo] (2.7114cm,-0.1883cm) -- (3.1496cm,-0.1509cm);
+\draw[edge halo] (5.6634cm,-0.5505cm) -- (5.8526cm,-0.5678cm);
+\draw[edge halo] (5.4969cm,0.9613cm) -- (5.1244cm,0.9953cm);
+\draw[edge halo] (4.1103cm,1.0880cm) -- (2.9886cm,1.1906cm);
+\draw[edge halo] (5.9330cm,-0.4016cm) -- (6.4135cm,0.5916cm);
+\draw[crease line] (3.1496cm,-0.1509cm) -- (2.9886cm,1.1906cm);
+\draw[crease line] (5.9330cm,-0.4016cm) -- (5.4969cm,0.9613cm);
+\draw[plane edge] (-1.2279cm,-0.5244cm) -- (2.7114cm,-0.1883cm);
+\draw[plane edge] (2.7114cm,-0.1883cm) -- (3.1496cm,-0.1509cm);
+\draw[plane edge] (4.1103cm,1.0880cm) -- (4.4184cm,1.5596cm);
+\draw[plane edge] (4.4184cm,1.5596cm) -- (-0.1191cm,1.1724cm);
+\draw[plane edge] (-0.1191cm,1.1724cm) -- (-1.2279cm,-0.5244cm);
+\draw[plane edge] (2.7380cm,-0.2830cm) -- (5.6634cm,-0.5505cm);
+\draw[plane edge] (5.6634cm,-0.5505cm) -- (5.8526cm,-0.5678cm);
+\draw[plane edge] (5.8526cm,-0.5678cm) -- (6.7630cm,-0.6510cm);
+\draw[plane edge] (6.7630cm,-0.6510cm) -- (6.4135cm,0.5916cm);
+\draw[plane edge] (5.4969cm,0.9613cm) -- (5.1244cm,0.9953cm);
+\draw[plane edge] (5.1244cm,0.9953cm) -- (4.1103cm,1.0880cm);
+\draw[plane edge] (4.1103cm,1.0880cm) -- (2.9886cm,1.1906cm);
+\draw[plane edge] (2.7114cm,-0.1883cm) -- (2.7380cm,-0.2830cm);
+\draw[plane edge] (5.7638cm,-0.7512cm) -- (5.8526cm,-0.5678cm);
+\draw[plane edge] (5.9330cm,-0.4016cm) -- (6.4135cm,0.5916cm);
+\draw[plane edge] (6.4135cm,0.5916cm) -- (7.5338cm,2.9068cm);
+\draw[plane edge] (7.5338cm,2.9068cm) -- (6.7794cm,4.4156cm);
+\draw[plane edge] (6.7794cm,4.4156cm) -- (5.1244cm,0.9953cm);
+\draw[plane edge] (5.6634cm,-0.5505cm) -- (5.7638cm,-0.7512cm);
+\begin{scope}[planeA]
+    \node[font=\footnotesize,text=ZoCovariance,anchor=south west,inner sep=3pt,yshift=2pt] at (-0.2300,0.6200) {$\theta_0+\{\Sigma_0^{1/2}z\}$};
+\end{scope}
+\begin{scope}[planeB]
+    \node[font=\footnotesize,text=ZoCovariance,anchor=north,inner sep=3pt,yshift=-1pt] at (0.3100,-0.5200) {$\theta_{\nu}+\{\Sigma_{\nu}^{1/2}z\}$};
+\end{scope}
+\begin{scope}[planeC]
+    \node[font=\footnotesize,text=ZoCovariance,anchor=west,inner sep=3pt] at (1.0600,-0.1600) {$\theta_{2\nu}+\{\Sigma_{2\nu}^{1/2}z\}$};
+\end{scope}
+\begin{scope}[planeA]
+    \draw[pert line] (-0.1047,-0.1094) -- (-0.0153,0.0694);
+    \node[candidate] at (-0.1047,-0.1094) {};
+    \node[candidate] at (-0.0153,0.0694) {};
+    \draw[update step] (-0.0600,-0.0200) -- (0.0700,0.2400);
+    \draw[update step] (0.0700,0.2400) -- (0.1800,0.0600);
+    \draw[update step] (0.1800,0.0600) -- (0.4900,0.3300);
+    \draw[update step] (0.4900,0.3300) -- (0.4300,0.0400);
+    \draw[update step] (0.4300,0.0400) -- (0.7400,0.2100);
+    \node[inner iterate] at (0.0700,0.2400) {};
+    \node[inner iterate] at (0.1800,0.0600) {};
+    \node[inner iterate] at (0.4900,0.3300) {};
+    \node[inner iterate] at (0.4300,0.0400) {};
+\end{scope}
+\begin{scope}[planeB]
+    \draw[pert line] (0.3242,-0.2148) -- (0.4358,-0.0252);
+    \node[candidate] at (0.3242,-0.2148) {};
+    \node[candidate] at (0.4358,-0.0252) {};
+    \draw[update step] (0.0000,0.0000) -- (0.3100,-0.3000);
+    \draw[update step] (0.3100,-0.3000) -- (0.2000,0.0150);
+    \draw[update step] (0.2000,0.0150) -- (0.3800,-0.1200);
+    \draw[update step] (0.3800,-0.1200) -- (0.5800,0.2200);
+    \draw[update step] (0.5800,0.2200) -- (0.7500,-0.1000);
+    \node[inner iterate] at (0.3100,-0.3000) {};
+    \node[inner iterate] at (0.2000,0.0150) {};
+    \node[inner iterate] at (0.3800,-0.1200) {};
+    \node[inner iterate] at (0.5800,0.2200) {};
+\end{scope}
+\begin{scope}[planeC]
+    \node[star point] at (0.8600,0.2700) {};
+    \node[point label,anchor=south west,inner sep=1.8pt] at (0.8600,0.2700) {$\theta^{\star}$};
+    \draw[pert line] (0.2575,0.0152) -- (0.3825,0.1448);
+    \node[candidate] at (0.2575,0.0152) {};
+    \node[candidate] at (0.3825,0.1448) {};
+    \draw[update step] (0.0000,0.0000) -- (0.1300,0.1700);
+    \draw[update step] (0.1300,0.1700) -- (0.4500,-0.0800);
+    \draw[update step] (0.4500,-0.0800) -- (0.3200,0.0800);
+    \draw[update step] (0.3200,0.0800) -- (0.5900,0.3600);
+    \draw[update step] (0.5900,0.3600) -- (0.7700,0.2400);
+    \node[inner iterate] at (0.1300,0.1700) {};
+    \node[inner iterate] at (0.4500,-0.0800) {};
+    \node[inner iterate] at (0.3200,0.0800) {};
+    \node[inner iterate] at (0.5900,0.3600) {};
+\end{scope}
+\foreach \t in {A0,A3,B3,C3}
+    \node[main iterate] at (\t) {};
+\node[point label,anchor=north west,inner sep=1.5pt] at ([xshift=2pt,yshift=-2pt]A0) {$\theta_0$};
+\node[point label,anchor=south east,inner sep=1.2pt,fill=white,fill opacity=.75,text opacity=1,rounded corners=1pt] at ([xshift=-2pt,yshift=3.5pt]A3) {$\theta_{\nu}$};
+\node[point label,anchor=east,inner sep=1.2pt,fill=white,fill opacity=.75,text opacity=1,rounded corners=1pt] at ([xshift=-5pt,yshift=-2pt]B3) {$\theta_{2\nu}$};
+\node[point label,anchor=north west,inner sep=1.5pt] at ([xshift=2pt,yshift=-3pt]C3) {$\theta_{3\nu}$};
+\end{tikzpicture}
+\caption{Three resampling periods of LOZO ($\nu=5$), with the level curves of $\mathcal{L}$ drawn on each subplane (darker blue: lower loss; star: minimizer $\theta^{\star}$).
+At $\theta_{l\nu}$, $V_{l\nu}$ fixes the low-rank covariance $\Sigma_{l\nu}$ in~\eqref{eq:lozo_perturbation} and hence a subplane $\theta_{l\nu}+\{\Sigma_{l\nu}^{1/2}z\}$ ($z\in\mathbb{R}^{D}$) on which $\nu$ MeZO steps are taken (arrows; open circles show selected antithetic pairs).
+Resampling $V_k$ after every $\nu$ iterations switches to a new intersecting subplane through the last iterate, exposing deeper level sets until the trajectory approaches $\theta^{\star}$.}
+\label{fig:lozo_resampled_subspaces}
+\end{figure}

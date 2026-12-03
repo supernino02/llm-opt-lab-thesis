@@ -1,0 +1,93 @@
+\begingroup
+\providecommand{\sgrshowstep}{0}
+\providecommand{\sgrshowcaptions}{1}
+\pgfmathdeclarefunction{sgrreference}{1}{\pgfmathparse{
+            0.2+2/(1+exp(-2.8*#1))}}
+        \def\sgrsamples{
+            -1.25/0.10,-0.95/-0.12,-0.60/0.12,-0.25/-0.08,
+            0.20/0.06,0.60/-0.12,0.95/0.10,1.25/-0.05}
+        \def\sgrintercept{0}
+        \def\sgrxorigin{-1.55}
+
+        \def\sgrcount{0}
+        \def\sgrsumxx{0}
+        \def\sgrsumxy{0}
+        \def\sgrsumyy{0}
+        \foreach \samplex/\sampleerror in \sgrsamples {
+            \pgfmathsetmacro{\sampleinput}{\samplex-\sgrxorigin}
+            \pgfmathsetmacro{\sampletarget}{
+                sgrreference(\samplex)+\sampleerror}
+            \pgfmathparse{\sgrcount+1}
+            \xdef\sgrcount{\pgfmathresult}
+            \pgfmathparse{\sgrsumxx+(\sampleinput)^2}
+            \xdef\sgrsumxx{\pgfmathresult}
+            \pgfmathparse{\sgrsumxy+
+                \sampleinput*(\sampletarget-\sgrintercept)}
+            \xdef\sgrsumxy{\pgfmathresult}
+            \pgfmathparse{\sgrsumyy+
+                (\sampletarget-\sgrintercept)^2}
+            \xdef\sgrsumyy{\pgfmathresult}
+        }
+        \pgfmathsetmacro{\sgrA}{\sgrsumxx/\sgrcount}
+        \pgfmathsetmacro{\sgrB}{\sgrsumxy/\sgrcount}
+        \pgfmathsetmacro{\sgrC}{\sgrsumyy/\sgrcount}
+        \pgfmathsetmacro{\sgrthetaopt}{\sgrB/\sgrA}
+        \pgfmathsetmacro{\sgrlossmin}{
+            \sgrC-\sgrB^2/\sgrA}
+        \pgfmathdeclarefunction{sgrloss}{1}{\pgfmathparse{
+            \sgrA*(#1)^2-2*\sgrB*#1+\sgrC}}
+
+        \def\sgrthetazero{0.12}
+        \pgfmathsetmacro{\sgrhalfwidth}{
+            1.15*(\sgrthetaopt-\sgrthetazero)}
+        \pgfmathsetmacro{\sgrxscale}{1.4/\sgrhalfwidth}
+        \pgfmathsetmacro{\sgryscale}{
+            1.95/(\sgrA*\sgrhalfwidth^2)}
+        \pgfmathdeclarefunction{sgrplotx}{1}{\pgfmathparse{
+            \sgrxscale*(#1-\sgrthetaopt)}}
+        \pgfmathdeclarefunction{sgrploty}{1}{\pgfmathparse{
+            0.22+\sgryscale*(sgrloss(#1)-\sgrlossmin)}}
+
+        \def\sgrdraws{-0.6/0.12/0.2/1/solid,
+            0.2/0.06/0.135/2/dashed,
+            -0.25/-0.08/0.3/3/densely dotted}
+
+\expandafter\xdef\csname sgrtheta0\endcsname{\sgrthetazero}
+\pgfmathsetmacro{\sgrprevious}{\sgrthetazero}
+\foreach \drawx/\drawerror/\learnrate/\drawindex/\curvestyle in \sgrdraws {
+    \pgfmathsetmacro{\drawinput}{\drawx-\sgrxorigin}
+    \pgfmathsetmacro{\drawtarget}{sgrreference(\drawx)+\drawerror}
+    \pgfmathsetmacro{\sgrnext}{\sgrprevious-
+        \learnrate*2*\drawinput*(\drawinput*\sgrprevious-\drawtarget)}
+    \expandafter\xdef\csname sgrtheta\drawindex\endcsname{\sgrnext}
+    \global\let\sgrprevious\sgrnext
+}
+
+\begin{figure}[p]
+    \centering
+    \begin{tikzpicture}[x=1.75cm,y=1.45cm]
+        \node[font=\small\bfseries] at (0.05,2.95) {Data and predictor};
+        \node[font=\small\bfseries] at (4.7,2.95) {Loss and SGD update};
+        \foreach \drawx/\drawerror/\learnrate/\drawindex/\curvestyle in \sgrdraws {
+            \ifnum\sgrshowstep=0\relax
+                \pgfmathsetmacro{\sgrrowshift}{-3.75*(\drawindex-1)}
+                \input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/stochastic_regression_step}
+            \else
+                \ifnum\sgrshowstep=\drawindex\relax
+                    \def\sgrrowshift{0}
+                    \input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/stochastic_regression_step}
+                \fi
+            \fi
+        }
+    \end{tikzpicture}
+    \ifnum\sgrshowcaptions=1\relax
+        \caption{
+            Three successive SGD updates for the regression problem of Figure~\ref{fig:scalar_parameter_training}, read from top to bottom.
+            Left: each sampled pair $\xi_k$ (violet) is shown alongside the predictors before and after the update (dashed orange).
+            Right: the corresponding sampled loss (dotted violet) is compared with the full empirical loss (solid blue), on which the parameter updates are marked.
+            Matching orange shades link each predictor to its parameter, darkening across iterations.
+            The third step illustrates how the stochasticity of the update rule does not ensure monotonic convergence to the optimal solution.}
+        \label{fig:stochastic_regression_training}
+    \fi
+\end{figure}
+\endgroup

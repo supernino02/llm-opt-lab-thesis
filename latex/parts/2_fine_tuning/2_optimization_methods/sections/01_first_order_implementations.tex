@@ -1,0 +1,143 @@
+% LOCKED
+\section{First-Order Methods}
+\label{sec:first_order_implementations}
+
+Section~\ref{sec:objective_definition} defined the demonstration-based and reward-based learning problems.
+Here we instantiate their gradient-information mechanisms: backpropagation of the supervised loss, followed by score-function methods for expected reward.
+We specialize the learning problems defined there; the search-space parametrization and optimizer are separate choices.
+For example, either implementation can train all parameters or only LoRA factors~\cite{hu2022lora}, and supply the resulting gradients to Adam or another suitable optimizer~\cite{kingma2015adam}.
+
+\subsection{Supervised Fine-Tuning}
+\label{sec:gradient_based_supervised_fine_tuning}
+
+Specializing Equation~\eqref{eq:demonstration_loss} to the negative log-likelihood of the reference response gives
+\begin{equation}\label{eq:sft_response_loss}
+    \ell\!\left(\pi_\theta(\cdot\mid\mathbf{x}_i),\mathbf{y}_i\right)
+    =-\log\pi_\theta(\mathbf{y}_i\mid\mathbf{x}_i)
+    =-\sum_{t=1}^{T_i}
+        \log\pi_\theta(y_{i,t}\mid[\mathbf{x}_i,\mathbf{y}_{i,<t}]).
+\end{equation}
+The autoregressive factorization makes this an exact sum of next-token losses.
+Furthermore, unlike $\mathcal{D}_{\mathrm{pre}}$ (Equation~\eqref{eq:pretraining_dataset}), $\mathcal{D}_{\mathrm{demo}}$ in Equation~\eqref{eq:sft_demonstration_dataset} stores full responses, yet it can still be materialized into the same next-token form.
+The following construction explains how the loss can be evaluated over multi-token responses.
+
+\paragraph*{Teacher Forcing.}
+Although each demonstration specifies a complete response, the model is trained to predict each of its tokens using \emph{teacher forcing}~\cite{williams1989learning,goodfellow2016deep}.
+For the first response token, the context is the prompt alone.
+For each subsequent token, the context also includes the preceding tokens of the \emph{reference response}, regardless of what the model would have generated.
+In the notation introduced earlier, the context for predicting $y_{i,t}$ is therefore $\mathbf{c}_{i,t}=[\mathbf{x}_i,\mathbf{y}_{i,<t}]$.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/01_first_order_implementations/sft_teacher_forcing}
+
+At each position, the predicted next-token distribution is compared with the reference token using cross-entropy.
+These token-level losses are then summed over the response, as illustrated below.
+
+\paragraph*{Reduction to Next-Token Prediction.}
+Teacher forcing gives a direct way to read each demonstration as a set of training examples: an input--output pair $(\mathbf{x}_i,\mathbf{y}_i)$ provides one context--next-token pair $(\mathbf{c}_{i,t},y_{i,t})$ for each response token.
+Figure~\ref{fig:sft_dataset_materialization} shows the same supervision in these two forms.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/01_first_order_implementations/sft_dataset_materialization}
+
+Collecting all these pairs gives a dataset with the same structure as $\mathcal{D}_{\mathrm{pre}}$ in Equation~\eqref{eq:pretraining_dataset}:
+\begin{equation}\label{eq:sft_token_dataset}
+    \mathcal{D}_{\mathrm{SFT}}
+    =\{(\mathbf{c}_j,y_j)\}_{j=1}^{M},
+    \qquad M=\sum_{i=1}^{N}T_i,
+\end{equation}
+where $j$ simply indexes the pairs obtained from all demonstrations.
+The difference is which tokens become targets: here only response tokens are predicted, while the complete prompt remains part of every context.
+
+Choosing the same cross-entropy loss as in pre-training gives the empirical objective on these context--next-token pairs:
+\begin{align}\label{eq:sft_loss}
+    \widehat{\mathcal{L}}_{\mathrm{SFT}}(\theta)
+    &:=\frac{1}{M}\sum_{j=1}^{M}
+        \ell_{\mathrm{CE}}\!\left(
+            \boldsymbol{\pi}_\theta(\mathbf{c}_j),y_j
+        \right)\nonumber\\
+    &=-\frac{1}{M}\sum_{j=1}^{M}
+        \log\pi_\theta(y_j\mid\mathbf{c}_j).
+\end{align}
+The corresponding fine-tuning problem is hence
+\begin{equation}\label{eq:sft_empirical_objective}
+    \boxed{
+    \theta_{\mathrm{SFT}}
+    \in\arg\min_{\theta\in\mathbb{R}^{D}}
+    -\frac{1}{M}\sum_{j=1}^{M}
+        \log\pi_\theta(y_j\mid\mathbf{c}_j)
+    }.
+\end{equation}
+This is the empirical-risk construction introduced in Section~\ref{subsec:loss_functions_and_erm}, adopting uniform weighting over response tokens ($1/M$) rather than equal weighting per demonstration ($1/N$) as in Equations~\eqref{eq:demonstration_loss} and~\eqref{eq:sft_response_loss} whenever response lengths vary.
+
+It is worth noting that teacher forcing specifies how to evaluate the scalar loss, but does not prescribe how gradient information is obtained -- it can be computed using either first-order or zeroth-order methods.
+
+\paragraph*{Gradient Computation.}
+A first-order implementation differentiates this loss through the model using backpropagation.
+For a uniformly sampled minibatch $\mathcal{B}$ of the context--next-token pairs in Equation~\eqref{eq:sft_token_dataset}, the gradient estimate is
+\begin{equation}\label{eq:sft_minibatch_gradient}
+    \widehat{g}_{\mathrm{SFT}}(\theta)
+    =-\frac{1}{|\mathcal{B}|}\sum_{j\in\mathcal{B}}
+        \nabla_\theta\log\pi_\theta(y_j\mid\mathbf{c}_j).
+\end{equation}
+The main difference from pre-training is that here only response tokens contribute to the loss, while prompt tokens provide context.
+In practice, complete demonstrations can be batched and their prompt and padding positions masked out of the loss.
+The trainable coordinates and the rule used to apply this gradient are chosen through the other components of the framework.
+
+\subsection{Policy Gradients for Verifiable Rewards}
+\label{sec:policy_gradient_methods}
+\label{sec:rlvr}
+
+We now consider first-order implementations of the reward-based problem in Section~\ref{subsec:reward_based_objectives}, using the verifier described in Section~\ref{subsubsec:verifiable_rewards}.
+Unlike the supervised gradient above, the relevant expectation is over responses sampled from the current policy.
+The score-function identity in Equation~\eqref{eq:score_function_identity} provides gradient information without differentiating the verifier.
+REINFORCE gives the simplest estimate; GRPO instead constructs a group-relative surrogate to obtain a more stable learning signal.
+
+\subsubsection{REINFORCE}\label{subsubsec:reinforce}
+
+REINFORCE~\cite{Williams1992} gives a direct Monte Carlo implementation of Equation~\eqref{eq:score_function_identity}.
+For a prompt $\mathbf{x}$, the model samples a response, the verifier scores it, and the reward weights the gradient of its log-probability:
+\begin{equation}\label{eq:reinforce_gradient_estimator}
+    \widehat{g}_{\mathrm{RF}}(\theta;\mathbf{x})
+    =r(\mathbf{x},\mathbf{y})\,
+    \nabla_\theta\log\pi_\theta(\mathbf{y}\mid\mathbf{x}),
+    \qquad \mathbf{y}\sim\pi_\theta(\cdot\mid\mathbf{x}).
+\end{equation}
+Note that this formulation lies within the setting of \emph{reward maximization}, as introduced in Section~\ref{subsubsec:reward_objective}; minimizing $\mathcal{L}_{\mathrm{RL}}=-J_{\mathrm{RL}}$ reverses the sign.
+A first observation arises: with binary rewards $r\in\{0,1\}$, an incorrect response contributes a zero gradient, while a correct response contributes the gradient of its log-probability.
+In this sense, the signal \emph{reinforces} successful responses without directly penalizing unsuccessful ones, as shown in Figure~\ref{fig:rlvr_rollout_verification_a}.
+
+Within this simplest formulation, such estimates can have high variance and zero-reward responses supply no direct signal.
+Starting from this observation, various improvements have been proposed, such as the use of baselines to reduce variance~\cite{Williams1992,ahmadian2024back}, clipped surrogate objectives~\cite{Schulman2017PPO}, and group-normalized surrogates~\cite{Shao2024DeepSeekMath,Liu2025DrGRPO,Caruzzo2026DrGRPO}.
+
+\subsubsection{Group Relative Policy Optimization}\label{sec:grpo}
+
+Introduced with DeepSeekMath~\cite{Shao2024DeepSeekMath}, \emph{Group Relative Policy Optimization} (\textbf{GRPO}) has since become a common choice for the reinforcement-learning stage of RLVR pipelines, as in DeepSeek-R1~\cite{Guo2025DeepSeekR1} and Olmo 3 Think (Figure~\ref{fig:olmo3_stage_costs_and_scores}).
+In this section, we show how it is built on top of REINFORCE, while its behaviour on a reasoning task, compared with the zeroth-order alternatives of Sections~\ref{sec:zeroth_order_fine_tuning_methods} and~\ref{subsec:evolution_strategies}, is examined in Section~\ref{subsec:lora_rlvr}.
+
+The idea of GRPO is to generate multiple responses from a single prompt, and judge each against the others.
+For a prompt $\mathbf{x}$, a group of $G$ responses $\mathbf{y}_1,\ldots,\mathbf{y}_G$ is generated -- using~\eqref{eq:next_token_sampling} rather than~\eqref{eq:next_token_greedy_decoding}, since stochasticity within the group of rollouts is needed by design -- and scored by the verifier, giving the rewards $r_g=r(\mathbf{x},\mathbf{y}_g)$.
+
+The rewards are then normalized, so that each one yields the \emph{advantage} of its response with respect to the others:
+\begin{equation}\label{eq:grpo_advantage}
+    A_g=\frac{r_g-\bar r}{s_r+\epsilon_{\mathrm{adv}}},
+\end{equation}
+where $\bar r$ and $s_r$ are the mean and the standard deviation of the $G$ rewards, and $\epsilon_{\mathrm{adv}}>0$ is a small scalar to avoid numerical instabilities.
+
+A response is therefore reinforced only if it does better than the model's average response on that prompt: in Figure~\ref{fig:rlvr_rollout_verification_b}, the two correct expressions receive a positive advantage and the incorrect one a negative advantage.
+Subtracting the group mean, which acts as a \emph{baseline}~\cite{Williams1992}, thus helps address the limitations of REINFORCE observed above: unsuccessful responses are penalized -- rather than ignored -- and the weights of a group are centered around zero, which can reduce the variance of the estimate\footnote{When all $G$ responses receive the same reward, however, every advantage vanishes ($A_g=0$) and the group produces zero gradient signal; DAPO addresses this by dynamically filtering out homogeneous groups~\cite{yu2025dapoopensourcellmreinforcement}.}.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/01_first_order_implementations/rlvr_rollout_verification}
+
+Replacing the reward by the advantages in the minimization loss yields a group-relative surrogate loss whose negative gradient mirrors~\eqref{eq:reinforce_gradient_estimator}:
+\begin{equation}\label{eq:grpo_surrogate_objective}
+    \widetilde{\mathcal{L}}_{\mathrm{GRPO}}(\theta;\mathbf{x})
+    =
+    -\frac{1}{G}\sum_{g=1}^{G}A_g\,
+    \log\pi_\theta(\mathbf{y}_g\mid\mathbf{x}).
+\end{equation}
+Beyond this core, the complete GRPO objective includes two refinements~\cite{Shao2024DeepSeekMath}: the probability ratio between the current policy and the one that generated the responses is \emph{clipped}, which limits the size of each update when the same group is reused for several gradient steps~\cite{Schulman2017PPO}, and a Kullback--Leibler penalty towards a reference policy can be added\footnote{The reference policy is typically the one defined by the model at the beginning of the stage.
+Keeping the policy close to it stabilizes the optimization, limiting both the drift caused by noisy, high-variance updates and the over-optimization of the reward~\cite{Ouyang2022InstructGPT}.}.
+
+As anticipated in Section~\ref{subsubsec:score_function_gradients}, the resulting objective is a surrogate: its gradient is not, in general, an unbiased estimate of the gradient of the expected reward, and several variants have been proposed~\cite{Liu2025DrGRPO,yu2025dapoopensourcellmreinforcement}.
+
+Finally, REINFORCE and GRPO define the gradient information that drives the update, but not how it is computed.
+In practice, it is obtained by backpropagating every sampled response through the policy, and hence bears the computational and memory costs of first-order methods -- the costs that the zeroth-order methods of Sections~\ref{sec:zeroth_order_fine_tuning_methods} and~\ref{subsec:evolution_strategies} avoid altogether.

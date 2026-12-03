@@ -1,0 +1,89 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        lab/.style={font=\scriptsize},
+        group/.style={font=\scriptsize,text=ThesisMuted,rotate=90},
+        title/.style={font=\footnotesize\bfseries},
+        part/.style={draw=#1,fill=#1!14,rounded corners=1.5pt,minimum height=0.42cm,font=\scriptsize,align=center,inner sep=1.5pt},
+        plain/.style={draw=ThesisInk,rounded corners=1.5pt,minimum height=0.42cm,font=\scriptsize,inner sep=1.5pt},
+        sum/.style={draw=ThesisInk,circle,inner sep=0pt,minimum size=0.28cm,font=\scriptsize},
+        flow/.style={-{Stealth[length=3.5pt]},draw=ThesisInk,line width=0.5pt},
+        residual/.style={-{Stealth[length=3.5pt]},draw=ThesisMuted,line width=0.5pt},
+        zoom/.style={draw=ThesisMuted!60,densely dotted,line width=0.4pt}
+    ]
+
+        \node[title] at (1.3,7.35) {the model};
+        \node[lab] (tokens) at (1.3,-0.25) {input tokens};
+        \node[part=ThesisBlue,minimum width=2.6cm] (embeddings) at (1.3,0.45) {token embeddings};
+        \fill[ThesisMuted!10] (0,1.05) rectangle (2.6,5.05);
+        \draw[ThesisMuted,rounded corners=1.5pt] (0,1.05) rectangle (2.6,5.05);
+        \foreach \q/\name in {1/first,2/second,3/third,4/fourth} {
+            \node[lab] at (1.3,0.55+\q) {\name\ quarter};
+        }
+        \foreach \y in {2.05,3.05,4.05} {
+            \draw[ThesisMuted,densely dashed] (0,\y) -- (2.6,\y);
+        }
+        \node[lab,rotate=90] at (-0.28,3.05) {$N$ transformer blocks};
+        \node[part=ThesisInk,minimum width=2.6cm] (final) at (1.3,5.6) {final normalization};
+        \node[part=ThesisBlue,minimum width=2.6cm,dashed] (head) at (1.3,6.25) {output head};
+        \node[lab] (scores) at (1.3,6.95) {next-token probabilities};
+        \draw[flow] (tokens) -- (embeddings);
+        \draw[flow] (embeddings) -- (1.3,1.05);
+        \draw[flow] (1.3,5.05) -- (final);
+        \draw[flow] (final) -- (head);
+        \draw[flow] (head) -- (scores);
+
+        \node[title] at (5.55,7.35) {one transformer block};
+        \draw[zoom] (2.6,3.05) -- (3.7,-0.1);
+        \draw[zoom] (2.6,4.05) -- (3.7,6.95);
+        \draw[ThesisMuted!60,rounded corners=2pt] (3.7,-0.1) rectangle (7.25,6.95);
+        \node[lab] (in) at (5.45,0.15) {from the previous block};
+        \node[part=ThesisInk,minimum width=1.9cm] (norm1) at (5.45,0.75) {normalization};
+        \node[part=ThesisViolet,minimum width=1.9cm] (qkv) at (5.45,1.35) {query, key, value};
+        \node[plain,minimum width=1.9cm] (attention) at (5.45,1.95) {attention};
+        \node[part=ThesisOrange,minimum width=1.9cm] (output) at (5.45,2.55) {output projection};
+        \node[sum] (sum1) at (5.45,3.1) {$+$};
+        \node[part=ThesisInk,minimum width=1.9cm] (norm2) at (5.45,3.65) {normalization};
+        \node[part=ThesisTeal,minimum width=1.9cm] (gateup) at (5.45,4.25) {gate and up};
+        \node[plain,minimum width=1.9cm] (swiglu) at (5.45,4.85) {SwiGLU};
+        \node[part=ThesisRose,minimum width=1.9cm] (down) at (5.45,5.45) {down};
+        \node[sum] (sum2) at (5.45,6.0) {$+$};
+        \node[lab] (out) at (5.45,6.6) {to the next block};
+        \foreach \a/\b in {in/norm1,norm1/qkv,qkv/attention,attention/output,output/sum1,sum1/norm2,norm2/gateup,gateup/swiglu,swiglu/down,down/sum2,sum2/out} {
+            \draw[flow] (\a) -- (\b);
+        }
+        \draw[residual] (5.45,0.4) -| (6.8,3.1) -- (sum1);
+        \draw[residual] (5.45,3.3) -| (6.8,6.0) -- (sum2);
+        \node[group] at (7.02,1.75) {residual};
+        \node[group] at (7.02,4.65) {residual};
+        \node[group] at (3.95,1.95) {attention};
+        \node[group] at (3.95,4.85) {MLP};
+    \end{tikzpicture}
+
+    \medskip
+    {\footnotesize
+    \setlength{\tabcolsep}{4pt}%
+    \ifdefined\qwenlabelwidth\else\newlength{\qwenlabelwidth}\fi
+    \settowidth{\qwenlabelwidth}{1.5B}%
+    \newcommand{\qwensize}[1]{\makebox[\qwenlabelwidth][r]{#1}}%
+    \begin{tabular}{c c c c c c}
+        \hline
+        \textbf{Qwen2.5} & \textbf{parameters} & \textbf{blocks $N$} & \textbf{width} & \textbf{MLP} & \textbf{output head} \\
+        \hline
+        \qwensize{0.5B} & 0.49B & 24 & \phantom{0}896 & \phantom{0}4864 & tied \\
+        \qwensize{1.5B} & 1.54B & 28 & 1536 & \phantom{0}8960 & tied \\
+        \qwensize{3B}   & 3.09B & 36 & 2048 & 11008 & tied \\
+        %\qwensize{7B}   & 7.62B & 28 & 3584 & 18944 & separate \\
+        \qwensize{14B}  & 14.8B & 48 & 5120 & 13824 & separate \\
+        \hline
+    \end{tabular}}
+
+    \caption{
+        Architecture and configurations of the Qwen2.5 models~\cite{qwen25}.
+        Top left: the model, with its $N$ blocks divided into the four quarters of Section~\ref{subsubsec:selection_by_depth}.
+        Top right: one transformer block, with its tensors coloured by type.
+        Bottom: released configurations of the models used in this thesis.
+    }
+    \label{fig:qwen_architecture}
+\end{figure}

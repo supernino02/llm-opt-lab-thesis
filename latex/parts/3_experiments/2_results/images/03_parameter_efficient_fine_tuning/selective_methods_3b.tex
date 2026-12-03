@@ -1,0 +1,108 @@
+% LOCKED
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        every node/.style={font=\footnotesize,text=ThesisInk},
+        lab/.style={font=\scriptsize},
+        tiny/.style={font=\tiny,text=ThesisInk},
+        title/.style={font=\footnotesize\bfseries},
+        callout/.style={font=\scriptsize,inner sep=1.1pt},
+        leader/.style={draw=ThesisMuted!75,line width=0.4pt},
+        reference/.style={draw=ThesisInk,line width=0.65pt},
+        type only/.style={draw=ThesisTeal,fill=white,line width=0.85pt,inner sep=0pt},
+        type froz/.style={fill=ThesisTeal,draw=white,line width=0.4pt,inner sep=0pt},
+        sym emb only/.style={type only,diamond,minimum size=2.55mm},
+        sym emb froz/.style={type froz,diamond,minimum size=2.65mm},
+        sym out only/.style={type only,regular polygon,regular polygon sides=3,shape border rotate=180,minimum size=2.55mm},
+        sym out froz/.style={type froz,regular polygon,regular polygon sides=3,shape border rotate=180,minimum size=2.70mm},
+        sym qkv only/.style={type only,regular polygon,regular polygon sides=3,minimum size=2.55mm},
+        sym qkv froz/.style={type froz,regular polygon,regular polygon sides=3,minimum size=2.70mm},
+        sym down only/.style={type only,rectangle,minimum size=1.85mm},
+        sym down froz/.style={type froz,rectangle,minimum size=1.95mm},
+        sym gate only/.style={type only,circle,minimum size=2.00mm},
+        sym gate froz/.style={type froz,circle,minimum size=2.10mm},
+        depth only/.style={circle,draw=ThesisBlue,fill=white,line width=0.85pt,minimum size=2.0mm,inner sep=0pt},
+        depth froz/.style={circle,fill=ThesisBlue,draw=white,line width=0.4pt,minimum size=2.1mm,inner sep=0pt},
+        all tensors/.style={star,star points=5,star point ratio=2.15,fill=ThesisInk,draw=white,line width=0.40pt,minimum size=2.95mm,inner sep=0pt},
+    ]
+
+        \node[title,anchor=base] at (3.800,5.480) {(a) By type};
+
+        \foreach \yy/\ylab in {0.000/32,0.714/40,1.429/48,2.143/56,2.857/64,3.571/72,4.286/80,5.000/88} {
+            \draw[thesis guide] (0.000,\yy) -- (7.600,\yy);
+            \node[lab,anchor=east] at (-0.080,\yy) {\ylab};
+        }
+        \node[lab,anchor=south] at (0.000,5.060) {accuracy (\%)};
+
+        \draw[ThesisMuted] (0.000,5.000) -- (0.000,0.000) -- (7.600,0.000);
+        \foreach \xx/\xlab in {0.515/5,2.113/10,3.711/20,5.824/50,7.423/100} {
+            \node[lab,anchor=north] at (\xx,-0.100) {\xlab};
+        }
+        \node[lab,anchor=north] at (3.800,-0.450) {\% parameters perturbed};
+
+        \node[sym out only] at (0.465,2.217) {};
+        \node[sym qkv only] at (0.980,3.508) {};
+        \node[sym emb only] at (2.132,1.886) {};
+        \node[sym down only] at (4.343,4.031) {};
+        \node[sym gate only] at (5.941,2.819) {};
+
+        \node[sym gate froz] at (5.701,3.996) {};
+        \node[sym down froz] at (6.719,2.976) {};
+        \node[sym emb froz] at (7.177,4.310) {};
+        \node[sym qkv froz] at (7.277,4.223) {};
+        \node[sym out froz] at (7.307,4.223) {};
+        \node[all tensors] at (7.423,4.136) {};
+
+        \node[callout,text=ThesisTeal,anchor=north] (a0) at (2.350,1.280) {embeddings};
+        \draw[leader] (2.177,1.746) -- (a0.north);
+        \node[callout,text=ThesisTeal,anchor=north] (a1) at (0.780,1.660) {attn.\ out};
+        \draw[leader] (0.515,2.072) -- (a1.north);
+        \node[callout,text=ThesisTeal,anchor=south] (a2) at (0.980,4.380) {QKV};
+        \draw[leader] (0.980,3.653) -- (a2.south);
+        \node[callout,text=ThesisTeal,anchor=north] (a3) at (4.343,3.380) {MLP down};
+        \draw[leader] (4.343,3.911) -- (a3.north);
+        \node[callout,text=ThesisTeal,anchor=north] (a4) at (5.700,2.180) {MLP gate/up};
+        \draw[leader] (5.906,2.704) -- (a4.north);
+
+        \begin{scope}[xshift=8.300cm]
+            \node[title,anchor=base] at (2.325,5.480) {(b) By depth};
+
+            \foreach \yy in {0.000,0.714,1.429,2.143,2.857,3.571,4.286,5.000} {
+                \draw[thesis guide] (0.000,\yy) -- (4.650,\yy);
+            }
+
+            \draw[ThesisBlue,line width=1.0pt] (0.600,3.883) -- (1.750,4.136) -- (2.900,4.083) -- (4.050,4.267);
+            \draw[ThesisBlue,line width=1.0pt] (0.600,2.924) -- (1.750,2.784) -- (2.900,2.714) -- (4.050,2.706);
+            \foreach \pt in {(0.600,3.883),(1.750,4.136),(2.900,4.083),(4.050,4.267)} {
+                \node[depth froz] at \pt {};
+            }
+            \foreach \pt in {(0.600,2.924),(1.750,2.784),(2.900,2.714),(4.050,2.706)} {
+                \node[depth only] at \pt {};
+            }
+
+            \draw[ThesisMuted] (0.000,0.000) -- (4.650,0.000);
+            \foreach \xx/\xlab in {0.600/{0--8},1.750/{9--17},2.900/{18--26},4.050/{27--35}} {
+                \node[lab,anchor=north] at (\xx,-0.100) {\xlab};
+            }
+            \node[lab,anchor=north] at (2.325,-0.450) {transformer blocks};
+        \end{scope}
+
+        \node[circle,draw=ThesisInk,fill=white,line width=0.85pt,minimum size=1.9mm,inner sep=0pt] (lg0m) at (3.000,-1.120) {};
+        \node[lab,anchor=west] (lg0) at ([xshift=0.07cm]lg0m.east) {trained alone};
+        \node[circle,fill=ThesisInk,minimum size=2.0mm,inner sep=0pt] (lg1m) at ([xshift=0.50cm]lg0.east) {};
+        \node[lab,anchor=west] (lg1) at ([xshift=0.07cm]lg1m.east) {frozen};
+        \node[all tensors] (lg2m) at ([xshift=0.50cm]lg1.east) {};
+        \node[lab,anchor=west] (lg2) at ([xshift=0.07cm]lg2m.east) {all the tensors};
+    \end{tikzpicture}
+    \begin{subcaptiongroup}
+        \phantomcaption\label{fig:selective_methods_a}
+        \phantomcaption\label{fig:selective_methods_b}
+    \end{subcaptiongroup}
+
+    \caption{
+        Validation accuracy of ES (VR) on TREC with Qwen2.5-3B, mean over 3 seeds for each configuration; the vertical axis starts at the pre-trained baseline (31.7\%).
+        In (a), each tensor type has one marker shape (hollow: trained alone; filled: frozen) on a log scale; details in (Table~\ref{tab:selective_ablations}); in (b), each quarter of blocks is trained alone or frozen, with the embedding layers frozen in all the configurations.
+    }
+    \label{fig:selective_methods}
+\end{figure}

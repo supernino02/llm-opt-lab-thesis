@@ -1,0 +1,42 @@
+% LOCKED
+\section{Subspace Restrictions}\label{app:search_space_ablations}
+This section complements Section~\ref{sec:peft_rlvr}.
+
+\subsection{Selective Methods}\label{app:selective_ablations}\label{app:unstructured_selection}
+Table~\ref{tab:selective_ablations} reports every run, in which ES optimizes the accuracy for 100 iterations on TREC and 10 on MultiRC, with learning rate $\alpha=10^{-3}$ and displacement $\sigma=5\cdot10^{-4}$.
+In a random subset, each coordinate of the transformer blocks is kept independently of the others, and the kept ones are the same for all the candidates of an iteration and for its update.
+On Qwen2.5-0.5B the subset also covers the final normalization (896 coordinates), while on Qwen2.5-3B and Qwen2.5-14B it is drawn within the transformer blocks, so that the final normalization and the untied output head of Qwen2.5-14B are trained in full.
+
+\input{parts/appendices/2_additional_results/tables/search_space_ablations/selective_ablations}
+
+\subsection{Low-Rank Perturbations}\label{app:low_rank_perturbations}
+The runs of Section~\ref{subsec:low_rank_perturbations} use 256 training prompts, all evaluated at every iteration, and 1024 validation prompts, in fp16: Qwen2.5-0.5B for 1365 iterations and Qwen2.5-3B for 512, with the seeds shared by the methods.
+LOZO has rank $r=2$ and resamples its factor every $\nu=50$ iterations.
+The methods share the learning rate, $10^{-6}$, not tuned for any of them, and the scale of the perturbation of each coordinate, $\sigma\approx1.4\cdot10^{-4}$, that is, a variance $\sigma^{2}=2\cdot10^{-8}$, or $\sigma=10^{-3}$; for n-LOZO, $\sigma^{2}$ is the variance averaged over the coordinates.
+LOZO as published, run on Qwen2.5-0.5B only, perturbs by $\sigma UV_k^{\top}$, with a variance $r\sigma^{2}$.
+Both scales are prescribed before the perturbed model is cast to fp16, whose rounding changes the perturbation that is actually applied.
+
+\input{parts/appendices/2_additional_results/tables/search_space_ablations/low_rank_perturbations}
+
+\subsection{Low-Rank Adaptation}\label{app:lora_results}
+The runs of Section~\ref{subsec:lora_rlvr} last 100 iterations, each on 16 training prompts, and are validated greedily at every iteration on 128 held-out prompts, with responses of up to 512 tokens; the reward is the correctness of the answer.
+ES evaluates 32 candidates per iteration, while GRPO samples 8 responses for each prompt on each of its four GPUs, so that both arms generate 512 responses per iteration; GRPO uses the loss of Dr.GRPO with a KL penalty.
+The adapter has rank 8 and is attached to every projection of the transformer blocks.
+ES runs on four V100 GPUs and GRPO on four A100 GPUs, both with the generation engine on the same GPUs, so that the times of Figure~\ref{fig:lora_rlvr} compare the two arms of each optimizer rather than ES with GRPO.
+
+Each method was tuned over the grid of Table~\ref{tab:lora_sweeps}.
+The selected learning rates of GRPO and of GRPO+LoRA and the selected configuration of ES+LoRA lie at the edge of their grids, which a wider grid could improve.
+ES+LoRA improves only when $\sigma$ and the learning rate grow well beyond those of full ES, by about thirteen times at the selected configuration: near the scale of the full model it stays below 18\%.
+
+\input{parts/appendices/2_additional_results/tables/search_space_ablations/lora_sweeps}
+
+In Figure~\ref{fig:lora_rlvr}, the memory is the peak allocated on each GPU, and the evaluations left out of the time are those on the training batch and on the validation prompts, at every iteration.
+Under ES, a worker holds the model (2.9\,GiB) and the share of the GPU reserved for the generation engine, the same in both arms, within which the adapter leaves a smaller cache (0.88 against 1.23\,GiB), about the difference of Figure~\ref{fig:lora_rlvr}; the generation takes 97\% of an iteration, and 99\% with the adapter.
+Under GRPO, the cache is the same in both arms (20.4\,GiB), so that the memory saved by LoRA comes from training, where the full model needs its gradients and optimizer states; the evaluations take about 40\,s per iteration, and 74\,s with the adapter.
+
+\subsection{Computational Cost of Subspace Restrictions}\label{app:peft_compute}
+Table~\ref{tab:peft_compute} reports the step times behind Figure~\ref{fig:peft_compute_pareto} together with those of MeZO and LOZO (Section~\ref{subsec:peft_compute}), gathered from the saved per-iteration profiles of the runs on Qwen2.5-3B of Sections~\ref{subsec:selective_ablations} and~\ref{subsec:low_rank_perturbations}.
+ES+LoRA was run only for this comparison, with the adapter of Appendix~\ref{app:lora_results} and $\sigma=10^{-2}$, $\eta=5\cdot10^{-3}$, one of the configurations of Table~\ref{tab:lora_sweeps}, not tuned on TREC; everything else is as for all the tensors (Appendix~\ref{app:selective_ablations}).
+To compare runs executed on different GPU counts within each setting, median per-iteration optimization times (excluding training-batch and validation monitoring callbacks) are multiplied by the number of GPUs to obtain GPU-seconds per optimization step, and the speedup and the accuracy change are computed against the reference of each group.
+
+\input{parts/appendices/2_additional_results/tables/search_space_ablations/peft_compute}

@@ -1,0 +1,60 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk},
+        question/.style={draw=ThesisBlue,fill=ThesisContextFill,
+            rounded corners=2pt,minimum height=0.55cm,minimum width=4.15cm},
+        token/.style={draw=ThesisOrange,fill=ThesisTargetFill,
+            rounded corners=2pt,minimum height=0.55cm,minimum width=0.9cm},
+        model/.style={draw=ThesisInk,fill=ThesisInk,text=white,
+            rounded corners=2pt,minimum width=0.8cm,minimum height=0.6cm},
+        flow/.style={->,semithick,ThesisMuted},
+        copy/.style={->,thick,ThesisOrange,rounded corners=3pt},
+        loss/.style={circle,draw=ThesisMuted,fill=white,inner sep=3pt}
+    ]
+        \node[align=center] at (2,1)
+            {Input $\mathbf{x}$\\kept in every context $\mathbf{c}_t$};
+        \node at (6.6,1) {Model};
+        \node[align=center] at (8.6,1) {Next-token\\distribution};
+        \node at (10.4,1) {Loss};
+        \node[align=center] at (12.1,1) {Next-token\\target $y_t$};
+
+        \foreach \t/\yy/\answer in {1/0/It,2/-2.5/is,3/-5/four} {
+            \node[anchor=east,font=\scriptsize] at (-0.3,\yy) {$t=\t$};
+            \node[question] (q\t) at (2,\yy) {What is two plus two?};
+            \node[model] (m\t) at (6.6,\yy) {$f_\theta$};
+            \node (p\t) at (8.6,\yy) {$\boldsymbol{\pi}_\theta(\mathbf{c}_{\t})$};
+            \node[loss] (l\t) at (10.4,\yy) {$\ell_\t$};
+            \node[token] (y\t) at (12.1,\yy) {\answer};
+            \draw[flow] (m\t.east) -- (p\t.west);
+            \draw[flow] (p\t.east) -- (l\t.west);
+            \draw[flow] (y\t.west) -- (l\t.east);
+        }
+        \draw[flow] (q1.east) -- (m1.west);
+
+        \node[font=\small] at (4.4,-2.5) {$+$};
+        \node[token,draw=ThesisBlue,fill=ThesisContextFill] (prefix) at (5.15,-2.5) {It};
+        \draw[flow] (prefix.east) -- (m2.west);
+        \draw[copy] (y1.south) -- (12.1,-1.15)
+            -- (5.15,-1.15) -- (prefix.north);
+        \node[above,text=ThesisOrange,font=\scriptsize] at (8.5,-1.15)
+            {the reference token becomes part of the context};
+
+        \node[font=\small] at (4.4,-5) {$+$};
+        \node[token,draw=ThesisBlue,fill=ThesisContextFill,
+            minimum width=1.3cm] (prefix3) at (5.25,-5) {It $+$ is};
+        \draw[flow] (prefix3.east) -- (m3.west);
+        \draw[copy] (y2.south) -- (12.1,-3.65)
+            -- (5.25,-3.65) -- (prefix3.north);
+        \node[above,text=ThesisOrange,font=\scriptsize] at (8.5,-3.65)
+            {append the next reference token};
+        \node at (6.1,-6)
+            {Demonstration Loss: $\displaystyle\sum_{t=1}^{T}\ell_t
+            =\ell_1+\ell_2+\ell_3$};
+    \end{tikzpicture}
+    \caption{Teacher forcing for the complete three-word answer \enquote{It is four} to \enquote{What is two plus two?}.
+    The procedure repeats for each token in the reference answer, with the context growing at each step as the previous reference tokens are appended.
+    Each distribution-reference pair is used to compute a loss $\ell_t$, then aggregated within the overall loss.}
+    \label{fig:sft_teacher_forcing}
+\end{figure}

@@ -1,0 +1,11 @@
+\section{Unified Post-Training Formulation}
+\label{sec:putting_components_together}
+
+Having introduced the four components separately, Table~\ref{tab:fine_tuning_components} summarizes how they are combined in Chapter~\ref{chap:optimization_methods}: first-order methods in Section~\ref{sec:first_order_implementations}, followed by zeroth-order methods, evolution strategies, and controlled variants in Sections~\ref{sec:zeroth_order_fine_tuning_methods}--\ref{subsec:evolution_strategies}.
+Each method specifies only a subset of these choices -- for instance, none of those listed prescribes the search-space parametrization -- so the remaining components must still be supplied explicitly to obtain a complete training pipeline under the modular experimental framework of Chapter~\ref{chap:experimental_methodology} (Section~\ref{sec:experimental_framework}).
+
+\input{parts/2_fine_tuning/1_unified_framework/tables/05_putting_the_components_together/fine_tuning_components}
+
+While decomposing post-training into four separate building blocks clarifies the role of each design choice, in practice these components are not always independent and can be deeply coupled.
+This occurs in particular in zeroth-order methods: as shown in Section~\ref{subsec:zo_common_formulation}, adaptive perturbation scales maintained by the optimizer simultaneously shape how local gradient information is sampled and how the parameter iterate is updated.
+Chapter~\ref{chap:optimization_methods} develops these concrete algorithms in detail, while Chapters~\ref{chap:experimental_methodology} and~\ref{chap:experimental_results} establish the controlled comparison protocol and evaluate their empirical behaviour.

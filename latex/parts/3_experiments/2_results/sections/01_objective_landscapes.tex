@@ -1,0 +1,45 @@
+% LOCKED
+\section{Objectives and Gradient Estimators}\label{sec:objective_landscapes}
+In this first section, we investigate the geometry of the objective landscape around the pre-trained model, to understand what a zeroth-order method can \enquote{see} with $p\ll D$ evaluations, and how much of the first-order analogy holds.
+
+\input{parts/3_experiments/2_results/images/01_objective_landscapes/landscapes}
+
+Figure~\ref{fig:landscapes} compares the two objectives of Section~\ref{sec:objective_definition} around the pre-trained model on three tasks: (i) TREC, a single-token classification task; (ii) COPA, also a classification task, but with multi-token responses; (iii) GSM8K, where the model verbalizes a CoT and then gives a final answer\footnote{The CE objective can also be applied to GSM8K, since the dataset contains a demonstration of a full response, like the one in Table~\ref{tab:sft_formatting_and_reasoning}.}.
+While the landscapes are only one realization of the random directions, each on a fixed set of prompts (the first 16, or all of the training dataset), we can nonetheless make some observations from them, which we back up with further experimental evidence.
+
+\subsection{Cross-entropy as a proxy for the accuracy}
+The first observation regards the suitability of the cross-entropy as a proxy for the accuracy.
+Already in Figure~\ref{fig:landscapes}, the two rows of the classification tasks correspond, which suggests that the cross-entropy can indeed stand in for the accuracy, while on GSM8K, whose reference is a chain of thought, they do not.
+
+\input{parts/3_experiments/2_results/images/01_objective_landscapes/proxy}
+
+Figure~\ref{fig:landscape_proxy_a} backs up these observations: over 500 random perturbations, each evaluated on all the prompts of its task, the changes of the two objectives are correlated on TREC and on COPA, but not at all on GSM8K.
+
+These observations also hold in training: Figure~\ref{fig:landscape_proxy_b} shows that, on TREC, training on the cross-entropy raises the final accuracy, whereas on GSM8K training on the CoT demonstrations raises their log-probability also on the test prompts, but lowers the accuracy in most runs.
+
+The cross-entropy does help, however, when the pre-trained model does not yet follow the format of the answer, which the demonstrations then teach (Appendix~\ref{app:additional_landscapes}), as anticipated in Section~\ref{sec:gradient_based_supervised_fine_tuning}.
+
+\subsection{Minibatch sizes to break the ties}
+
+When the cross-entropy is not a proxy, or no demonstration is available, the only choice left is the Verifiable Reward (VR) setting, where the generated responses are scored directly (Section~\ref{subsubsec:verifiable_rewards}).
+Within this regime, as the bottom row of Figure~\ref{fig:landscapes} illustrates, the sparsity of the signal calls for larger minibatches: on 16 prompts the accuracy breaks into plateaus -- which instead smooth out on all the prompts of TREC and COPA.
+
+Figure~\ref{fig:landscape_pairs} quantifies this behaviour: two antithetic candidates -- as in MeZO -- never tie on the cross-entropy, and the direction chosen is usually correct even with small batches; using the accuracy, instead, produces ties more often when few prompts are used (Table~\ref{tab:landscape_directions}).
+
+\input{parts/3_experiments/2_results/images/01_objective_landscapes/pairs}
+
+One could now conclude that the larger the minibatch, the better; with a fixed budget of evaluations, however, the trade-off between the size of the minibatch and the number of iterations is not immediate.
+Figure~\ref{fig:landscape_minibatch_a} compares ES optimizing VR on TREC with all the 256 training prompts at every iteration, against 64 prompts drawn randomly from the 256 at every iteration, keeping the total workload equal: the second setting gives the best results (Table~\ref{tab:landscape_validation_es_minibatch}).
+On GSM8K (Figure~\ref{fig:landscape_minibatch_b}), the same approach is developed, also under VR.
+On both tasks, the same 64 prompts at every iteration do worse, so that the gain comes from fresh prompts, not from the larger number of iterations alone.
+
+In the next sections we will keep the whole training set -- although not being the optimal choice -- to avoid auxiliary stochasticity and ensure a fairer comparison between the configurations.
+
+\input{parts/3_experiments/2_results/images/01_objective_landscapes/minibatch}
+
+\subsection*{Takeaway}
+At the scale of a step, better models do not surround the pre-trained baseline: only a minority of the candidates of the random directions are more accurate than it on TREC and GSM8K (Table~\ref{tab:landscape_directions}), unlike the \enquote{neural thickets} observed within larger models~\cite{ganNeuralThicketsDiverse2026} -- whose gains are themselves largely explained by the noise of selecting the best candidates~\cite{Asilis2026RevisitingThickets}.
+ES therefore does not move towards better models nearby, but follows the directional slope extracted from candidates that are mostly -- or, on larger models, even entirely~\cite{dailey2026esparadox} -- worse in accuracy than the current iterate.
+On enough prompts, a single pair already measures that slope, even on the accuracy.
+
+We have discussed the trade-off of the minibatch size to overcome the ties of the VR setting; the next section turns to an orthogonal question: the population size needed at each step to guide the optimization towards regions of improvement.

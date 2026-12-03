@@ -1,0 +1,21 @@
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{0.95\linewidth}{@{}Xcp{5cm}@{}}
+        \toprule
+        \textbf{Input $\mathbf{x}$} & & \textbf{Reference response $\mathbf{y}$} \\
+        \midrule
+        What is two plus two? Return only a JSON object with the key
+        \texttt{answer}. & $\longrightarrow$ &
+        \texttt{\{"answer": 4\}} \\
+        \midrule
+        Solve step by step. Terez has 44 cows. Half are female, and half
+        of the females are pregnant. How many pregnant female cows are
+        there? & $\longrightarrow$ &
+        Half of 44 is 22 female cows. Half of 22 is 11 pregnant cows.
+        The answer is 11. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Two SFT demonstrations: a requested output format (top) and a reasoning trace (bottom, adapted from GSM8K~\cite{cobbe2021verifiers}; see Appendix~\ref{app:tasks_and_prompts} for the verbatim prompt used in the experiments).}
+    \label{tab:sft_formatting_and_reasoning}
+\end{table}

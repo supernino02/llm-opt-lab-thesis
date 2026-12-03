@@ -1,0 +1,133 @@
+% LOCKED
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        lab/.style={font=\scriptsize,text=ThesisInk},
+        tiny/.style={font=\tiny,text=ThesisMuted},
+        axislabel/.style={font=\footnotesize,text=ThesisInk},
+        callout/.style={font=\scriptsize,inner sep=1.2pt},
+        leader/.style={draw=ThesisMuted!75,line width=0.45pt},
+        bubble/.style={circle,inner sep=0pt,minimum size=7.4pt,draw=white,line width=0.55pt,fill opacity=0.86},
+        refmark/.style={diamond,inner sep=0pt,minimum size=7.8pt,fill=ThesisInk,draw=white,line width=0.6pt}
+    ]
+        \fill[ThesisTeal!6] (4.690,5.015) rectangle (11.400,6.200);
+        \node[lab,text=ThesisTeal!80!ThesisInk,anchor=south east,inner sep=1pt] (paretolab) at (11.400,6.260) {Pareto-improving region (faster \& better)};
+        \filldraw[fill=ThesisTeal!14,draw=ThesisTeal!50,line width=0.4pt] ([xshift=-0.27cm,yshift=-0.065cm]paretolab.west) rectangle ([xshift=-0.08cm,yshift=0.065cm]paretolab.west);
+
+        \draw[thesis guide] (0.981,0.000) -- (0.981,6.200);
+        \draw[ThesisMuted] (0.981,0.000) -- (0.981,-0.070);
+        \node[lab,anchor=north] at (0.981,-0.090) {0.65$\times$};
+        \draw[thesis guide] (2.769,0.000) -- (2.769,6.200);
+        \draw[ThesisMuted] (2.769,0.000) -- (2.769,-0.070);
+        \node[lab,anchor=north] at (2.769,-0.090) {0.8$\times$};
+        \draw[ThesisInk!55,dashed,line width=0.65pt] (4.690,0.000) -- (4.690,6.200);
+        \draw[ThesisMuted] (4.690,0.000) -- (4.690,-0.070);
+        \node[lab,anchor=north] at (4.690,-0.090) {1$\times$};
+        \draw[thesis guide] (6.611,0.000) -- (6.611,6.200);
+        \draw[ThesisMuted] (6.611,0.000) -- (6.611,-0.070);
+        \node[lab,anchor=north] at (6.611,-0.090) {1.25$\times$};
+        \draw[thesis guide] (8.737,0.000) -- (8.737,6.200);
+        \draw[ThesisMuted] (8.737,0.000) -- (8.737,-0.070);
+        \node[lab,anchor=north] at (8.737,-0.090) {1.6$\times$};
+        \draw[thesis guide] (10.658,0.000) -- (10.658,6.200);
+        \draw[ThesisMuted] (10.658,0.000) -- (10.658,-0.070);
+        \node[lab,anchor=north] at (10.658,-0.090) {2$\times$};
+
+        \draw[thesis guide] (0.000,0.456) -- (11.400,0.456);
+        \draw[ThesisMuted] (0.000,0.456) -- (-0.070,0.456);
+        \node[lab,anchor=east] at (-0.090,0.456) {-25};
+        \draw[thesis guide] (0.000,1.368) -- (11.400,1.368);
+        \draw[ThesisMuted] (0.000,1.368) -- (-0.070,1.368);
+        \node[lab,anchor=east] at (-0.090,1.368) {-20};
+        \draw[thesis guide] (0.000,2.279) -- (11.400,2.279);
+        \draw[ThesisMuted] (0.000,2.279) -- (-0.070,2.279);
+        \node[lab,anchor=east] at (-0.090,2.279) {-15};
+        \draw[thesis guide] (0.000,3.191) -- (11.400,3.191);
+        \draw[ThesisMuted] (0.000,3.191) -- (-0.070,3.191);
+        \node[lab,anchor=east] at (-0.090,3.191) {-10};
+        \draw[thesis guide] (0.000,4.103) -- (11.400,4.103);
+        \draw[ThesisMuted] (0.000,4.103) -- (-0.070,4.103);
+        \node[lab,anchor=east] at (-0.090,4.103) {-5};
+        \draw[ThesisInk!55,dashed,line width=0.65pt] (0.000,5.015) -- (11.400,5.015);
+        \draw[ThesisMuted] (0.000,5.015) -- (-0.070,5.015);
+        \node[lab,anchor=east] at (-0.090,5.015) {0};
+        \draw[thesis guide] (0.000,5.926) -- (11.400,5.926);
+        \draw[ThesisMuted] (0.000,5.926) -- (-0.070,5.926);
+        \node[lab,anchor=east] at (-0.090,5.926) {+5};
+
+        \draw[ThesisMuted] (0.000,0.000) rectangle (11.400,6.200);
+        \node[axislabel] at (5.700,-0.640) {Optimization speedup};
+        \node[axislabel,rotate=90] at (-0.900,3.100) {Accuracy change vs.\ full ES (pp)};
+
+        \draw[ThesisInk!55,densely dashed,line width=0.9pt] (5.194,5.371) -- (5.845,4.926) -- (8.994,4.801) -- (10.518,3.733);
+
+        \node[bubble,fill=ThesisBlue] at (4.683,5.264) {};
+        \node[bubble,fill=ThesisBlue] at (4.948,5.193) {};
+        \node[bubble,fill=ThesisBlue] at (5.048,5.193) {};
+        \node[bubble,fill=ThesisBlue] at (6.015,2.646) {};
+        \node[bubble,fill=ThesisBlue] at (7.324,2.326) {};
+        \node[bubble,fill=ThesisBlue] at (10.598,1.097) {};
+
+        \node[bubble,fill=ThesisBlue] at (5.845,4.659) {};
+        \node[bubble,fill=ThesisBlue] at (5.828,4.552) {};
+        \node[bubble,fill=ThesisBlue] at (5.863,4.142) {};
+        \node[bubble,fill=ThesisBlue] at (8.711,1.898) {};
+        \node[bubble,fill=ThesisBlue] at (8.716,1.756) {};
+        \node[bubble,fill=ThesisBlue] at (8.706,1.738) {};
+
+        \node[bubble,fill=ThesisOrange] at (4.500,4.979) {};
+
+        \draw[leader] (5.194,5.371) -- (5.780,5.740);
+        \draw[leader] (5.845,4.926) -- (6.200,4.450);
+        \draw[leader] (7.499,4.730) -- (7.380,3.940);
+        \draw[leader] (8.994,4.801) -- (8.994,5.360);
+        \draw[leader] (10.518,3.733) -- (10.040,3.240);
+        \draw[leader] (8.735,2.183) -- (9.120,2.240);
+        \draw[leader] (10.225,0.420) -- (9.680,0.420);
+        \draw[leader] (4.484,5.015) -- (4.150,5.740);
+        \draw[leader] (4.550,4.231) -- (4.260,3.680);
+        \draw[leader] (4.482,4.323) -- (4.140,4.760);
+        \draw[leader] (1.203,2.272) -- (1.640,2.272);
+        \draw[leader] (4.690,5.015) -- (4.940,3.220);
+
+        \node[bubble,fill=ThesisBlue] at (5.194,5.371) {};
+        \node[bubble,fill=ThesisBlue] at (5.845,4.926) {};
+        \node[bubble,fill=ThesisBlue] at (7.499,4.730) {};
+        \node[bubble,fill=ThesisBlue] at (8.994,4.801) {};
+        \node[bubble,fill=ThesisBlue] at (10.518,3.733) {};
+        \node[bubble,fill=ThesisBlue] at (8.735,2.183) {};
+        \node[bubble,fill=ThesisBlue] at (10.225,0.420) {};
+        \node[bubble,fill=ThesisOrange] at (4.484,5.015) {};
+        \node[bubble,fill=ThesisOrange] at (4.550,4.231) {};
+        \node[bubble,fill=ThesisOrange] at (4.482,4.323) {};
+        \node[bubble,fill=ThesisRose] at (1.203,2.272) {};
+        \node[refmark] at (4.690,5.015) {};
+
+        \node[callout,text=ThesisBlue,anchor=west] at (5.780,5.740) {w/o emb.};
+        \node[callout,text=ThesisBlue,anchor=west] at (6.200,4.440) {freeze Q4};
+        \node[callout,text=ThesisBlue,anchor=north] at (7.380,3.940) {w/o MLP gate/up};
+        \node[callout,text=ThesisBlue,anchor=south] at (8.994,5.380) {only MLP down};
+        \node[callout,text=ThesisBlue,anchor=east] at (10.020,3.240) {only QKV};
+        \node[callout,text=ThesisBlue,anchor=west] at (9.120,2.240) {only Q1};
+        \node[callout,text=ThesisBlue,anchor=east] at (9.680,0.420) {only emb.};
+        \node[callout,text=ThesisOrange,anchor=east] at (4.150,5.740) {Rand.\ 75\% ($k{=}1$)};
+        \node[callout,text=ThesisOrange,anchor=east] at (4.260,3.680) {Rand.\ 25\% ($k{=}100$)};
+        \node[callout,text=ThesisOrange,anchor=east] at (4.140,4.760) {Rand.\ 25\% ($k{=}1$)};
+        \node[callout,text=ThesisRose,anchor=west] at (1.660,2.272) {\textbf{ES+LoRA}};
+        \node[callout,text=ThesisInk,anchor=west] at (4.960,3.220) {\textbf{Full ES}};
+
+        \node[bubble,fill=ThesisBlue,minimum size=5.4pt] at (1.625,-1.140) {};
+        \node[lab,anchor=west] at (1.775,-1.140) {Structured};
+        \node[bubble,fill=ThesisOrange,minimum size=5.4pt] at (3.875,-1.140) {};
+        \node[lab,anchor=west] at (4.025,-1.140) {Random};
+        \node[bubble,fill=ThesisRose,minimum size=5.4pt] at (5.825,-1.140) {};
+        \node[lab,anchor=west] at (5.975,-1.140) {ES+LoRA};
+        \draw[ThesisInk!55,densely dashed,line width=0.9pt] (7.925,-1.140) -- (8.325,-1.140);
+        \node[lab,anchor=west] at (8.425,-1.140) {ES frontier};
+    \end{tikzpicture}
+    \caption{
+        Accuracy change versus one-step optimization speedup of ES on Qwen2.5-3B with TREC across reduced parameter spaces, normalized to ES on all parameters (black diamond at $1\times$, $0$\,pp).
+    }
+    \label{fig:peft_compute_pareto}
+\end{figure}

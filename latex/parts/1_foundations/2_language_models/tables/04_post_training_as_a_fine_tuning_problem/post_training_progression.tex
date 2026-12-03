@@ -1,0 +1,35 @@
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Post-training progression on OLMo-2-1B~\cite{olmo2}.
+  The table shows the outputs of the model at different post-training stages on a reasoning task, along with the observed behaviour.}
+  \label{tab:post_training_progression}
+
+  \vspace{2pt}
+  \noindent\begin{tabular}{@{}!{\color{black!30}\vrule width 1.5pt}@{\hspace{8pt}}p{\dimexpr\linewidth-9.5pt\relax}@{}}
+    \textbf{Prompt:} Seven chairs stand in a row, numbered 1 to 7 from left to right. Maya sits in chair 6. Noah sits three chairs to the left of Maya. Olga sits directly to the right of Noah. Priya sits directly to the left of Noah. In which chair does Priya sit? Think step by step, then give your final answer as a single integer enclosed in square brackets at the very end, like \texttt{[X]}.
+  \end{tabular}
+
+  \vspace{10pt}
+  \begin{tabularx}{\linewidth}{@{} l @{\hspace{12pt}} >{\raggedright\arraybackslash}p{0.535\linewidth} @{\hspace{12pt}} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Stage}                   & \textbf{Output of the model}                                                                                                              & \textbf{Observed behaviour}                                                   \\
+    \midrule
+    \textbf{Base}\textsuperscript{a} & \dots{} Also state the color of the chair if known. Problem 2: Eight cars are parked in a line\dots{} \texttt{[7]}                        & Unconstrained continuation of the prompt; no regard for task requirements.    \\
+    \arrayrulecolor{black!25}\midrule[0.4pt]\arrayrulecolor{black}
+    \textbf{SFT}\textsuperscript{b}  & \dots{} Noah is at $6 - 3 = 3$\dots{} Priya is to the left of Noah, which is chair 2. The final answer is \texttt{\string\boxed\{2\}}.    & Has an understanding of the task and attempts to follow the requested format. \\
+    \addlinespace[7pt]
+    \textbf{PreFT}\textsuperscript{c}& \dots{} Finally, Priya sits directly to the left of Noah, so Priya sits in chair $3 - 1 = 2$. Therefore, Priya is in chair 2. \texttt{[2]}& Follows prompt conventions and requested output format.                       \\
+    \addlinespace[7pt]
+    \textbf{RLVR}\textsuperscript{d} & Maya: 6. Noah: $6 - 3 = 3$. Olga: $3 + 1 = 4$. Priya: $3 - 1 = 2$. \texttt{[2]}                                                           & Concise response, shaped by a verifiable format reward.                       \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{6pt}
+  \parbox{\linewidth}{\footnotesize%
+    \begin{tabular}{@{}l@{\hspace{2.5em}}l@{}}
+      \textsuperscript{a}\,\texttt{allenai/OLMo-2-0425-1B}     & \textsuperscript{b}\,\texttt{allenai/OLMo-2-0425-1B-SFT}      \\
+      \textsuperscript{c}\,\texttt{allenai/OLMo-2-0425-1B-DPO} & \textsuperscript{d}\,\texttt{allenai/OLMo-2-0425-1B-Instruct}
+    \end{tabular}%
+  }
+\end{table}

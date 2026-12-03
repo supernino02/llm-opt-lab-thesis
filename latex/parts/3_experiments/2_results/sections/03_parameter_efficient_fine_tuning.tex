@@ -1,0 +1,80 @@
+% LOCKED
+\section{Subspace Restrictions}\label{sec:peft_rlvr}\label{experiment:search_space_parametrization}
+Section~\ref{sec:search_space_parametrization} introduced parameter-efficient methods as restrictions of the search space, motivated in first-order training by the cost of storing gradients and optimizer states.
+This motivation does not carry over to zeroth-order methods: the memory requirements only concern the model, and an update is stored as a list of seeds and scalars, from which it can be regenerated -- as in Equation~\eqref{eq:framework_trajectory}.
+Within the framework, however, the number of perturbed coordinates matters for the noise of the gradient estimate (Section~\ref{subsec:zo_llm}): the more coordinates are perturbed, the more independent samples are needed to reduce the variance of the update; the question is whether perturbing fewer of the $D$ coordinates makes the optimization itself easier.
+This section addresses it in three ways: (i) with selective methods, structured or not (Section~\ref{subsec:selective_methods}), (ii) with low-rank perturbations, as in LOZO (Section~\ref{subsec:structured_and_reduced_space_zo}), and (iii) with LoRA (Section~\ref{subsec:reparametrized_methods}).
+
+\subsection{Selective Methods}\label{subsec:selective_ablations}
+
+\subsubsection{Structured Selection}\label{subsubsec:structured_selection}\label{subsubsec:selection_by_depth}\label{subsubsec:selection_by_type}
+We now try to optimize the model on a subset of the parameters -- as in Equation~\eqref{eq:peft_selective} -- selected either (i) by depth, where the transformer blocks of Figure~\ref{fig:qwen_architecture} are divided into four quarters, keeping the token embeddings frozen, or (ii) by type, where the tensors are grouped into the six types of Figure~\ref{fig:qwen_architecture}.
+To gain insight into the learning capabilities of each group, we run ES on each of them, training either only that group or everything except it.
+
+\input{parts/3_experiments/2_results/images/03_parameter_efficient_fine_tuning/selective_methods_3b}
+
+Figure~\ref{fig:selective_methods} shows these runs on Qwen2.5-3B with TREC; the setup and the values of every run -- also on Qwen2.5-0.5B with TREC and Qwen2.5-14B with MultiRC -- are reported in Appendix~\ref{app:selective_ablations}: they confirm the observations, which hold across models and tasks.
+No restriction improves on training all the tensors\footnote{The improvements visualized in Figure~\ref{fig:selective_methods}, apart from the token embeddings, are spurious and are not reproduced on Qwen2.5-14B (Table~\ref{tab:selective_ablations}); in general, the more tensors are trained, the better.}; nonetheless, we can make some observations regarding which part of the model holds more \enquote{learning power}.
+By type, the down projection of the MLP holds the most: trained alone, with 26\% of the parameters, it comes within about one point of training all the tensors; the token embeddings hold the least, reaching only 53\% when trained alone -- an improvement over the baseline, nonetheless.
+By depth, the four quarters give similar accuracies, with the last one being the most sacrificable.
+
+For ES in this setting -- apart from freezing the tied token embeddings of the smaller models -- a selective method offers no advantage: it does not improve the accuracy, it saves no memory and only adds one more decision to the training pipeline.
+
+\subsubsection{Unstructured Selection}\label{subsubsec:unstructured_selection}
+A selection by depth fixes both how many coordinates are trained and which ones.
+To separate the two, we train ES on a random subset of the coordinates of Qwen2.5-0.5B, perturbing and updating each one with probability 75\% or 25\% -- as many as when a quarter of the blocks is frozen or trained alone.
+The subset is either drawn once for the whole run or redrawn at every iteration; in the second case every coordinate is updated during the run, although only a fraction of them at each iteration, so that the perturbations are restricted but the models that can be reached are not.
+Everything else is as in the selections by depth of the same model; the setup and the values, also on Qwen2.5-3B and Qwen2.5-14B, are reported in Appendix~\ref{app:unstructured_selection}.
+
+\input{parts/3_experiments/2_results/images/03_parameter_efficient_fine_tuning/sparse_perturbations}
+
+As shown in Figure~\ref{fig:sparse_perturbations}, the random subsets reach the accuracy of the structured ones of the same size, and redrawing the subset at every iteration does not change the accuracy beyond the spread of the seeds -- details in Table~\ref{tab:selective_ablations}.
+
+Hence, on this model and within 100 iterations, the accuracy at a given size hardly depends on which coordinates are perturbed -- with the sole exception of the last quarter of the blocks trained alone --, or on whether the run can eventually reach all of them.
+Whether a selection informed by the magnitude of the weights, as in Sparse MeZO~\cite{liu2026sparsemezoparametersbetter}, would do better than a random one remains to be tested.
+
+\subsection{Low-Rank Perturbations}\label{subsec:low_rank_perturbations}
+Rather than freezing a subset of coordinates as in Section~\ref{subsec:selective_ablations}, LOZO keeps every parameter trainable and restricts each perturbation matrix to a low-rank subspace, resampled periodically during training (Section~\ref{subsec:structured_and_reduced_space_zo}).
+The question is whether this low-rank structure improves zeroth-order optimization over the dense isotropic perturbations of MeZO.
+Because LOZO's covariance~\eqref{eq:lozo_perturbation} perturbs matrix coordinates with variance $r\sigma^{2}$ -- that is, $\sqrt{r}$ times larger in scale than MeZO at the same nominal $\sigma$ -- we compare MeZO against n-LOZO (Section~\ref{subsubsec:lozo_noise_matched}), which isolates the low-rank structure from scale effects.
+Figure~\ref{fig:low_rank_perturbations} shows them optimizing the cross-entropy on TREC at two perturbation scales, on Qwen2.5-3B -- configurations and additional experiments are reported in Appendix~\ref{app:low_rank_perturbations}.
+
+\input{parts/3_experiments/2_results/images/03_parameter_efficient_fine_tuning/low_rank_perturbations}
+
+At $\sigma\approx1.4\cdot10^{-4}$ (Figure~\ref{fig:low_rank_perturbations_a}), n-LOZO ends about two points above MeZO, but this scale is suboptimal for MeZO: at $\sigma=10^{-3}$ (Figure~\ref{fig:low_rank_perturbations_b}), MeZO improves by two points and matches LOZO's best accuracy and cross-entropy, while both methods remain within the spread of the three seeds (Table~\ref{tab:low_rank_perturbations}).
+On Qwen2.5-0.5B, the scale likewise dominates the perturbation structure: the larger $\sigma$ costs both methods about four points, whereas at their better scale ($\sigma\approx1.4\cdot10^{-4}$) MeZO, n-LOZO and LOZO as published all finish within one point of one another and at the same validation cross-entropy (Table~\ref{tab:low_rank_perturbations}).
+
+Although LOZO can appear ahead at a fixed setting that is suboptimal for MeZO, comparing each method at its own better scale -- at the learning rate they share -- leaves them within the spread of the seeds: restricting perturbations to low-rank subspaces gives no consistent advantage over dense isotropic ones.
+This is confirmed in Section~\ref{sec:final_comparison}, where the two methods are tuned separately across tasks and models.
+
+\subsection{Low-Rank Adaptation}\label{subsec:lora_rlvr}
+While LOZO restricts only the perturbations to a low rank, LoRA reparametrizes the update, so that the adapted matrices are still fully trainable but the search space is restricted to updates of low rank, hence allowing the use of less memory in first-order training.
+Notably, its saving of memory does not concern ES: what is left to test is whether its smaller search space helps the optimization.
+To tell the effect of the restriction from that of the optimizer, the same comparison is made with GRPO (Section~\ref{sec:grpo}), for which the benefits of LoRA are expected, on a task where the two use the same verifier -- ES on the greedy responses of its candidates, GRPO on stochastically sampled rollouts.
+Qwen2.5-1.5B-Instruct is trained on Countdown with ES and with GRPO, updating either all the parameters or a LoRA adapter, 0.6\% of the parameters, with each configuration tuned separately; the setup is reported in Appendix~\ref{app:lora_results}.
+
+\input{parts/3_experiments/2_results/images/03_parameter_efficient_fine_tuning/lora_rlvr}
+
+As shown in Figure~\ref{fig:lora_rlvr}, full-parameter ES matches full-parameter GRPO in accuracy with a fraction of its memory, as Hoy et al.~\cite{hoy2026matching} also report on a larger model.
+LoRA, instead, has opposite effects on the two optimizers: under GRPO it improves the accuracy and reduces the memory, while under ES it lowers the accuracy, saves no memory and more than doubles the time of an optimization step.
+
+The opposite behaviour follows directly from what each optimizer stores and executes: under GRPO the adapter removes the gradients and the optimizer states of the full model, while under ES the workers hold only the model and the cache of the generation.
+The additional time is rooted in the low-level implementation of the method: since the adapter is separate from the model, it must be applied separately at every forward pass of the generation, which takes almost all of an iteration of ES.
+In GRPO, instead, the generation is only a part of an update, to which the adapter adds little.
+As for the accuracy, the smaller search space helps GRPO but not ES.
+Furthermore, since $B$ starts at zero, a perturbation of $A$ initially has no effect, which explains why ES+LoRA needs a perturbation an order of magnitude larger (Table~\ref{tab:lora_sweeps}), and even then it stays below full ES.
+For ES, LoRA therefore does not pay off.
+
+\subsection{Computational Cost}\label{subsec:peft_compute}
+Figure~\ref{fig:peft_compute_pareto} compares the ES runs on reduced parameter spaces by the speed of an optimization step and by the change in accuracy, using as a reference ES on all parameters.
+All the runs are on Qwen2.5-3B with TREC, with the mean over three seeds computed at the end of the run, as in Figure~\ref{fig:selective_methods} (Appendix~\ref{app:peft_compute}).
+
+\input{parts/3_experiments/2_results/images/03_parameter_efficient_fine_tuning/peft_compute_pareto}
+
+Every selection that saves time also costs accuracy, while the random subsets save no time -- since the noise is still drawn for every coordinate and then multiplied by the mask, to discard some directions.
+ES+LoRA, finally, is the slowest: the adapter shortens the perturbation and the update, but triples the time of the generation, since it is applied separately at every forward pass (Section~\ref{subsec:lora_rlvr}).
+Low-rank perturbations save no time either when the model is perturbed in place\footnote{Instead of perturbing the model in place, EGGROLL~\cite{sarkar2026eggroll} uses low-rank perturbations to evaluate the whole population in one batched pass, close to the throughput of inference.}: in Table~\ref{tab:peft_compute}, LOZO is slightly slower per step than MeZO, due to its block-diagonal noise computations.
+
+\subsection*{Takeaway}
+No restriction of the search space or of the perturbations helps zeroth-order fine-tuning in these experiments, apart from freezing the tied token embeddings: at the displacement and the learning rate of the full model, perturbing fewer of the $D$ coordinates does not make the optimization easier.
+Section~\ref{sec:anisotropic_perturbations} keeps all the coordinates and asks, instead, whether a scale learned for each of them separately helps.

@@ -1,0 +1,49 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\small},
+        stage/.style={draw, rounded corners=2pt, minimum height=0.6cm,
+                      minimum width=1.55cm, align=center},
+        token/.style={draw=ThesisBlue, fill=ThesisContextFill, rounded corners=1pt,
+                      minimum height=0.55cm, text width=0.70cm,
+                      align=center, inner sep=3pt},
+        flow/.style={->, semithick}
+    ]
+        \node[align=center] (text) at (0,0.25) {\enquote{The sky is}};
+        \node[stage,draw=ThesisBlue,fill=ThesisBlue,text=white] (tokenizer) at (0,-0.85) {Tokenizer};
+        \node[token] (x1) at (-1.05,-1.85) {The};
+        \node[token] (x2) at (0,-1.85) {sky};
+        \node[token] (x3) at (1.05,-1.85) {is};
+        \node[anchor=east] at (-1.53,-1.85) {$\mathbf{x}=\bigl($};
+        \node[anchor=west] at (1.53,-1.85) {$\bigr)$};
+        \node[stage, fill=ThesisInk, draw=ThesisInk, text=white, minimum height=0.85cm]
+            (model) at (0,-3.20) {$f_\theta$};
+
+        \draw[flow] (text.south) -- (tokenizer.north);
+        \draw[flow] (tokenizer.south) -- (x2.north);
+        \coordinate (merge) at (0,-2.32);
+        \draw[semithick] (x1.south) |- (merge);
+        \draw[semithick] (x2.south) -- (merge);
+        \draw[semithick] (x3.south) |- (merge);
+        \draw[flow] (merge) -- (model.north);
+        \draw[flow] (model.south) -- (0,-4.25);
+
+        \node[anchor=east] at (-2.30,-5.05) {$\boldsymbol{\pi}_\theta(\mathbf{x})=$};
+
+        \begin{scope}[shift={(-2.15,-5.65)}]
+            \draw[->, ThesisMuted] (0,0) -- (4.30,0);
+            \draw[->, ThesisMuted] (0,0) -- (0,1.25);
+            \fill[ThesisOrange!100] (0.35,0) rectangle (0.85,1.05);
+            \fill[ThesisOrange!71] (1.45,0) rectangle (1.95,0.65);
+            \fill[ThesisOrange!28] (2.55,0) rectangle (3.05,0.04);
+            \node[below,text height=1.5ex,text depth=0.25ex] at (0.60,0) {clear};
+            \node[below,text height=1.5ex,text depth=0.25ex] at (1.70,0) {cloudy};
+            \node[below,text height=1.5ex,text depth=0.25ex] at (2.80,0) {car};
+            \node at (3.80,0.20) {$\cdots$};
+        \end{scope}
+    \end{tikzpicture}%
+    \caption{Next-token prediction: text is tokenized into a context $\mathbf{x}$ and passed to a parametrized language model, represented as a black box.
+    Its output assigns a probability $\pi_\theta(v_j\mid\mathbf{x})$ to each token in the vocabulary $\mathcal{V}$.}
+    \label{fig:next_token_prediction_pipeline}
+\end{figure}

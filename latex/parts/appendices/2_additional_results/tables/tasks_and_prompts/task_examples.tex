@@ -1,0 +1,114 @@
+% LOCKED
+\providecommand{\tasktype}[1]{{\normalfont\footnotesize\color{black!60}\textsc{#1}}}
+
+\paragraph*{SST-2.}\label{ex:sst2}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Classify the sentiment. Respond only with one of: negative,{} positive.} \\
+    User & \texttt{too much of storytelling moves away from solondz '{}s social critique ,{} casting its audience as that of intellectual lector in contemplation of the auteur '{}s professional injuries .} \\
+    Reference & \texttt{negative} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{SST-5.}\label{ex:sst5}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Classify the sentiment. Respond only with one of: very negative,{} negative,{} neutral,{} positive,{} very positive.} \\
+    User & \texttt{this loud and thoroughly obnoxious comedy about a pair of squabbling working-{}class spouses is a deeply unpleasant experience .} \\
+    Reference & \texttt{very negative} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{QNLI.}\label{ex:qnli}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Determine whether the sentence answers the question. Respond only with Yes or No.} \\
+    User & \texttt{Question:}\newline \texttt{When did Hu Yaobang visit Tibet?}\newline \texttt{Sentence:}\newline \texttt{Human rights organisations have been critical of the Beijing and Lhasa governments'{} approach to human rights in the region when cracking down on separatist convulsions that have occurred around monasteries and cities,{} most recently in the 2008 Tibetan unrest.}\newline \texttt{Answer:} \\
+    Reference & \texttt{No} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{TREC.}\label{ex:trec}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Classify the question type. Respond only with one of: Description,{} Entity,{} Expression,{} Human,{} Location,{} Number.} \\
+    User & \texttt{How do they find or choose witnesses to an execution ?} \\
+    Reference & \texttt{Description} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{COPA.}\label{ex:copa}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Solve the COPA causal reasoning problem. Choose the more plausible alternative and respond with exactly one of the two provided choice strings and nothing else.} \\
+    User & \texttt{Premise: The man asked the waiter to reheat his meal.}\newline \texttt{Which alternative is the more plausible cause of the premise?}\newline \texttt{}\newline \texttt{Choices:}\newline \texttt{-{} His meal was cold.}\newline \texttt{-{} His meal was spicy.}\newline \texttt{}\newline \texttt{Respond with exactly one of the two choices and nothing else.} \\
+    Reference & \texttt{His meal was cold.} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{SNLI.}\label{ex:snli}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Classify the relationship as Entailment,{} Neutral,{} or Contradiction. Respond only with the label.} \\
+    User & \texttt{Premise:}\newline \texttt{A gentleman is riding his bike in the city.}\newline \texttt{Hypothesis:}\newline \texttt{The man is outside.}\newline \texttt{Answer:} \\
+    Reference & \texttt{Entailment} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{RTE.}\label{ex:rte}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Determine whether the hypothesis follows from the premise. Respond only with Entailment or Not entailment.} \\
+    User & \texttt{Premise:}\newline \texttt{The IAEA board in February referred Iran to the Security Council,{} suggesting it had breached the Nuclear Nonproliferation Treaty and might be trying to make nuclear weapons.}\newline \texttt{Hypothesis:}\newline \texttt{Iran might be trying to make nuclear weapons according to the IAEA board.}\newline \texttt{Answer:} \\
+    Reference & \texttt{Entailment} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{MultiRC.}\label{ex:multirc}
+\leavevmode\hfill\tasktype{classification}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Read the paragraph,{} question,{} and proposed answer. Determine whether the proposed answer correctly answers the question. Answer with exactly one label: False or True.} \\
+    User & \texttt{Paragraph:}\newline \texttt{Sam Farragut is a sociopathic business executive in Southern California who forces a team of advertising agency employees to embark on a dangerous dirtbike trip to the Baja California desert in order to compete for his business .  The men are Warren Summerfield ,{} a suicidal middle-{}aged ad executive who has been fired from the agency ; the straightlaced Paul McIlvain who is inattentive to his wife ,{} and brash art designer Maxon who feels suddenly trapped after his girlfriend announces she is pregnant .  There are numerous long sequences of motorcycle riding on desert backroads .  Summerfield has been having an affair with McIlvian'{}s wife .  He has not told his wife that he was fired and is simply serving out his tenure at the agency while looking for a new position .  His wife is actually aware of the affair .  Farragut convinces the ad men to make the motorcycle journey on the pretext of looking for a location to shoot a commercial .  In reality ,{} Farragut is reckless and looking to involve the men in spontaneous edgy adventure of his own manipulation .  After they leave ,{} McIlvain'{}s wife suspects that Summerfield is planning to kill himself for the insurance money ,{} but she can not convince Summerfield'{}s wife to instigate a search .  The four men travel deeper into Mexico on isolated dirt roads .  At one point Summerfield contemplates plunging off a cliff .  After being humiliated by a young American couple in a Baja bar ,{} Farragut tracks them down on the beach while accompanied by Maxon .}\newline \texttt{Question:}\newline \texttt{Whose wife is having an affair with a suicidal man?}\newline \texttt{Proposed answer:}\newline \texttt{Mcllvain'{}s wife}\newline \texttt{Answer:} \\
+    Reference & \texttt{True} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{GSM8K.}\label{ex:gsm8k}
+\leavevmode\hfill\tasktype{reasoning}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{Solve the mathematics problem step by step. End your response with the final answer in the format '{}\#\#\#\# <{}answer>{}'{}.} \\
+    User & \texttt{A group of six friends planned to buy a car. The cost of the car is \$1700 and they plan to share the cost equally. They had a car wash to help raise funds,{} which would be taken out of the total cost. The remaining cost would be split between the six friends. At the car wash,{} they earn \$500. However,{} Brad decided not to join in the purchase of the car. How much more does each friend have to pay now that Brad isn'{}t participating?} \\
+    Reference & \texttt{Start by finding the total that is left,{} \$1700 car price -{} \$500 earned at car wash = \$<{}<{}1700-{}500=1200>{}>{}1200 remaining.}\newline \texttt{So the six friends should pay \$1200 / 6 people = \$<{}<{}1200/6=200>{}>{}200 each.}\newline \texttt{Since Brad is not joining,{} then the 5 friends have to split Brad'{}s share which is \$200/5 = \$<{}<{}200/5=40>{}>{}40 each.}\newline \texttt{\#\#\#\# 40} \\
+    Verified & \texttt{40} \\
+    \hline
+\end{tabularx}}
+
+\paragraph*{Countdown.}\label{ex:countdown}
+\leavevmode\hfill\tasktype{reasoning}\par\nopagebreak\smallskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    System & \texttt{You are a helpful assistant. You first think about the reasoning process in your mind and then provide the user with the answer.} \\
+    User & \texttt{Using the numbers [81,{} 63,{} 3],{} create an equation that equals 15. You can use basic arithmetic operations (+,{} -{},{} *,{} /) and each number can only be used once. Show your work in <{}think>{} <{}/think>{} tags. And return the final answer in <{}answer>{} <{}/answer>{} tags,{} for example <{}answer>{} (1 + 2) / 3 <{}/answer>{}.} \\
+    Reference & \texttt{((81-{}63)-{}3)} \\
+    Verified & \texttt{numbers [81,{} 63,{} 3],{} target 15} \\
+    \hline
+\end{tabularx}}

@@ -1,0 +1,135 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1.6cm,y=1.55cm]
+        \pgfmathdeclarefunction{scalarreference}{1}{\pgfmathparse{
+            0.2+2/(1+exp(-2.8*#1))}}
+        \def\scalarsamples{
+            -1.25/0.10,-0.95/-0.12,-0.60/0.12,-0.25/-0.08,
+            0.20/0.06,0.60/-0.12,0.95/0.10,1.25/-0.05}
+        \def\scalarintercept{0}
+        \def\scalarxorigin{-1.55}
+
+        \def\scalarcount{0}
+        \def\scalarsumxx{0}
+        \def\scalarsumxy{0}
+        \def\scalarsumyy{0}
+        \foreach \samplex/\sampleerror in \scalarsamples {
+            \pgfmathsetmacro{\sampleinput}{\samplex-\scalarxorigin}
+            \pgfmathsetmacro{\sampletarget}{
+                scalarreference(\samplex)+\sampleerror}
+            \pgfmathparse{\scalarcount+1}
+            \xdef\scalarcount{\pgfmathresult}
+            \pgfmathparse{\scalarsumxx+(\sampleinput)^2}
+            \xdef\scalarsumxx{\pgfmathresult}
+            \pgfmathparse{\scalarsumxy+
+                \sampleinput*(\sampletarget-\scalarintercept)}
+            \xdef\scalarsumxy{\pgfmathresult}
+            \pgfmathparse{\scalarsumyy+
+                (\sampletarget-\scalarintercept)^2}
+            \xdef\scalarsumyy{\pgfmathresult}
+        }
+        \pgfmathsetmacro{\scalarA}{\scalarsumxx/\scalarcount}
+        \pgfmathsetmacro{\scalarB}{\scalarsumxy/\scalarcount}
+        \pgfmathsetmacro{\scalarC}{\scalarsumyy/\scalarcount}
+        \pgfmathsetmacro{\scalarthetaopt}{\scalarB/\scalarA}
+        \pgfmathsetmacro{\scalarlossmin}{
+            \scalarC-\scalarB^2/\scalarA}
+        \pgfmathdeclarefunction{scalarloss}{1}{\pgfmathparse{
+            \scalarA*(#1)^2-2*\scalarB*#1+\scalarC}}
+
+        \def\scalarthetazero{0.12}
+        \pgfmathsetmacro{\scalarthetaone}{
+            \scalarthetaopt+0.4*(\scalarthetazero-\scalarthetaopt)}
+        \pgfmathsetmacro{\scalarthetatwo}{
+            \scalarthetaopt+0.4*(\scalarthetaone-\scalarthetaopt)}
+
+        \pgfmathsetmacro{\scalarhalfwidth}{
+            1.15*(\scalarthetaopt-\scalarthetazero)}
+        \pgfmathsetmacro{\scalarxscale}{1.4/\scalarhalfwidth}
+        \pgfmathsetmacro{\scalaryscale}{
+            1.95/(\scalarA*\scalarhalfwidth^2)}
+        \pgfmathdeclarefunction{scalarplotx}{1}{\pgfmathparse{
+            \scalarxscale*(#1-\scalarthetaopt)}}
+        \pgfmathdeclarefunction{scalarploty}{1}{\pgfmathparse{
+            0.22+\scalaryscale*(scalarloss(#1)-\scalarlossmin)}}
+
+        \begin{scope}
+            \draw[->,ThesisMuted] (-1.55,0) -- (1.65,0)
+                node[right,font=\footnotesize] {$x$};
+            \draw[->,ThesisMuted] (\scalarxorigin,0) -- (\scalarxorigin,2.4)
+                node[above,font=\footnotesize] {$y$};
+
+            \foreach \slope/\iteration/\shade/\linestyle in {
+                \scalarthetazero/0/50/densely dotted,
+                \scalarthetaone/1/75/dashed,
+                \scalarthetatwo/2/100/solid} {
+                \draw[ThesisOrange!\shade,line width=0.9pt,\linestyle]
+                    plot[domain=\scalarxorigin:1.4,samples=2]
+                    (\x,{\scalarintercept+\slope*(\x-\scalarxorigin)});
+                \node[right=2pt,font=\footnotesize,text=ThesisOrange!\shade]
+                    at (1.4,{\scalarintercept+\slope*(1.4-\scalarxorigin)})
+                    {$f_{\theta_{\iteration}}$};
+            }
+            \draw[ThesisBlue,line width=1.05pt]
+                plot[domain=\scalarxorigin:1.4,samples=2]
+                (\x,{\scalarthetaopt*(\x-\scalarxorigin)});
+            \node[right=2pt,font=\footnotesize,text=ThesisBlue]
+                at (1.4,{\scalarthetaopt*(1.4-\scalarxorigin)})
+                {$f_{\hat\theta}$};
+            \foreach \samplex/\sampleerror in \scalarsamples {
+                \node[point,fill=ThesisInk] at
+                    (\samplex,{scalarreference(\samplex)+\sampleerror}) {};
+            }
+            \node[align=center,font=\small] at (0.05,-0.65)
+                {\textbf{(a) Data and predictor}\\
+                $f_\theta(x)=\theta x$};
+        \end{scope}
+
+        \begin{scope}[shift={(4.65,0)}]
+            \draw[->,ThesisMuted] (-1.55,0) -- (1.65,0)
+                node[right,font=\footnotesize] {$\theta$};
+            \draw[->,ThesisMuted] (-1.55,0) -- (-1.55,2.4)
+                node[above,font=\footnotesize]
+                {$\hat{\mathcal{L}}_{\mathcal{D}_N}(\theta)$};
+            \draw[primarypath,line width=1pt]
+                plot[domain={\scalarthetaopt-\scalarhalfwidth}:
+                    {\scalarthetaopt+\scalarhalfwidth},samples=150]
+                ({scalarplotx(\x)},{scalarploty(\x)});
+
+            \foreach \start/\finish in {
+                \scalarthetazero/\scalarthetaone,
+                \scalarthetaone/\scalarthetatwo} {
+                \draw[->,ThesisMuted,line width=0.75pt,
+                    shorten <=3.5pt,shorten >=3.5pt]
+                    ({scalarplotx(\start)},{scalarploty(\start)})
+                    to[bend left=28]
+                    ({scalarplotx(\finish)},{scalarploty(\finish)});
+            }
+            \foreach \slope/\iteration/\shade/\labelpos/\labeldist in {
+                \scalarthetazero/0/50/below left/2pt,
+                \scalarthetaone/1/75/below left/2pt,
+                \scalarthetatwo/2/100/above right/3pt} {
+                \node[point,fill=ThesisOrange!\shade,draw=white,
+                    line width=0.4pt,minimum size=4.5pt]
+                    at ({scalarplotx(\slope)},{scalarploty(\slope)}) {};
+                \node[\labelpos=\labeldist,font=\footnotesize,text=ThesisOrange!\shade,
+                    fill=white,inner sep=1pt]
+                    at ({scalarplotx(\slope)},{scalarploty(\slope)})
+                    {$\theta_{\iteration}$};
+            }
+            \draw[ThesisMuted,densely dotted] (0,0) -- (0,0.22);
+            \node[point,fill=ThesisBlue,draw=ThesisBlue,minimum size=3.5pt]
+                at (0,0.22) {};
+            \node[below,font=\footnotesize,text=ThesisBlue] at (0,0) {$\hat\theta$};
+            \node[align=center,font=\small] at (0.05,-0.65)
+                {\textbf{(b) Empirical loss}\\
+                $\theta_0\longrightarrow\theta_1\longrightarrow\theta_2$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Two gradient-descent updates for $f_\theta(x)=\theta x$, using the observations of Figure~\ref{fig:empirical_risk_comparison}.
+    Left: the fitted lines.
+    Right: the corresponding parameters and empirical squared-error losses.
+    Matching orange shades link each line to its parameter; darker shades indicate later iterates.
+    Blue marks the optimal slope $\hat\theta$ and its predictor, which need not fit every observation exactly.}
+    \label{fig:scalar_parameter_training}
+\end{figure}

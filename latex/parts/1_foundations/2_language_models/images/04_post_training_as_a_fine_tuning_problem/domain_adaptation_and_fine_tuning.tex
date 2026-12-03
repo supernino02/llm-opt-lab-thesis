@@ -1,0 +1,66 @@
+% LOCKED
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[every node/.style={text=ThesisInk}]
+\pgfplotsset{
+    colormap={thesisL2}{color=(ThesisBlue!78) color=(ThesisBlue!40) color=(ThesisBlue!14) color=(ThesisBlue!5)},
+    colormap={thesisL1}{color=(ThesisMuted!70) color=(ThesisMuted!34) color=(ThesisMuted!12) color=(ThesisMuted!4)},
+    thesis surface axis/.style={
+        width=5.75cm,height=5.0cm,
+        view={12}{38},
+        axis lines=none,
+        xmin=-1.45,xmax=1.55,ymin=-1.05,ymax=1.05,zmin=0.15,zmax=3.2,
+        point meta min=0.2,point meta max=3.2,
+        clip=false,
+        title style={font=\small,yshift=-14pt},
+    },
+}
+\begin{axis}[thesis surface axis,name=pa,at={(0cm,0)},title={$\mathcal L_2$}]
+\addplot3[surf,colormap name=thesisL2,shader=faceted interp,faceted color=white,line width=.15pt,samples=25,samples y=17,domain=-1.45:1.55,y domain=-1.05:1.05] {(x^2-1)^2-0.5*x+0.75+0.4*y^2};
+\addplot3[ThesisOrange,line width=1.5pt,line cap=round] coordinates {(-0.3000,0.9500,2.1291) (-0.3296,0.9120,2.0820) (-0.3634,0.8755,2.0317) (-0.4014,0.8405,1.9770) (-0.4438,0.8069,1.9172) (-0.4901,0.7746,1.8524) (-0.5395,0.7436,1.7835) (-0.5910,0.7139,1.7128) (-0.6429,0.6853,1.6435) (-0.6934,0.6579,1.5794) (-0.7404,0.6316,1.5239) (-0.7823,0.6063,1.4788) (-0.8180,0.5821,1.4440) (-0.8471,0.5588,1.4182) (-0.8700,0.5364,1.3992) (-0.8873,0.5150,1.3850) (-0.9000,0.4944,1.3739) (-0.9092,0.4746,1.3648) (-0.9157,0.4556,1.3570) (-0.9203,0.4374,1.3501) (-0.9235,0.4199,1.3439) (-0.9257,0.4031,1.3383) (-0.9272,0.3870,1.3332) (-0.9282,0.3715,1.3285) (-0.9289,0.3566,1.3241) (-0.9294,0.3424,1.3201) (-0.9297,0.3287,1.3165) (-0.9299,0.3155,1.3131) (-0.9301,0.3029,1.3100) (-0.9302,0.2908,1.3071) (-0.9303,0.2792,1.3044) (-0.9303,0.2680,1.3020) (-0.9303,0.2573,1.2997) (-0.9304,0.2470,1.2977) (-0.9304,0.2371,1.2957) (-0.9304,0.2276,1.2940) (-0.9304,0.2185,1.2924) (-0.9304,0.2098,1.2909) (-0.9304,0.2014,1.2895) (-0.9304,0.1933,1.2882) (-0.9304,0.1856,1.2870) (-0.9304,0.1782,1.2859) (-0.9304,0.1710,1.2850) (-0.9304,0.1642,1.2840) (-0.9304,0.1576,1.2832) (-0.9304,0.1513,1.2824) (-0.9304,0.1453,1.2817) (-0.9304,0.1395,1.2810) (-0.9304,0.1339,1.2804) (-0.9304,0.1285,1.2799) (-0.9304,0.1234,1.2793) (-0.9304,0.1185,1.2789) (-0.9304,0.1137,1.2784) (-0.9304,0.1092,1.2780) (-0.9304,0.1048,1.2776) (-0.9304,0.1006,1.2773) (-0.9304,0.0966,1.2770) (-0.9304,0.0927,1.2767) (-0.9304,0.0890,1.2764) (-0.9304,0.0855,1.2762) (-0.9304,0.0820,1.2759) (-0.9304,0.0788,1.2757) (-0.9304,0.0756,1.2755) (-0.9304,0.0726,1.2754) (-0.9304,0.0697,1.2752) (-0.9304,0.0669,1.2750) (-0.9304,0.0642,1.2749) (-0.9304,0.0616,1.2748) (-0.9304,0.0592,1.2747) (-0.9304,0.0568,1.2745) (-0.9304,0.0545,1.2744) (-0.9304,0.0524,1.2743) (-0.9304,0.0503,1.2743) (-0.9304,0.0483,1.2742) (-0.9304,0.0463,1.2741) (-0.9304,0.0445,1.2740) (-0.9304,0.0427,1.2740) (-0.9304,0.0410,1.2739) (-0.9304,0.0393,1.2739) (-0.9304,0.0378,1.2738) (-0.9304,0.0363,1.2738)};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=white,draw=ThesisBlue,line width=.8pt] at (axis cs:1.0575,0.0076,0.2753) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisBlue,draw=white,line width=.3pt] at (axis cs:-0.3000,0.9500,2.1291) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisOrange,draw=white,line width=.3pt] at (axis cs:-0.9304,0.0363,1.2738) {};
+\node[above=2pt,font=\scriptsize,text=ThesisBlue,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:-0.3000,0.9500,2.1291) {$\theta_{\mathrm{pre}}$};
+\node[below=3pt,font=\scriptsize,text=ThesisOrange,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:-0.9304,0.0363,1.2738) {$\theta_{\mathrm{loc}}$};
+\node[font=\scriptsize,text=ThesisMuted,anchor=north,xshift=10pt,yshift=-3pt] at (rel axis cs:0.5,0,0) {higher final loss};
+\end{axis}
+\begin{axis}[thesis surface axis,name=pb,at={(5.25cm,0)},title={Stage 1: $\mathcal L_1$}]
+\addplot3[surf,colormap name=thesisL1,shader=faceted interp,faceted color=white,line width=.15pt,samples=25,samples y=17,domain=-1.45:1.55,y domain=-1.05:1.05] {0.42*((x-0.75)^2+(y-0.2)^2)+0.25};
+\addplot3[ThesisViolet,line width=1.5pt,line cap=round] coordinates {(-0.3000,0.9500,0.9893) (0.0528,0.6980,0.5983) (0.2871,0.5307,0.4259) (0.4426,0.4196,0.3499) (0.5459,0.3458,0.3164) (0.6145,0.2968,0.3017) (0.6600,0.2643,0.2951) (0.6902,0.2427,0.2923) (0.7103,0.2283,0.2910) (0.7237,0.2188,0.2904) (0.7325,0.2125,0.2902) (0.7384,0.2083,0.2901) (0.7423,0.2055,0.2900) (0.7449,0.2037,0.2900) (0.7466,0.2024,0.2900) (0.7477,0.2016,0.2900) (0.7485,0.2011,0.2900) (0.7490,0.2007,0.2900) (0.7493,0.2005,0.2900) (0.7496,0.2003,0.2900) (0.7497,0.2002,0.2900) (0.7498,0.2001,0.2900) (0.7499,0.2001,0.2900) (0.7499,0.2001,0.2900) (0.7499,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900) (0.7500,0.2000,0.2900)};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisBlue,draw=white,line width=.3pt] at (axis cs:-0.3000,0.9500,0.9893) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisViolet,draw=white,line width=.3pt] at (axis cs:0.7500,0.2000,0.2900) {};
+\node[above=2pt,font=\scriptsize,text=ThesisBlue,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:-0.3000,0.9500,0.9893) {$\theta_{\mathrm{pre}}$};
+\node[below=3pt,font=\scriptsize,text=ThesisViolet,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:0.7500,0.2000,0.2900) {$\theta_1^\star$};
+\node[font=\scriptsize,text=ThesisMuted,anchor=north,xshift=10pt,yshift=-3pt] at (rel axis cs:0.5,0,0) {new initialization};
+\end{axis}
+\begin{axis}[thesis surface axis,name=pc,at={(10.35cm,0)},title={Stage 2: $\mathcal L_2$}]
+\addplot3[surf,colormap name=thesisL2,shader=faceted interp,faceted color=white,line width=.15pt,samples=25,samples y=17,domain=-1.45:1.55,y domain=-1.05:1.05] {(x^2-1)^2-0.5*x+0.75+0.4*y^2};
+\addplot3[ThesisViolet,line width=.9pt,dash pattern=on 2.5pt off 1.5pt] coordinates {(-0.3000,0.9500,2.1291) (0.2871,0.5307,1.6011) (0.5459,0.3458,1.0577) (0.6600,0.2643,0.8065) (0.7103,0.2283,0.7012) (0.7325,0.2125,0.6566) (0.7423,0.2055,0.6374) (0.7466,0.2024,0.6290) (0.7485,0.2011,0.6253) (0.7493,0.2005,0.6237) (0.7497,0.2002,0.6230) (0.7499,0.2001,0.6227) (0.7499,0.2000,0.6225) (0.7500,0.2000,0.6225) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224) (0.7500,0.2000,0.6224)};
+\addplot3[ThesisOrange,line width=1.5pt,line cap=round] coordinates {(0.7500,0.2000,0.6224) (0.8406,0.1920,0.4705) (0.9149,0.1843,0.3726) (0.9697,0.1769,0.3212) (1.0063,0.1699,0.2985) (1.0288,0.1631,0.2897) (1.0418,0.1566,0.2862) (1.0490,0.1503,0.2846) (1.0529,0.1443,0.2837) (1.0550,0.1385,0.2829) (1.0562,0.1330,0.2823) (1.0568,0.1276,0.2818) (1.0571,0.1225,0.2813) (1.0573,0.1176,0.2808) (1.0574,0.1129,0.2803) (1.0574,0.1084,0.2799) (1.0574,0.1041,0.2796) (1.0574,0.0999,0.2792) (1.0574,0.0959,0.2789) (1.0574,0.0921,0.2786) (1.0575,0.0884,0.2784) (1.0575,0.0849,0.2781) (1.0575,0.0815,0.2779) (1.0575,0.0782,0.2777) (1.0575,0.0751,0.2775) (1.0575,0.0721,0.2773) (1.0575,0.0692,0.2772) (1.0575,0.0664,0.2770) (1.0575,0.0638,0.2769) (1.0575,0.0612,0.2767) (1.0575,0.0588,0.2766) (1.0575,0.0564,0.2765) (1.0575,0.0542,0.2764) (1.0575,0.0520,0.2763) (1.0575,0.0499,0.2762) (1.0575,0.0479,0.2762) (1.0575,0.0460,0.2761) (1.0575,0.0442,0.2760) (1.0575,0.0424,0.2760) (1.0575,0.0407,0.2759) (1.0575,0.0391,0.2759) (1.0575,0.0375,0.2758) (1.0575,0.0360,0.2758) (1.0575,0.0346,0.2757) (1.0575,0.0332,0.2757) (1.0575,0.0319,0.2757) (1.0575,0.0306,0.2756) (1.0575,0.0294,0.2756) (1.0575,0.0282,0.2756) (1.0575,0.0271,0.2755) (1.0575,0.0260,0.2755) (1.0575,0.0249,0.2755) (1.0575,0.0239,0.2755) (1.0575,0.0230,0.2755) (1.0575,0.0221,0.2754) (1.0575,0.0212,0.2754) (1.0575,0.0203,0.2754) (1.0575,0.0195,0.2754) (1.0575,0.0187,0.2754) (1.0575,0.0180,0.2754) (1.0575,0.0173,0.2754) (1.0575,0.0166,0.2754) (1.0575,0.0159,0.2753) (1.0575,0.0153,0.2753) (1.0575,0.0147,0.2753) (1.0575,0.0141,0.2753) (1.0575,0.0135,0.2753) (1.0575,0.0130,0.2753) (1.0575,0.0125,0.2753) (1.0575,0.0120,0.2753) (1.0575,0.0115,0.2753) (1.0575,0.0110,0.2753) (1.0575,0.0106,0.2753) (1.0575,0.0102,0.2753) (1.0575,0.0098,0.2753) (1.0575,0.0094,0.2753) (1.0575,0.0090,0.2753) (1.0575,0.0086,0.2753) (1.0575,0.0083,0.2753) (1.0575,0.0080,0.2753) (1.0575,0.0076,0.2753)};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=white,draw=ThesisBlue,line width=.8pt] at (axis cs:-0.9304,0.0363,1.2738) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisBlue,draw=white,line width=.3pt] at (axis cs:-0.3000,0.9500,2.1291) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisViolet,draw=white,line width=.3pt] at (axis cs:0.7500,0.2000,0.6224) {};
+\node[circle,inner sep=0pt,minimum size=4.6pt,fill=ThesisOrange,draw=white,line width=.3pt] at (axis cs:1.0575,0.0076,0.2753) {};
+\node[above=2pt,font=\scriptsize,text=ThesisBlue,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:-0.3000,0.9500,2.1291) {$\theta_{\mathrm{pre}}$};
+\node[below left=1pt,font=\scriptsize,text=ThesisViolet,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:0.7500,0.2000,0.6224) {$\theta_1^\star$};
+\node[below=3pt,font=\scriptsize,text=ThesisOrange,fill=white,fill opacity=.8,text opacity=1,inner sep=1pt,rounded corners=1pt] at (axis cs:1.0575,0.0076,0.2753) {$\theta_{\mathrm{post}}$};
+\node[font=\scriptsize,text=ThesisMuted,anchor=north,xshift=10pt,yshift=-3pt] at (rel axis cs:0.5,0,0) {lower final loss};
+\end{axis}
+\path (pb.east) -- (pc.west) node[midway,yshift=4pt,font=\Large,text=ThesisInk] {$+$};
+\path (pa.east) -- (pb.west) coordinate[midway] (split);
+\draw[ThesisGrid,line width=.6pt,dash pattern=on 2pt off 2pt] ([yshift=-6pt]split |- pa.south) -- ([yshift=8pt]split |- pa.north);
+\node[font=\small\bfseries,anchor=south] at ([yshift=9pt]pa.north) {Direct fine-tuning};
+\draw[ThesisMuted,line width=.5pt] ([xshift=14pt,yshift=9pt-3pt]pb.north west) -- ([xshift=14pt,yshift=9pt]pb.north west)
+    -- ([xshift=-14pt,yshift=9pt]pc.north east) -- ([xshift=-14pt,yshift=9pt-3pt]pc.north east);
+\path ([yshift=9pt]pb.north west) -- ([yshift=9pt]pc.north east) node[midway,anchor=south,font=\small\bfseries,fill=white,inner sep=2pt] {Staged fine-tuning};
+\end{tikzpicture}
+\caption{Schematic example of intermediate fine-tuning in a two-dimensional parameter space.
+The target objective $\mathcal L_2$ has a shallow and a deep basin separated by a ridge; all surfaces share the viewpoint and the coordinate scales.
+Left, direct fine-tuning: gradient descent on $\mathcal L_2$ from $\theta_{\mathrm{pre}}$ stays in the shallow basin and stops at the local minimum $\theta_{\mathrm{loc}}$.
+Right, staged fine-tuning: Stage~1 optimizes a different objective $\mathcal L_1$ and moves the parameters to $\theta_1^\star$, from which Stage~2 optimizes $\mathcal L_2$.
+Seen on $\mathcal L_2$, the Stage~1 trajectory (dashed) has crossed the ridge, so Stage~2 starts in the deep basin and reaches the lower minimum $\theta_{\mathrm{post}}$.
+Open circles mark the minimum of $\mathcal L_2$ that is not reached.
+}
+\label{fig:domain_adaptation_and_fine_tuning}
+\end{figure}

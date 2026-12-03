@@ -1,0 +1,287 @@
+\section{Single-Direction Zeroth-Order Methods}\label{sec:zeroth_order_fine_tuning_methods}
+
+The first-order implementations above obtain local information by differentiating either the supervised loss or policy log-probabilities.
+On the other hand, zeroth-order alternatives use scalar objective evaluations at perturbed parameters.
+
+Because they only require scalar evaluations, they apply to any of the objectives in Section~\ref{sec:objective_definition} (Table~\ref{tab:fine_tuning_components}).
+Section~\ref{subsec:zo_common_formulation} first sets out a common formulation shared with the population-based Evolution Strategies of Section~\ref{subsec:evolution_strategies}, before examining each method in detail.
+
+\begin{comment}
+Although the methods of this section are defined to approximate one random direction at a time, they natively generalize to sampling several directions per iteration, and then averaging their contributions.
+In that case, however, each direction is analyzed on its own, rather than jointly across a population.
+\end{comment}
+
+\subsection{A Common Formulation}\label{subsec:zo_common_formulation}
+
+The Gaussian estimator of Section~\ref{subsec:gaussian_sampling} is by definition isotropic, with a single scale $\sigma$ along every direction and finite-difference quotients.
+Here we retain the same perturbation-and-evaluation template, while allowing both the noise geometry and the weighting rule to vary across methods.
+
+Specifically, at iteration $k$ the noise geometry is defined by a \emph{covariance matrix} $\Sigma_k\in\mathbb{R}^{D\times D}$, whose structure and adaptation across iterations are examined in Sections~\ref{subsubsec:preconditioning_with_covariance} and~\ref{subsubsec:zo_comparative_summary}.
+Each iteration is composed of three stages.
+
+\paragraph*{Candidates.}
+We draw $p$ standard Gaussian vectors $z_j\sim\mathcal{N}(0,I_D)$ -- either independently or in \emph{antithetic} pairs --, scale them by $\Sigma_k^{1/2}$ to obtain the perturbations $\Sigma_k^{1/2}z_j\sim\mathcal{N}(0,\Sigma_k)$, and define the candidate set
+\begin{equation}\label{eq:zo_candidates}
+    \theta_k^{(j)}=\theta_k+\Sigma_k^{1/2}z_j
+    \sim\mathcal{N}(\theta_k,\Sigma_k),
+    \qquad
+    z_j\sim\mathcal{N}(0,I_D),
+    \qquad j=1,\ldots,p.
+\end{equation}
+The objective is then evaluated at each candidate, giving the values $\mathcal{L}_j=\mathcal{L}(\theta_k^{(j)})$.
+Each perturbation is hence a call to an \emph{oracle} that returns a scalar value, and the number of perturbed candidates $p$ is the \emph{population size} of the iteration.
+Some methods, such as HiZOO, additionally evaluate the current model $\mathcal{L}^{0}=\mathcal{L}(\theta_k)$ -- corresponding to the \emph{null perturbation} $z_0=0$ -- to gain more information about the local geometry.
+
+\paragraph*{Weights.}
+The values are then mapped into scalar \emph{weights} $w_1,\ldots,w_p$ -- one for each perturbation -- by a rule that characterizes the method.
+The simplest rule is the identity itself, $w_j=\mathcal{L}_j$, but other rules standardize -- using \emph{z-scores}, as in Section~\ref{subsec:isotropic_es} -- or rank the values -- as in Section~\ref{subsec:separable_nes}.
+
+\paragraph*{Update.}
+The model moves along the weighted sum of the same perturbations:
+\begin{equation}\label{eq:zo_common_update}
+    \boxed{
+    \theta_{k+1}=\theta_k-\frac{\alpha_k}{p}\,\Sigma_k^{1/2}\sum_{j=1}^{p}w_j\,z_j
+    },
+    \tag{ZO Update}
+\end{equation}
+where $\alpha_k>0$ is the learning rate.
+In particular, the step lies in the sampled subspace $\Phi_k$ of Section~\ref{subsec:ft_zeroth_order_estimations}, illustrated in Figure~\ref{fig:perturbation_planes}.
+In the notation of Section~\ref{sec:optimization_rules}, this is an optimizer $\Omega$ with direction $d_k=-\frac{1}{p}\Sigma_k^{1/2}\sum_jw_jz_j$.
+
+\subsubsection{Covariance as a Preconditioner}\label{subsubsec:preconditioning_with_covariance}
+
+For small perturbations, each value is approximately linear in its displacement, $\mathcal{L}_j \approx \mathcal{L}(\theta_k) + (\Sigma_k^{1/2}z_j)^\top \nabla\mathcal{L}(\theta_k)$, and with the weights $w_j = \mathcal{L}_j$ the constant term vanishes on average, since $z_j$ has zero mean, giving
+\begin{equation}\label{eq:zo_preconditioned_expectation}
+    \begin{aligned}
+        \mathbb{E}\!\left[\theta_{k+1}-\theta_k\right]
+        &\approx -\alpha_k\,\Sigma_k^{1/2}\,\mathbb{E}\!\left[zz^\top\right]\Sigma_k^{1/2}\nabla\mathcal{L}(\theta_k) \\
+        &= -\alpha_k\,\Sigma_k\,\nabla\mathcal{L}(\theta_k),
+    \end{aligned}
+    \tag{Preconditioned Update}
+\end{equation}
+which generalizes Equation~\eqref{eq:gaussian_directional_expectation}, where the identity covariance recovers the gradient itself.
+Here, the gradient is instead multiplied by $\Sigma_k$, which thus acts as a \emph{preconditioner}: the same matrix decides where the objective is evaluated and how far the model moves along each direction\footnote{As in Newton's method (Section~\ref{subsubsec:newton_method}), with $\Sigma_k$ in place of the inverse Hessian.}.
+
+\paragraph*{Full Covariance.}
+In its most general definition, the covariance matrix is \emph{full}: diagonal entries set the spread of each coordinate, while off-diagonal values correlate them.
+With this structure, noise can then be stretched along any direction of the parameter space -- an example is \emph{exponential Natural Evolution Strategies} (\textbf{xNES})~\cite{wierstra2014natural}.
+However, storing its independent entries requires $\mathcal{O}(D^2)$ memory -- which is out of reach for full-parameter LLM fine-tuning.
+
+\paragraph*{Block-Diagonal Structures.}
+A first restriction keeps the correlations only within groups of coordinates, discarding those between different groups: the covariance becomes \emph{block-diagonal}, and in an LLM the groups can naturally follow its weight tensors -- as illustrated in Figure~\ref{fig:qwen_architecture}, the model follows a natural per-block architecture.
+By~\eqref{eq:zo_preconditioned_expectation}, the update of each group then depends only on the gradient of that same group.
+Nonetheless, naively storing block-diagonal structures still requires $\mathcal{O}(K^2)$ memory -- with $K$ the size of the largest tensor -- which is still prohibitive in LLMs\footnote{For instance, the embedding matrix of Qwen2.5-14B has about $7.8\cdot10^{8}$ entries, so that its dense block would hold about $6\cdot10^{17}$, roughly 2.4 exabytes in single precision; a single MLP projection of Qwen2.5-0.5B would still require about 76 terabytes.}.
+For this reason, methods following this approach further restrict the memory requirements, e.g., by reducing the rank of the blocks -- as in LOZO~\cite{chenEnhancingZerothOrderFinetuning2024}.
+
+\paragraph*{Diagonal Approximations.}
+Pushing this restriction further, the covariance can be reduced to a diagonal matrix by discarding all correlations between coordinates:
+\begin{equation}\label{eq:zo_diagonal_covariance}
+    \Sigma_k=\operatorname{diag}\!\left(\sigma_{k,1}^{2},\ldots,\sigma_{k,D}^{2}\right),
+    \qquad
+    \sigma_{k,i}>0,
+\end{equation}
+where the $\sigma_{k,i}$ are the \emph{scales}, namely the standard deviations along the coordinates.
+Here $\Sigma_k^{1/2}=\operatorname{diag}(\sigma_{k,1},\ldots,\sigma_{k,D})$ scales each coordinate $i$ of $z_j$ by $\sigma_{k,i}$, and the covariance is represented by $D$ scalars requiring $\mathcal{O}(D)$ memory -- the same as one additional copy of the model, as for momentum.
+The noise remains \emph{anisotropic}, with a spread that depends on the direction, and, on average, each coordinate moves with a step size proportional to its own variance.
+This structure is used by HiZOO~\cite{zhao2025hizoo} and by separable Natural Evolution Strategies (SNES)~\cite{schaul2011high,wierstra2014natural}, which adapt the scales with different rules.
+
+\paragraph*{Isotropic Noise.}
+Finally, requiring all the scales to coincide, $\sigma_{k,i}=\sigma$, leaves a single scalar $\sigma>0$,
+\begin{equation}\label{eq:zo_isotropic_covariance}
+    \Sigma_k=\sigma^2 I_D,
+\end{equation}
+so that $\Sigma_k^{1/2}=\sigma I_D$ and the covariance requires $\mathcal{O}(1)$ memory.
+The noise is now \emph{isotropic}, with the same spread in every direction, and~\eqref{eq:zo_preconditioned_expectation} reduces to a gradient-descent step with step size $\alpha_k\sigma^2$, as in Section~\ref{subsubsec:gradient_descent} -- no preconditioning at all.
+MeZO~\cite{Malladi2023} and ES~\cite{salimans2017evolutionstrategiesscalablealternative,qiu2025evolution} implement this choice.
+
+Figure~\ref{fig:zo_covariance_structures} illustrates this progression.
+The block-diagonal case is omitted, since in two dimensions a block partition reduces either to the full matrix or to its diagonal.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/02_zeroth_order_fine_tuning_methods/covariance_structures}
+
+\subsubsection{State Adaptation and Comparative Summary}\label{subsubsec:zo_comparative_summary}
+
+While the covariance only describes the shape of the noise at a given iteration, completing a method requires defining: (i) a state $s_k$, (ii) how $s_k$ determines $\Sigma_k$ at each step, and (iii) an update rule $\Psi$ that -- if needed -- modifies $s_k$ along the training procedure,
+\begin{equation}\label{eq:zo_state_update}
+    \boxed{
+    s_{k+1}=\Psi\!\left(s_k,\{z_j\},\{\mathcal{L}_j\}\right)
+    },
+\end{equation}
+by taking into account the sampled directions and the values.
+
+A method is therefore specified by three choices: how the perturbations are drawn, the rule that computes the weights, and the covariance represented by the state together with the rule $\Psi$ that adapts it, as summarized in Table~\ref{tab:zo_strategies}.
+In this decomposition, the covariance $\Sigma_k$ governs where the objective is explored, the weighting rule aggregates the evaluations to decide where to move, and the update rule $\Psi$ carries information across steps, moving beyond an iteration-agnostic scheme.
+
+\input{parts/2_fine_tuning/2_optimization_methods/tables/02_zeroth_order_fine_tuning_methods/zo_strategies}
+
+For the controlled comparisons of Part~\ref{part:experiments}, we additionally introduce a few variants that modify one ingredient at a time within this common formulation, defining each beside its parent method.
+
+\subsection{MeZO}\label{subsec:mezo}
+
+\emph{Memory-Efficient Zeroth-Order} (\textbf{MeZO})~\cite{Malladi2023} is the simplest instance: a single antithetic pair $z_{1,2}=\pm z$ with isotropic scale $\Sigma_k^{1/2}=\sigma I_D$, so that $p=2$ and the values are $\mathcal{L}^{\pm}=\mathcal{L}(\theta_k\pm\sigma z)$.
+The weights are the values themselves, $w_{1,2}=\mathcal{L}^{\pm}$, and the isotropic covariance $\Sigma_k=\sigma^2I_D$ is fixed, so $\Psi$ is simply the identity.
+
+Substituting into~\eqref{eq:zo_common_update} gives
+\begin{equation}\label{eq:mezo_update}
+    \boxed{
+    \theta_{k+1}=\theta_k-\frac{\alpha_k}{2}\,\sigma\,\bigl(\mathcal{L}^{+}-\mathcal{L}^{-}\bigr)\,z
+    },
+\end{equation}
+which, rewritten as $\theta_k-\alpha_k\sigma^{2}\,\frac{\mathcal{L}^{+}-\mathcal{L}^{-}}{2\sigma}\,z$, is the Gaussian estimator of Section~\ref{subsec:gaussian_sampling} along a single direction with the centered difference~\eqref{eq:central_difference_1d} as its slope, and step size $\alpha_k\sigma^{2}$ on the Gaussian-smoothed objective (Figure~\ref{fig:perturbation_planes}).
+
+Each step, however, depends only on that directional slope: for the same $\mathcal{L}^{+}-\mathcal{L}^{-}$, MeZO takes the same step whether the objective is nearly flat along $z$ or sharply curved, as Figure~\ref{fig:hizoo_curvature_slice} shows in comparison with HiZOO.
+
+The contribution of MeZO lies rather in its implementation, shared by all the zeroth-order methods of this chapter and summarized in Algorithm~\ref{alg:zo_iteration}: the model is perturbed in place, and $z$ is regenerated from its seed whenever it is needed -- to move between the two evaluations, to restore $\theta_k$, and to apply the update, itself a perturbation.
+With no optimizer state beyond the scalar $\sigma$, fine-tuning thus requires the same memory as inference.
+\subsection{LOZO}\label{subsec:structured_and_reduced_space_zo}
+
+\emph{Low-Rank Zeroth-Order} (\textbf{LOZO})~\cite{chenEnhancingZerothOrderFinetuning2024} restricts MeZO to a low-dimensional subspace that is kept for several iterations before being resampled, motivated by the approximately low-rank structure of fine-tuning gradients.
+
+It keeps the antithetic pair $z_{1,2}=\pm z$ and identity weights of MeZO, while setting on each row of a weight matrix $W\in\mathbb{R}^{m\times n}$ (Equation~\eqref{eq:peft_lora}) the low-rank covariance block
+\begin{equation}\label{eq:lozo_perturbation}
+    \Sigma_{k,\mathrm{row}}=\sigma^{2}\,V_k V_k^{\top}\in\mathbb{R}^{n\times n},
+    \qquad
+    V_k\in\mathbb{R}^{n\times r},
+\end{equation}
+where $V_k$ has standard normal entries of rank $r\ll\min(m,n)$ -- usually $r=2$, $4$ or $8$~\cite{chenEnhancingZerothOrderFinetuning2024} -- stored in $s_k$ at $\mathcal{O}(nr)$ memory per matrix.
+The rule $\Psi$ resamples $V_k$ only every $\nu$ iterations -- typically $\nu=50$ or $100$ -- so that within each period LOZO acts as MeZO on a fixed subspace (Figure~\ref{fig:lozo_resampled_subspaces}), while across periods the set of reachable models is not restricted and no additional parameters are trained, unlike LoRA~\cite{hu2022lora}.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/02_zeroth_order_fine_tuning_methods/lozo_resampled_subspaces}
+
+\subsubsection{Isolating the Low-Rank Structure}\label{subsubsec:lozo_noise_matched}
+Because $\mathbb{E}[(V_kV_k^{\top})_{ii}]=r$, Equation~\eqref{eq:lozo_perturbation} perturbs matrix coordinates with variance $r\sigma^{2}$ rather than MeZO's $\sigma^{2}$ (while normalizing the update by $1/r$).
+To isolate the low-rank geometry from scale effects, our normalized variant (\textbf{n-LOZO}) rescales the perturbations and the update whenever $V_k$ is resampled -- the finite-sample counterpart of $\Sigma_{k,\mathrm{row}}=\frac{\sigma^{2}}{r}V_kV_k^{\top}$ -- so that the per-coordinate variance and step scale match MeZO at the same $\sigma$ and learning rate.
+
+\subsection{HiZOO}\label{subsec:curvature_aware_zo}
+
+MeZO and LOZO rely on slope information at a fixed scale $\sigma$: like gradient descent, they do not adapt to differences in curvature across directions.
+\emph{Hessian-Informed Zeroth-Order Optimizer} (\textbf{HiZOO})~\cite{zhao2025hizoo} brings a diagonal, zeroth-order counterpart of Newton's method (Section~\ref{subsubsec:newton_method}) into the framework of Table~\ref{tab:zo_strategies}.
+
+It keeps MeZO's antithetic pair and identity weights, but replaces the fixed scalar $\sigma$ with an adaptive diagonal covariance $\Sigma_k=\operatorname{diag}(\sigma_{k,1}^{2},\ldots,\sigma_{k,D}^{2})$, initialized at $\Sigma_0=\sigma^{2}I_D$ ($\sigma_{0,i}=\sigma$), hence increasing the memory cost by one extra parameter-sized vector ($\mathcal{O}(D)$).
+By~\eqref{eq:zo_preconditioned_expectation}, each variance $\sigma_{k,i}^2$ plays the role of an inverse diagonal Hessian entry: perturbations and steps shrink along sharply curved coordinates and widen along flatter ones.
+
+HiZOO adds a third evaluation at the current model $\theta_k$ itself, $\mathcal{L}^{0}=\mathcal{L}(\theta_k)$, to approximate how much the objective bends along the perturbation (Figure~\ref{fig:hizoo_curvature_slice}), rescaling perturbations and updates along the axes without rotating them.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/02_zeroth_order_fine_tuning_methods/hizoo_curvature_slice}
+
+Substituting into~\eqref{eq:zo_common_update}, while $\Psi$ updates each scale $\sigma_{k,i}$ via a moving average with smoothing factor $\beta\in[0,1)$\footnote{The original HiZOO paper sets $1-\beta=10^{-8}$~\cite{zhao2025hizoo}, and applies the updated $\Sigma_{k+1}^{1/2}$ in the parameter step.} over $c_k$ -- in proportion to $z_i^{2}$ --, gives
+\begin{equation}\label{eq:hizoo_state_update}
+    \boxed{
+    \begin{aligned}
+        \theta_{k+1}&=\theta_k-\frac{\alpha_k}{2}\,\Sigma_k^{1/2}\bigl(\mathcal{L}^{+}-\mathcal{L}^{-}\bigr)\,z,\\
+        \sigma_{k+1,i}&=\sigma_{k,i}\left(\beta+(1-\beta)\,\lvert c_k\rvert\,z_i^{2}\right)^{-1/2},
+    \end{aligned}
+    }
+    \qquad
+    c_k=\frac{\mathcal{L}^{+}+\mathcal{L}^{-}-2\mathcal{L}^{0}}{2\sigma^{2}},
+\end{equation}
+for $i=1,\ldots,D$, where $\sigma$ is the fixed initial scalar from $\Sigma_0=\sigma^{2}I_D$, so that $c_k$ measures curvature relative to the current scales $\sigma_{k,i}$ -- shrinking a coordinate scale when $\lvert c_k\rvert z_i^{2}>1$ and enlarging it otherwise.
+
+\subsubsection{Isolating the Diagonal Preconditioning}\label{subsubsec:hizoo_scalar}
+HiZOO modifies MeZO in two ways at once: it adapts the overall scale to $\lvert c_k\rvert$, and it attributes that single scalar across all $D$ coordinates through $z_i^{2}$.
+To separate the two effects, a scalar variant (\textbf{s-HiZOO}) maintains $\Sigma_k=\sigma_k^{2}I_D$ with a single shared scale $\sigma_k>0$, initialized at $\sigma_0=\sigma$, returning to $\mathcal{O}(1)$ memory:
+\begin{equation}\label{eq:hizoo_scalar_update}
+    \sigma_{k+1}=\sigma_k\left(\beta+(1-\beta)\,\lvert c_k\rvert\right)^{-1/2}.
+\end{equation}
+By~\eqref{eq:zo_preconditioned_expectation}, this reduces HiZOO to MeZO with its learning rate and its scale both scheduled by the curvature estimate -- its step is that of MeZO at the scale $\sigma$ with learning rate $\alpha_k(\sigma_k/\sigma)^{2}$, while its perturbations have scale $\sigma_k$ --, allowing Section~\ref{subsec:mezo_vs_hizoo} to test whether per-coordinate attribution adds anything beyond global rescaling at LLM scale.
+
+A second variant (\textbf{p-HiZOO}) acts as a control on that attribution: at every iteration, the scales $\sigma_{k,i}$ are randomly permuted across the coordinates.
+
+\section{Evolution Strategies}\label{subsec:evolution_strategies}
+While the methods of Section~\ref{sec:zeroth_order_fine_tuning_methods} estimate the gradient from a single random direction per iteration, \emph{Evolution Strategies} (\textbf{ES})~\cite{salimans2017evolutionstrategiesscalablealternative} implements Section~\ref{subsec:zo_common_formulation} by using a population $p$ of arbitrary size: at each iteration the update \emph{combines} all of them, jointly.
+
+Recently, this approach has been scaled to the full-parameter fine-tuning of language models with billions of parameters using populations in the order of tens, where it has been reported to be competitive with first-order methods such as GRPO~\cite{Shao2024DeepSeekMath} (Section~\ref{sec:grpo}) in RLVR settings~\cite{qiu2025evolution}.
+
+ES retains the same perturbation-and-evaluation template of Section~\ref{subsec:zo_common_formulation}, but reframes the problem as updating a \emph{search distribution} $\mathcal{N}(\theta_k,\Sigma_k)$ over models, rather than once at a time -- i.e, the anchor $\theta_k$.
+Following the covariance progression of Section~\ref{subsubsec:preconditioning_with_covariance} -- scalar, diagonal, and full --, full-covariance adaptation (xNES~\cite{wierstra2014natural}) is once again infeasible at LLM scale, so the following two subsections cover the two tractable cases: isotropic ES (Section~\ref{subsec:isotropic_es}) and diagonal Natural Evolution Strategies (Section~\ref{subsec:separable_nes}).
+
+\subsection{ES}\label{subsec:isotropic_es}
+
+In the isotropic case, the search distribution is $\mathcal{N}(\theta_k,\sigma^{2}I_D)$, and the expected objective is the Gaussian-smoothed objective $\mathcal{L}_{\sigma}(\theta_k)$ of Equation~\eqref{eq:gaussian_smoothed_objective}.
+Writing $p_{\theta}(\tilde\theta)=\mathcal{N}(\tilde\theta\mid\theta,\sigma^{2}I_D)$, the gradient of this expected objective can once again be written without differentiating $\mathcal{L}$:
+\begin{equation}\label{eq:es_score_function}
+\begin{aligned}
+    \nabla_{\theta}\mathcal{L}_{\sigma}(\theta)
+    &=\mathbb{E}_{\tilde\theta\sim p_{\theta}}\!\left[\mathcal{L}(\tilde\theta)\,\nabla_{\theta}\log p_{\theta}(\tilde\theta)\right]\\
+    &=\mathbb{E}_{\tilde\theta\sim p_{\theta}}\!\left[\mathcal{L}(\tilde\theta)\,\frac{\tilde\theta-\theta}{\sigma^{2}}\right]
+    =\frac{1}{\sigma}\,\mathbb{E}_{z\sim\mathcal{N}(0,I_D)}\!\left[\mathcal{L}(\theta+\sigma z)\,z\right],
+\end{aligned}
+\end{equation}
+where the second equality uses the closed-form log-derivative of a Gaussian and the last substitutes $\tilde\theta=\theta+\sigma z$.
+Unsurprisingly, we recover the score-function identity of Equation~\eqref{eq:score_function_identity}; in this case, rather than applying it over responses, it is applied within the parameter space: the population is a sample from the search distribution.
+
+\paragraph*{The Update.}
+ES uses a fixed isotropic scale $\sigma$ -- just like MeZO -- and draws $p$ independent noise vectors as realizations from the search distribution.
+Its weights are the \emph{z-scores} of the population's objective values,
+\begin{equation}\label{eq:es_zscore}
+    w_j=\frac{\mathcal{L}_j-\bar{\mathcal{L}}}{\hat s},
+    \qquad
+    \bar{\mathcal{L}}=\frac{1}{p}\sum_{i=1}^{p}\mathcal{L}_i,
+    \qquad
+    \hat s=\sqrt{\frac{1}{p}\sum_{i=1}^{p}(\mathcal{L}_i-\bar{\mathcal{L}})^{2}},
+    \tag{Z-Score}
+\end{equation}
+so that the weights have zero mean and unit root mean square, and are set to zero -- with no step -- when the $p$ values coincide.
+Substituting~\eqref{eq:es_zscore} and $\Sigma_k^{1/2}=\sigma I_D$ into~\eqref{eq:zo_common_update} gives the ES update:
+\begin{equation}\label{eq:es_update}
+    \boxed{
+    \theta_{k+1}=\theta_k-\frac{\alpha_k}{p}\,\sigma\sum_{j=1}^{p}w_j\,z_j
+    }.
+\end{equation}
+Candidates that are better than the population average receive a positive z-score, so that the model moves towards them and away from the others, as illustrated in Figure~\ref{fig:es_snes_search_distributions} -- the update does not hence depend on the scale of the objective, but just on the relative performances.
+
+Notably,~\eqref{eq:es_zscore} is the same normalization used by the group-relative advantages of GRPO in Equation~\eqref{eq:grpo_advantage}; the difference is in their source of randomness: GRPO holds the policy -- i.e, the parameters -- fixed and samples a group of responses stochastically, and instead ES samples a population of perturbed policies from the search distribution -- allowing deterministic (e.g., greedy) generation during evaluation.
+
+Finally, since each $z_j$ is regenerated from its seed, the $p$ evaluations can be distributed over independent workers that exchange only seeds and scalar values~\cite{salimans2017evolutionstrategiesscalablealternative}, hence allowing for a fast, \emph{embarrassingly parallel} distributed implementation.
+
+\subsection{NES}\label{subsec:separable_nes}
+\emph{Natural Evolution Strategies} (\textbf{NES})~\cite{wierstra2014natural} generalize isotropic ES by adapting also the shape of the search distribution,  alongside its mean: all parameters of the distribution follow the \emph{natural gradient}~\cite{amari1998natural} of the expected objective.
+Restricting the search distribution to the diagonal covariance $\Sigma_k=\operatorname{diag}(\sigma_{k,1}^{2},\ldots,\sigma_{k,D}^{2})$ (Equation~\eqref{eq:zo_diagonal_covariance}) gives \emph{Separable} NES (\textbf{SNES})~\cite{schaul2011high}, whose state stores the $D$ coordinate scales $\sigma_{k,i}$, once again initialized at $\Sigma_0=\sigma^{2}I_D$ -- defining $\sigma_{0,i}=\sigma$, hence using only $\mathcal{O}(D)$ memory.
+
+In SNES, the weights depend only on the \emph{rank} of each candidate: denoting by $r_j\in\{1,\ldots,p\}$ the position of candidate $j$ when the population is sorted by increasing objective value,
+\begin{equation}\label{eq:snes_weights}
+    w_j=1-p\,\frac{\hat u_{r_j}}{\sum_{r=1}^{p}\hat u_{r}},
+    \qquad
+    \hat u_{r}=\max\!\left(0,\,\ln\!\left(\tfrac{p}{2}+1\right)-\ln r\right),\tag{Ranking}
+\end{equation}
+so that the weights sum to zero, the best candidates receive the most negative ones, and the update is invariant to any monotone transformation of the objective.
+The natural-gradient updates of the mean and of the scales are then
+\begin{equation}\label{eq:snes_update}
+    \boxed{
+    \begin{aligned}
+        \theta_{k+1}&=\theta_k-\frac{\alpha_k}{p}\,\Sigma_k^{1/2}\sum_{j=1}^{p}w_j\,z_j,\\
+        \sigma_{k+1,i}&=\sigma_{k,i}\exp\!\left(-\frac{\eta}{2p}\sum_{j=1}^{p}w_j\left(z_{j,i}^{2}-1\right)\right),
+    \end{aligned}
+    }
+    \qquad
+    i=1,\ldots,D,
+\end{equation}
+where $\eta>0$ is the learning rate of the scales.
+The mean follows~\eqref{eq:zo_common_update} directly, while the scales adapt to the candidates: as shown in Figure~\ref{fig:es_snes_search_distributions}, $\Sigma_k$ stretches along directions where large moves pay off and shrinks along the others.
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/02_zeroth_order_fine_tuning_methods/es_snes_search_distributions}
+
+\paragraph*{Relation to HiZOO.}
+SNES and HiZOO end up with the same mechanism -- a diagonal covariance $\Sigma_k$ whose coordinate scales $\sigma_{k,i}$ shrink along steep directions and widen along flat ones -- even though they start from different ideas: adapting a search distribution versus estimating curvature.
+Both also update $\sigma_{k,i}$ multiplicatively, and differ only in where they get the signal: HiZOO pays an extra evaluation at the anchor, whereas SNES reads it directly from the population.
+
+\subsubsection{Isolating the Scale Adaptation}\label{subsubsec:snes_variants}
+SNES behaves differently from ES for two reasons: it replaces z-scores with rank-based weights, and it adapts the coordinate scales $\sigma_{k,i}$ at $\mathcal{O}(D)$ memory cost.
+To separate the two effects, a first variant (\textbf{z-SNES}) replaces the rank-based weights~\eqref{eq:snes_weights} with the z-scores~\eqref{eq:es_zscore}, leaving the updates of Equation~\eqref{eq:snes_update} unchanged.
+The update of the mean then coincides with that of ES whenever the scales are equal across coordinates, so that the two methods differ only by the adaptation of $\Sigma_k$, and coincide for $\eta=0$.
+
+A second variant (\textbf{p-SNES}) acts as a control on that adaptation: in the update of $\sigma_{k,i}$, the weights are randomly permuted across the perturbations -- while the update of the mean still uses the original ones.
+The scales are then still modified at every iteration, but the association between the objective values and the noise that produced them is broken.
+Hence, the increments of each log-scale in Equation~\eqref{eq:snes_update},
+\begin{equation}\label{eq:snes_log_scale_walk}
+    \log\sigma_{k+1,i}-\log\sigma_{k,i}=-\frac{\eta}{2p}\sum_{j=1}^{p}w_j\left(z_{j,i}^{2}-1\right),
+\end{equation}
+are independent, with zero mean and variance $\eta^{2}\sum_jw_j^{2}/(2p^{2})$: each log-scale performs a random walk, with standard deviation $\frac{\eta}{2p}\sqrt{2K\sum_jw_j^{2}}$ after $K$ iterations. 
+In practice, this is the spread that the scales of SNES reach whenever its weights carry no information about the single coordinates.
+
+\section*{Comparison on a Toy Landscape}
+Having introduced the first-order and zeroth-order algorithms discussed in this chapter, we close with an illustrative comparison of their trajectories on a shared two-dimensional toy landscape in Figure~\ref{fig:zo_methods_comparison}.
+Placed side by side on the same curved ravine, the panels summarize how the different update rules, subspace restrictions, and search geometries behave in a controlled low-dimensional setting.
+Nonetheless, the paths provide geometric intuition rather than a performance comparison at matched evaluation budgets: in particular, the balance between population size and dimension differs substantially between this two-dimensional example ($p\gg D$) and the LLM experiments of Part~\ref{part:experiments} ($p\ll D$).
+
+\input{parts/2_fine_tuning/2_optimization_methods/images/02_zeroth_order_fine_tuning_methods/zo_methods_comparison}

@@ -1,0 +1,112 @@
+\pgfmathtruncatemacro{\previousindex}{\drawindex-1}
+\pgfmathsetmacro{\drawinput}{\drawx-\sgrxorigin}
+\pgfmathsetmacro{\drawtarget}{sgrreference(\drawx)+\drawerror}
+\pgfmathsetmacro{\sgrbefore}{\csname sgrtheta\previousindex\endcsname}
+\pgfmathsetmacro{\sgrafter}{\csname sgrtheta\drawindex\endcsname}
+\pgfmathtruncatemacro{\beforeshade}{45+18*\previousindex}
+\pgfmathtruncatemacro{\aftershade}{45+18*\drawindex}
+\begin{scope}[shift={(0,\sgrrowshift)}]
+        \begin{scope}
+            \draw[->,ThesisMuted] (\sgrxorigin,0) -- (1.65,0)
+                node[right,font=\footnotesize] {$x$};
+            \draw[->,ThesisMuted] (\sgrxorigin,0) -- (\sgrxorigin,2.4)
+                node[above,font=\footnotesize] {$y$};
+
+            \draw[ThesisOrange!\beforeshade,line width=0.6pt,dashed]
+                plot[domain=\sgrxorigin:1.4,samples=2]
+                (\x,{\sgrbefore*(\x-\sgrxorigin)});
+            \node[right=2pt,font=\footnotesize,text=ThesisOrange!\beforeshade]
+                at (1.4,{\sgrbefore*(1.4-\sgrxorigin)})
+                {$f_{\theta_{\previousindex}}$};
+            \draw[ThesisOrange!\aftershade,line width=1.05pt,dashed]
+                plot[domain=\sgrxorigin:1.4,samples=2]
+                (\x,{\sgrafter*(\x-\sgrxorigin)});
+            \node[right=2pt,font=\footnotesize,text=ThesisOrange!\aftershade]
+                at (1.4,{\sgrafter*(1.4-\sgrxorigin)})
+                {$f_{\theta_{\drawindex}}$};
+
+            \foreach \samplex/\sampleerror in \sgrsamples {
+                \node[point,fill=black!30] at
+                    (\samplex,{sgrreference(\samplex)+\sampleerror}) {};
+            }
+            \node[point,fill=ThesisViolet,minimum size=4.5pt,text=ThesisViolet] at (\drawx,\drawtarget) {};
+            \ifnum\drawindex=3\relax
+                \node[below right=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisViolet]
+                    at (\drawx,\drawtarget) {$\xi_{\drawindex}$};
+            \else
+                \node[above left=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisViolet]
+                    at (\drawx,\drawtarget) {$\xi_{\drawindex}$};
+            \fi
+            \node[align=center,font=\small] at (0.05,-0.65)
+                {\textbf{Step \drawindex}};
+        \end{scope}
+
+        \begin{scope}[shift={(4.65,0)}]
+            \draw[->,ThesisMuted] (-1.55,0) -- (1.65,0)
+                node[right,font=\footnotesize] {$\theta$};
+            \draw[->,ThesisMuted] (-1.55,0) -- (-1.55,2.4)
+                node[above,font=\footnotesize] {Loss};
+
+            \begin{scope}
+                \clip (-1.4,0) rectangle (1.4,2.3);
+                \draw[ThesisViolet,line width=0.9pt,dotted,line cap=round]
+                    plot[domain={\sgrthetaopt-\sgrhalfwidth}:
+                        {\sgrthetaopt+\sgrhalfwidth},samples=160]
+                    ({sgrplotx(\x)},
+                    {0.22+\sgryscale*((\drawinput*\x-\drawtarget)^2-\sgrlossmin)});
+            \end{scope}
+
+            \draw[primarypath,line width=1pt]
+                plot[domain={\sgrthetaopt-\sgrhalfwidth}:
+                    {\sgrthetaopt+\sgrhalfwidth},samples=150]
+                ({sgrplotx(\x)},{sgrploty(\x)});
+            \pgfmathsetmacro{\sgrlabeltheta}{\sgrthetaopt+\sgrhalfwidth}
+            \node[right=3pt,font=\footnotesize]
+                at ({sgrplotx(\sgrlabeltheta)},{sgrploty(\sgrlabeltheta)})
+                {$\hat{\mathcal{L}}_{\mathcal{D}_N}(\theta)$};
+            \node[right=3pt,font=\footnotesize,text=ThesisViolet]
+                at ({sgrplotx(\sgrlabeltheta)},
+                    {0.22+\sgryscale*((\drawinput*\sgrlabeltheta-\drawtarget)^2-\sgrlossmin)})
+                {$\ell(\theta,\xi_{\drawindex})$};
+            \draw[ThesisMuted,densely dotted] (0,0) -- (0,0.22);
+            \node[below,font=\footnotesize] at (0,0) {$\hat\theta$};
+
+            \coordinate (sgrbefore) at
+                ({sgrplotx(\sgrbefore)},{sgrploty(\sgrbefore)});
+            \coordinate (sgrafter) at
+                ({sgrplotx(\sgrafter)},{sgrploty(\sgrafter)});
+            \ifnum\drawindex=3\relax
+                \draw[->,ThesisMuted,line width=0.85pt,
+                    shorten <=3.5pt,shorten >=3.5pt]
+                    (sgrbefore) to[bend right=30] (sgrafter);
+            \else
+                \draw[->,ThesisMuted,line width=0.85pt,
+                    shorten <=3.5pt,shorten >=3.5pt]
+                    (sgrbefore) to[bend left=22] (sgrafter);
+            \fi
+            \node[point,fill=ThesisOrange!\beforeshade,draw=white,
+                line width=0.4pt,minimum size=4.5pt,text=ThesisOrange!\beforeshade] at (sgrbefore) {};
+            \node[point,fill=ThesisOrange!\aftershade,draw=white,line width=0.4pt,
+                minimum size=4.5pt,text=ThesisOrange!\aftershade] at (sgrafter) {};
+            \ifnum\drawindex=3\relax
+                \node[above right=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisOrange!\beforeshade]
+                    at (sgrbefore) {$\theta_{\previousindex}$};
+                \node[above left=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisOrange!\aftershade]
+                    at (sgrafter) {$\theta_{\drawindex}$};
+            \else
+                \node[below left=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisOrange!\beforeshade]
+                    at (sgrbefore) {$\theta_{\previousindex}$};
+                \node[above right=3pt,font=\footnotesize,
+                    fill=white,inner sep=1pt,text=ThesisOrange!\aftershade]
+                    at (sgrafter) {$\theta_{\drawindex}$};
+            \fi
+            \node[align=center,font=\small] at (0.05,-0.65)
+                {$\theta_{\previousindex}\longrightarrow\theta_{\drawindex}$};
+        \end{scope}
+
+\end{scope}

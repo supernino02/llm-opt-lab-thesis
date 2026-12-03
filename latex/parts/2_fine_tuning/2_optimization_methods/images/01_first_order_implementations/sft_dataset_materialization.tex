@@ -1,0 +1,63 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk},
+        card/.style={draw=ThesisGrid,rounded corners=3pt,fill=white,
+            minimum height=1.85cm},
+        flow/.style={->,thick,ThesisMuted}
+    ]
+        \node[align=center] at (2.4,1.65)
+            {$\mathcal{D}_{\mathrm{demo}}$\\
+            \textcolor{ThesisBlue}{Input $\mathbf{x}_i$} $\longrightarrow$
+            \textcolor{ThesisOrange}{output $\mathbf{y}_i$}};
+        \node[align=center] at (10,1.65)
+            {$\mathcal{D}_{\mathrm{SFT}}$\\
+            \textcolor{ThesisBlue}{Context $\mathbf{c}_{i,t}$} $\longrightarrow$
+            \textcolor{ThesisOrange}{next token $y_{i,t}$}};
+
+        \node[card,minimum width=4.8cm] (left1) at (2.4,0) {};
+        \node[align=center] at (2.4,0.55)
+            {\textcolor{ThesisBlue}{What is two plus two?}};
+        \draw[flow] (2.4,0.25) -- (2.4,-0.25);
+        \node[align=center] at (2.4,-0.55)
+            {\textcolor{ThesisOrange}{It is four}};
+
+        \node[card,minimum width=4.8cm] (left2) at (2.4,-2.5) {};
+        \node[align=center] at (2.4,-1.95)
+            {\textcolor{ThesisBlue}{What is four minus three?}};
+        \draw[flow] (2.4,-2.25) -- (2.4,-2.75);
+        \node[align=center] at (2.4,-3.05)
+            {\textcolor{ThesisOrange}{It is one}};
+
+        \node[card,minimum width=8.2cm] (right1) at (10,0) {};
+        \node[font=\scriptsize] at (10,0) {
+            \renewcommand{\arraystretch}{1.6}
+            \begin{tabular}{@{}>{\raggedleft\arraybackslash}p{4.5cm}@{\hspace{0.65cm}}c@{\hspace{0.65cm}}p{0.65cm}@{}}
+                \textcolor{ThesisBlue}{What is two plus two?} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{It} \\
+                \textcolor{ThesisBlue}{What is two plus two? It} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{is} \\
+                \textcolor{ThesisBlue}{What is two plus two? It is} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{four}
+            \end{tabular}
+        };
+        \node[card,minimum width=8.2cm] (right2) at (10,-2.5) {};
+        \node[font=\scriptsize] at (10,-2.5) {
+            \renewcommand{\arraystretch}{1.6}
+            \begin{tabular}{@{}>{\raggedleft\arraybackslash}p{4.5cm}@{\hspace{0.65cm}}c@{\hspace{0.65cm}}p{0.65cm}@{}}
+                \textcolor{ThesisBlue}{What is four minus three?} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{It} \\
+                \textcolor{ThesisBlue}{What is four minus three? It} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{is} \\
+                \textcolor{ThesisBlue}{What is four minus three? It is} &
+                $\longrightarrow$ & \textcolor{ThesisOrange}{one}
+            \end{tabular}
+        };
+        \draw[flow] (left1.east) -- (right1.west);
+        \draw[flow] (left2.east) -- (right2.west);
+    \end{tikzpicture}
+    \caption{Two equivalent representations of the supervised data: input--output demonstrations $(\mathbf{x}_i,\mathbf{y}_i)$ (left) and context--next-token pairs $(\mathbf{c}_{i,t},y_{i,t})$ under teacher forcing (right), where $\mathbf{c}_{i,t}=[\mathbf{x}_i,\mathbf{y}_{i,<t}]$.
+    Spaces and terminating tokens \texttt{<EOS>} are omitted for clarity.}
+    \label{fig:sft_dataset_materialization}
+\end{figure}

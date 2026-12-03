@@ -1,0 +1,85 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\footnotesize, text=ThesisInk},
+        token/.style={draw=ThesisMuted, rounded corners=1.5pt,
+            minimum width=0.72cm, minimum height=0.46cm,
+            inner sep=2pt, font=\scriptsize},
+        context/.style={token, fill=ThesisContextFill, draw=ThesisBlue},
+        target/.style={token, fill=ThesisTargetFill, draw=ThesisOrange},
+        corpus/.style={draw=ThesisMuted!65, rounded corners=2pt,
+            minimum width=2.05cm, minimum height=0.48cm,
+            fill=ThesisPanelFill, font=\scriptsize},
+        tokenizer/.style={draw=ThesisBlue, fill=ThesisBlue, text=white,
+            rounded corners=2pt, minimum width=1.45cm, minimum height=0.44cm,
+            font=\scriptsize},
+        group/.style={draw=ThesisMuted!65, rounded corners=3pt, inner sep=4pt},
+        pair/.style={draw=ThesisMuted!55, dashed, rounded corners=2.5pt,
+            inner xsep=4pt, inner ysep=2.5pt},
+        flow/.style={->, semithick, draw=ThesisMuted}
+    ]
+        \node[font=\footnotesize\bfseries] at (-4,2.05) {Corpus};
+        \foreach \cy in {1.4,0.75,0.1}{
+            \foreach \offset in {0.12,0.06}{
+                \draw[draw=ThesisMuted!45, fill=white, rounded corners=2pt]
+                    ({-5.025+\offset},{\cy-0.24+\offset})
+                    rectangle ++(2.05,0.48);
+            }
+        }
+        \node[corpus] (web) at (-4,1.4) {Web pages};
+        \node[corpus] at (-4,0.75) {Books};
+        \node[corpus] at (-4,0.1) {Scientific texts};
+        \node at (-4,-0.5) {$\vdots$};
+
+        \node (text) at (2.2,1.4) {\texttt{The sky is bluish}};
+        \draw[flow] ([xshift=0.12cm]web.east) -- (text.west);
+        \node[tokenizer] (tokenizer) at (2.2,0.55) {Tokenizer};
+        \draw[flow] (text.south) -- (tokenizer.north);
+
+        \foreach \i/\word in {1/The,2/sky,3/is,4/bl,5/uish}{
+            \node[token] (s\i) at ({0.2+1.0*(\i-1)},-0.35) {\word};
+        }
+        \node[group, fit=(s1)(s5)] (sequence) {};
+        \draw[flow] (tokenizer.south) -- (sequence.north);
+
+        \draw[flow] (sequence.south) -- (2.2,-1.2);
+        \node[text=ThesisBlue] at (1,-1.48) {Context $\mathbf{x}_i$};
+        \node[text=ThesisOrange] at (4.2,-1.48) {Target $y_i$};
+
+        \node[context] (a1) at (0.2,-2.1) {The};
+        \node[target] (t1) at (4.2,-2.1) {sky};
+        \draw[flow] (a1.east) -- (t1.west);
+        \node[pair, fit=(a1)(t1)] (pair1) {};
+
+        \foreach \i/\word in {1/The,2/sky}{
+            \node[context] (a2\i) at ({0.2+0.8*(\i-1)},-2.92) {\word};
+        }
+        \node[target] (t2) at (4.2,-2.92) {is};
+        \draw[flow] (a22.east) -- (t2.west);
+        \node[pair, fit=(a21)(t2)] (pair2) {};
+
+        \node[yshift=0.1cm] at (2.2,-3.48) {$\vdots$};
+
+        \foreach \i/\word in {1/The,2/sky,3/is,4/bl}{
+            \node[context] (a3\i) at ({0.2+0.8*(\i-1)},-4.04) {\word};
+        }
+        \node[target] (t3) at (4.2,-4.04) {uish};
+        \draw[flow] (a34.east) -- (t3.west);
+        \node[pair, fit=(a31)(t3)] (pair3) {};
+
+        \node[draw=ThesisBlue, rounded corners, fill=ThesisPanelFill,
+            inner xsep=12pt, inner ysep=8pt] (dataset) at (-4,-3.07)
+            {$\mathcal{D}_{\mathrm{pre}}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{N}$};
+
+        \draw[semithick, draw=ThesisMuted, rounded corners=2pt]
+            (pair1.west) -| (-1.25,-3.07)
+            (pair2.west) -| (-1.25,-3.07)
+            (pair3.west) -| (-1.25,-3.07);
+        \draw[flow] (-1.25,-3.07) -- (dataset.east);
+    \end{tikzpicture}
+    \caption{Text from each document of the corpus is tokenized before constructing prefix--target pairs.
+        The process is illustrated from the first to the last prefix of a single sequence and repeated across all training sequences to form $\mathcal{D}_{\mathrm{pre}}$.
+        Token boundaries follow the Qwen2.5 tokenizer~\cite{qwen25}; leading spaces are omitted from the displayed tokens.}
+    \label{fig:pretraining-pair-construction}
+\end{figure}

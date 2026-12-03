@@ -1,0 +1,79 @@
+\section{Post-Training}\label{sec:post_training_as_fine_tuning}
+
+After the pre-training phase, the resulting model is usually referred to as a \emph{base model}.
+Although such a model has already acquired substantial knowledge and general capabilities, a further training phase is typically required to adapt it to specific tasks or user needs.
+Next-token prediction on a broad corpus does not explicitly optimize instruction following or alignment with the user's intent, as illustrated in Table~\ref{tab:post_training_progression}.
+
+Autoregressive pre-training trains the model to assign high probability to continuations observed in the training corpus.
+Additional training steps -- such as those shown in Figure~\ref{fig:olmo3_stage_costs_and_scores} -- can steer these capabilities towards the behaviours expected from an interactive, user-facing language model~\cite{lambert2025reinforcementlearninghumanfeedback}.
+
+The last training phase is broadly referred to as \emph{post-training}.
+Historically, one of its main objectives has been the alignment of the model with human instructions and preferences~\cite{Ouyang2022InstructGPT}, although post-training is now also used to improve specific capabilities such as mathematical reasoning~\cite{Shao2024DeepSeekMath}, code generation~\cite{DeepSeekV3}, and tool use~\cite{schick2023toolformer}.
+For the purposes of this thesis, the main post-training strategies are grouped into three broad families, following the terminology adopted in~\cite{lambert2025reinforcementlearninghumanfeedback}:
+\begin{itemize}
+    \item \emph{Supervised Fine-Tuning} (\textbf{SFT}), in which the model is trained on examples consisting of prompts paired with desired responses (Sections~\ref{subsec:post_training_supervision} and~\ref{sec:gradient_based_supervised_fine_tuning}).
+    A common form is \emph{Instruction Fine-Tuning} (\textbf{IFT}, Section~\ref{subsubsec:instruction_fine_tuning}), where the examples teach the model to follow natural language instructions and produce responses in a suitable format.
+    SFT is a common initial stage of post-training, but it can also target other tasks and is not a prerequisite for every subsequent method.
+
+    \item \emph{Preference Fine-Tuning} (\textbf{PreFT}), in which the supervision specifies preferences between alternative responses, given a set of prompts (Section~\ref{subsec:preference_supervision}).
+    This family includes both \emph{Reinforcement Learning from Human Feedback} (\textbf{RLHF}), where the offline data is commonly used to construct a reward signal for subsequent policy optimization, and methods such as \emph{Direct Preference Optimization} (\textbf{DPO})~\cite{rafailov2023dpo}, which construct a policy objective directly from the preference pairs without a separately trained reward model or an online reinforcement learning loop.
+
+    \item \emph{Reinforcement Learning with Verifiable Rewards} (\textbf{RLVR}), in which model responses are evaluated through automatically computable rewards or verifiers (Sections~\ref{subsubsec:verifiable_rewards} and~\ref{sec:policy_gradient_methods}).
+    This framework is particularly suitable for domains such as mathematics, code, and formal reasoning, where generated responses can often be checked without a learned reward model or manual grading.
+\end{itemize}
+
+\input{parts/1_foundations/2_language_models/tables/04_post_training_as_a_fine_tuning_problem/post_training_progression}
+
+Notably, post-training is often implemented as a sequence of multiple stages, each initialized from the model obtained at the preceding one.
+A common example is to first use SFT to obtain an instruction-following model and then apply preference-based or reward-based optimization.
+
+\subsection{Multi-Stage Fine-Tuning}
+\label{subsec:fine_tuning_domain_adaptation}
+
+Two questions naturally arise when viewing post-training as a sequence of fine-tuning problems.
+Here we provide a high-level discussion of the motivations for this design choice, while implementation details are deferred to Part~\ref{part:fine_tuning}.
+
+\paragraph*{Why not combine all post-training stages at once?}
+Post-training is usually organized as a sequence of optimization stages, each initialized from the checkpoint obtained at the preceding stage.
+Denoting by $\mathcal{L}_s$ the objective used at stage $s=1,\ldots,S$, this pipeline can be represented as
+\begin{equation}\label{eq:posttraining_objective}
+    \theta_s^\star
+    :=
+    \operatorname{Opt}_s
+    \left(\mathcal{L}_s;\theta_{s,0}\right),
+    \qquad
+    \theta_{s,0}:=\theta_{s-1}^\star,
+    \qquad
+    s=1,\ldots,S,
+\end{equation}
+where $\theta\in\mathbb{R}^D$ denotes the model parameters, $\mathcal{L}_s:\mathbb{R}^D\rightarrow\mathbb{R}$ is the scalar objective induced by the supervision of stage $s$, and $\operatorname{Opt}_s$ denotes an iterative procedure that approximately optimizes this objective.
+The sequence is anchored at the pre-trained model ($\theta_0^\star:=\theta_{\mathrm{pre}}$) and terminates at the final post-trained checkpoint ($\theta_{\mathrm{post}}:=\theta_S^\star$).
+
+The practical motivation for sequential training can be understood\footnote{Sequential training is a common design choice, not a universal requirement.
+Joint and unified approaches have also been proposed, with benefits depending on the training setting~\cite{Cheng2024InstructionPretraining,Chen2026CooperativeSFTRL,Song2026UnifiedTraining}.} through three complementary considerations:
+\begin{itemize}
+
+    \item \emph{Heterogeneous objectives:} SFT, PreFT, and RLVR rely on different supervision signals and optimization objectives, as discussed in Section~\ref{sec:objective_definition}.
+    Their simultaneous optimization requires balancing updates, which can be challenging when the signals from different objectives conflict~\cite{Chen2026CooperativeSFTRL}.
+
+    \item \emph{Behavioural dependencies:} On-policy RL relies on sampling responses that provide informative feedback.
+    With sparse outcome-based rewards, an initial model may rarely produce successful responses, even when its outputs are diverse.
+    When all responses sampled for a prompt receive identical rewards, group-relative methods such as GRPO (Section~\ref{sec:grpo}) obtain no relative reward advantage from that group~\cite{yu2025dapoopensourcellmreinforcement}.
+    Preliminary training can improve task performance and adherence to the required format, making subsequent reward-based optimization more informative\footnote{SFT is often used before RL, but it is not strictly necessary.
+    For example, DeepSeek-R1-Zero applies RL directly to a pre-trained base model~\cite{Guo2025DeepSeekR1}.}.
+
+    \item \emph{Optimization trajectories and intermediate adaptation:} In non-convex optimization, the starting point can influence the solution reached.
+    Intermediate training can provide a more suitable initialization for a later stage~\cite{Liu2026Midtraining,li2026getting}.
+    Figure~\ref{fig:domain_adaptation_and_fine_tuning} illustrates this possibility in a toy example, where the model is first adapted to a domain-specific dataset before being fine-tuned on a task-specific dataset.
+
+\end{itemize}
+
+\input{parts/1_foundations/2_language_models/images/04_post_training_as_a_fine_tuning_problem/domain_adaptation_and_fine_tuning}
+
+\paragraph*{Why not train from scratch on the target data?}
+Fine-tuning reuses the capabilities acquired during pre-training, allowing the same model to serve as the starting point for multiple downstream tasks~\cite{Pan2010TransferLearning}.
+The substantial cost of pre-training, illustrated in Figure~\ref{fig:olmo3_stage_costs_and_scores}, is therefore shared across these adaptations rather than incurred again for each task.
+This reuse can also reduce the amount of task-specific data needed to obtain a useful model~\cite{zhouLIMALessMore2023}.
+
+Nevertheless, adapting a large model can still require substantial computation and memory, especially when repeated across tasks.
+This motivates methods that reduce the resources required for each adaptation, including parameter-efficient fine-tuning~\cite{hu2022lora} (Section~\ref{sec:search_space_parametrization}) and memory-efficient zeroth-order optimization~\cite{Malladi2023} (Section~\ref{sec:zeroth_order_fine_tuning_methods}), developed in Part~\ref{part:fine_tuning}.

@@ -1,0 +1,10 @@
+\chapter{Post-Training Algorithms}\label{chap:optimization_methods}
+The preceding chapter separated the supervision and target objective from the search-space parametrization, gradient-information mechanism, and optimization rules.
+In practice, concrete algorithms prescribe specific subsets of these choices -- and, in zeroth-order optimization, tightly couple how local information is sampled with how the parameters are updated.
+Section~\ref{sec:first_order_implementations} considers first-order implementations: backpropagation for demonstration-based CE and policy-gradient methods for verifiable rewards.
+Sections~\ref{sec:zeroth_order_fine_tuning_methods} and~\ref{subsec:evolution_strategies} then develop zeroth-order alternatives that rely solely on scalar evaluations of a chosen objective, with single-direction estimators and population-based Evolution Strategies, respectively.
+The learning problems remain those defined in Section~\ref{sec:objective_definition}.
+
+\input{parts/2_fine_tuning/2_optimization_methods/sections/01_first_order_implementations}
+
+\input{parts/2_fine_tuning/2_optimization_methods/sections/02_zeroth_order_fine_tuning_methods}

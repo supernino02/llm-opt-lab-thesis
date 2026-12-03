@@ -1,0 +1,98 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=0.9cm,y=1.2cm]
+        \pgfmathdeclarefunction{gausscdf}{1}{\pgfmathparse{%
+            1/(1+exp(-1.5976*max(min(#1,3.2),-3.2)
+                *(1+0.04417*max(min(#1,3.2),-3.2)^2)))}}
+
+        \begin{scope}
+            \draw[->,ThesisMuted] (-3.55,0) -- (3.45,0)
+                node[right,font=\footnotesize] {$x$};
+            \draw[->,ThesisMuted] (-3.55,0) -- (-3.55,3.35)
+                node[above,font=\footnotesize] {Objective value};
+
+            \draw[ThesisBlue,line width=0.65pt]
+                plot[domain=-3.2:3.15,samples=400]
+                (\x,{0.12*(\x+0.5)^2+0.55*sin(deg(2.7*\x))+1.05});
+            \draw[ThesisViolet,dashed,line width=0.75pt]
+                plot[domain=-3.2:3.15,samples=400]
+                (\x,{0.12*((\x+0.5)^2+0.3*0.3)
+                    +0.55*exp(-3.645*0.3*0.3)*sin(deg(2.7*\x))+1.05});
+            \draw[primarypath,ThesisOrange,line width=1pt]
+                plot[domain=-3.2:3.15,samples=400]
+                (\x,{0.12*((\x+0.5)^2+0.8*0.8)
+                    +0.55*exp(-3.645*0.8*0.8)*sin(deg(2.7*\x))+1.05});
+
+            \pgfmathsetmacro{\commonminx}{-0.5771578}
+            \draw[ThesisMuted,dotted,thick]
+                (\commonminx,0) -- (\commonminx,1.0739332);
+            \node[below,font=\footnotesize,inner sep=1pt] at (\commonminx,-0.03)
+                {$x^{\star}\approx x_{\sigma}\approx x_{\sigma'}$};
+            \node[point,fill=ThesisBlue,minimum size=4.5pt]
+                at (\commonminx,0.5007572) {};
+            \node[point,fill=ThesisViolet,minimum size=4.5pt]
+                at (\commonminx,0.6653611) {};
+            \node[point,fill=ThesisOrange,minimum size=4.5pt] at (\commonminx,1.0739332) {};
+
+            \node[font=\small,align=center] at (-0.05,-1.05)
+                {\textbf{(a) Differentiable, nonconvex}};
+        \end{scope}
+
+        \begin{scope}[shift={(7.6,0)}]
+            \draw[->,ThesisMuted] (-2.75,0) -- (2.65,0)
+                node[right,font=\footnotesize] {$x$};
+            \draw[->,ThesisMuted] (-2.75,0) -- (-2.75,3.35)
+                node[above,font=\footnotesize] {Objective value};
+
+            \draw[ThesisBlue,line width=0.65pt]
+                plot[domain=-2.45:0,samples=80]
+                (\x,{0.2*\x*\x+1.8});
+            \draw[ThesisBlue,line width=0.65pt]
+                plot[domain=0:2.45,samples=80]
+                (\x,{0.2*\x*\x+0.6});
+            \draw[ThesisViolet,dashed,line width=0.75pt]
+                plot[domain=-2.45:2.45,samples=300]
+                (\x,{0.2*(\x*\x+0.15*0.15)+0.6+1.2*gausscdf(-\x/0.15)});
+            \draw[primarypath,ThesisOrange,line width=1pt]
+                plot[domain=-2.45:2.45,samples=300]
+                (\x,{0.2*(\x*\x+0.4*0.4)+0.6+1.2*gausscdf(-\x/0.4)});
+
+            \node[point,fill=white,draw=ThesisBlue,line width=0.7pt,
+                minimum size=5pt] at (0,1.8) {};
+            \node[point,fill=ThesisBlue,minimum size=4.5pt] at (0,0.6) {};
+
+            \pgfmathsetmacro{\smoothminx}{0.68638804}
+            \pgfmathsetmacro{\smoothminy}{0.77792622}
+            \draw[ThesisMuted,dotted,thick] (0,0) -- (0,0.6);
+            \draw[ThesisMuted,dotted,thick] (0.37150319,0) -- (0.37150319,0.64005939);
+            \draw[ThesisMuted,dotted,thick] (\smoothminx,0) -- (\smoothminx,\smoothminy);
+            \node[anchor=base east,font=\footnotesize,inner sep=1pt] at (0.05,-0.38)
+                {$x^{\star}$};
+            \node[anchor=base,font=\footnotesize,inner sep=1pt] at (0.37150319,-0.38)
+                {$x_{\sigma}$};
+            \node[anchor=base west,font=\footnotesize,inner sep=1pt]
+                at (\smoothminx-0.05,-0.38) {$x_{\sigma'}$};
+            \node[point,fill=ThesisViolet,minimum size=4.5pt]
+                at (0.37150319,0.64005939) {};
+            \node[point,fill=ThesisOrange,minimum size=4.5pt] at (\smoothminx,\smoothminy) {};
+
+            \node[font=\small,align=center] at (-0.05,-1.05)
+                {\textbf{(b) Discontinuous, minimizable}};
+        \end{scope}
+
+        \draw[ThesisBlue,line width=0.65pt] (-1.5,4.2) -- (-0.95,4.2);
+        \node[right,font=\footnotesize] at (-0.85,4.2) {$f$};
+        \draw[ThesisViolet,dashed,line width=0.75pt] (0.2,4.2) -- (0.75,4.2);
+        \node[right,font=\footnotesize] at (0.85,4.2) {Smaller $\sigma$};
+        \draw[primarypath,ThesisOrange,line width=1pt] (3.2,4.2) -- (3.75,4.2);
+        \node[right,font=\footnotesize] at (3.85,4.2) {Larger $\sigma'$};
+        \node[point,fill=ThesisInk,minimum size=4.5pt] at (6.3,4.2) {};
+        \node[right,font=\footnotesize] at (6.45,4.2) {Minimizer};
+    \end{tikzpicture}
+    \caption{
+        Gaussian smoothing of two objectives (blue) at scales $\sigma<\sigma'$ (dashed and solid curves).
+        (a) For the objective in Figure~\ref{fig:nonconvex_minimization}, stronger smoothing removes the additional local minima, with the minimizer of the smoothed objective remaining close to the original one.
+        (b) Smoothing makes a discontinuous objective differentiable but need not preserve the minimizer of the original objective.
+        }
+    \label{fig:gaussian_smoothing}
+\end{figure}

@@ -1,0 +1,51 @@
+% LOCKED
+\begin{table}[htbp]
+    \centering
+    \small
+
+    \caption{
+        Time of an optimization step, speedup and accuracy change of the ES runs in Figure~\ref{fig:peft_compute_pareto} and of MeZO and LOZO, on Qwen2.5-3B with TREC, each relative to the reference (ref) above it; the rows without an optimizer are those of ES, which optimize exact-match VR, whereas MeZO and LOZO optimize CE.
+        The accuracy is the median over the seeds at the best iteration of their mean; $^{\dagger}$the mean over the seeds of the best iteration of each run.
+    }
+    \label{tab:peft_compute}
+
+    \begin{tabular}{@{\hspace{3pt}}l@{\hspace{8pt}}l r r r@{\hspace{3pt}}}
+        \hline
+        \multicolumn{2}{@{\hspace{3pt}}l}{\textbf{Method}} & \shortstack{\textbf{GPU-s}\\\textbf{/ step}} & \textbf{Speedup} & \shortstack{$\boldsymbol{\Delta}$\textbf{Acc}\\\textbf{(pp)}} \\
+        \hline
+        all & tensors (ref) & 70.52 & $1.00\times$ & $0.0$ \\
+        all but & token embeddings & 66.51 & $1.06\times$ & $+2.0$ \\
+         & attention, query/key/value & 67.64 & $1.04\times$ & $+1.0$ \\
+         & attention, output & 68.44 & $1.03\times$ & $+1.0$ \\
+         & MLP, gate and up & 50.89 & $1.39\times$ & $-1.6$ \\
+         & MLP, down & 60.46 & $1.17\times$ & $-13.0$ \\
+         & normalizations & 70.57 & $1.00\times$ & $+1.4$ \\
+        only & token embeddings & 37.07 & $1.90\times$ & $-25.2$ \\
+         & attention, query/key/value & 35.84 & $1.97\times$ & $-7.0$ \\
+         & attention, output & 35.50 & $1.99\times$ & $-21.5$ \\
+         & MLP, gate and up & 51.93 & $1.36\times$ & $-14.7$ \\
+         & MLP, down & 42.78 & $1.65\times$ & $-1.2$ \\
+         & normalizations & 34.89 & $2.02\times$ & $-44.8$ \\
+        LoRA & every projection & 105.72 & $0.67\times$ & $-15.0$ \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{1-5}\arrayrulecolor{black}
+        all & blocks (ref) & 66.51 & $1.00\times$ & $0.0$ \\
+        all but & first quarter & 58.04 & $1.15\times$ & $-4.8$ \\
+         & second quarter & 58.16 & $1.14\times$ & $-2.0$ \\
+         & third quarter & 58.28 & $1.14\times$ & $-2.5$ \\
+         & fourth quarter & 58.16 & $1.14\times$ & $-0.5$ \\
+        only & first quarter & 41.58 & $1.60\times$ & $-15.5$ \\
+         & second quarter & 41.70 & $1.60\times$ & $-17.1$ \\
+         & third quarter & 41.67 & $1.60\times$ & $-17.9$ \\
+         & fourth quarter & 41.72 & $1.59\times$ & $-18.0$ \\
+        random 75\% & drawn once & 67.99 & $0.98\times$ & $-0.2$ \\
+         & redrawn at every iteration & 68.12 & $0.98\times$ & $0.0$ \\
+        random 25\% & drawn once & 67.60 & $0.98\times$ & $-4.3$ \\
+         & redrawn at every iteration & 68.14 & $0.98\times$ & $-3.8^{\dagger}$ \\
+        \arrayrulecolor{black!20}\cmidrule[0.3pt]{1-5}\arrayrulecolor{black}
+        MeZO & $\sigma=10^{-3}$ (ref) & 12.39 & $1.00\times$ & $0.0$ \\
+         & $\sigma\approx1.4\cdot10^{-4}$ & 12.39 & $1.00\times$ & $-2.4$ \\
+        LOZO & $\sigma\approx1.4\cdot10^{-4}$ & 13.03 & $0.95\times$ & $+0.2$ \\
+         & $\sigma=10^{-3}$ & 13.46 & $0.92\times$ & $-0.5$ \\
+        \hline
+    \end{tabular}
+\end{table}

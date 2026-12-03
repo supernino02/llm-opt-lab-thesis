@@ -1,0 +1,23 @@
+\begin{minialgorithm}[0.92\textwidth]{One iteration of the common formulation.}
+\label{alg:zo_iteration}
+\begin{algorithmic}
+\Require Model $\theta_k$, state $s_k$ and its covariance $\Sigma_k$, step size $\alpha_k$, rules \textsc{Weigh} and $\Psi$.
+\State Draw a minibatch $\mathcal{B}$ and the seeds of $z_1,\ldots,z_p$.
+\For{$j=1,\ldots,p$}
+    \State $\theta\gets\textsc{Perturb}(\theta,\Sigma_k,\{(1,z_j)\})$;\quad $\mathcal{L}_j\gets\mathcal{L}(\theta;\mathcal{B})$. \Comment{candidate $\theta_k+\Sigma_k^{1/2}z_j$}
+    \State $\theta\gets\textsc{Perturb}(\theta,\Sigma_k,\{(-1,z_j)\})$. \Comment{restore $\theta_k$}
+\EndFor
+\State $(w_1,\ldots,w_p)\gets\textsc{Weigh}(\mathcal{L}_1,\ldots,\mathcal{L}_p)$.
+\State $s_{k+1}\gets\Psi(s_k,\{z_j\},\{\mathcal{L}_j\})$. \Comment{new $\Sigma_{k+1}$ within $s_{k+1}$}
+\State $\theta\gets\textsc{Perturb}\big(\theta,\Sigma_k,\{(-\alpha_kw_j/p,\,z_j)\}_{j=1}^{p}\big)$. \Comment{update to $\theta_{k+1}$}
+\State \Return $\theta_{k+1}=\theta$ and $s_{k+1}$.
+\Statex
+\Function{Perturb}{$\theta,\Sigma,\{(c_l,z_l)\}_{l}$} \Comment{returns $\theta+\Sigma^{1/2}\sum_{l}c_l\,z_l$}
+    \State Reset the generator of each $z_l$ to its seed.
+    \For{$b=1,\ldots,M$} \Comment{$\Sigma=\operatorname{blockdiag}(\Sigma_1,\ldots,\Sigma_M)$}
+        \State Draw the $b$-th block $z_{l,b}$ of each $z_l$;\quad $\theta_b\gets\theta_b+\Sigma_b^{1/2}\sum_{l}c_l\,z_{l,b}$.
+    \EndFor
+    \State \Return $\theta$.
+\EndFunction
+\end{algorithmic}
+\end{minialgorithm}

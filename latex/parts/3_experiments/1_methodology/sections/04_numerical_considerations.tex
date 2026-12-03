@@ -1,0 +1,15 @@
+% LOCKED
+\section{Numerical Considerations}\label{sec:numerical_considerations}\label{subsec:rounding_in_place}\label{sec:numerical_precision_confounder}
+Models such as Qwen2.5 are released in \textbf{bf16}~\cite{qwen25}, so retaining their native precision is a natural choice for the memory-efficient fine-tuning promoted by MeZO and ES~\cite{Malladi2023,qiu2025evolution}.
+In-place perturbations can cause the parameters to drift through rounding, while small optimization updates can be rounded away; in \textbf{bf16}, these errors can be large enough to compromise optimization.
+Figure~\ref{fig:precision_sweep} shows the resulting degradation for MeZO.
+
+\input{parts/3_experiments/1_methodology/images/04_numerical_considerations/precision_sweep}
+
+In these experiments, the degradation affects MeZO and ES optimizing CE, while ES optimizing VR does not show the same failure.
+A similarly limited effect of restoration drift under verifiable rewards was reported by Asilis et al.~\cite{Asilis2026RevisitingThickets} when auditing in-place \textbf{bf16} perturbations in RandOpt~\cite{ganNeuralThicketsDiverse2026}, which shares the codebase and \textbf{bf16} setup of ES.
+
+Two simple remedies are \textbf{fp16} storage, which offers finer precision at the same memory cost, and \emph{anchor restoration}: restoring a saved copy of the current parameters before each candidate evaluation.
+While the anchor prevents restoration drift, it requires an additional parameter copy; furthermore, this approach  does not prevent rounding errors within the atomic updates.
+Either remedy avoids the degradation observed here; unless stated otherwise, the zeroth-order runs use at least one of them, and both whenever memory allows.
+

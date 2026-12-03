@@ -1,0 +1,160 @@
+% LOCKED
+\section{Gradient Access and Estimation}
+\label{sec:gradient_information}
+
+Once the objective function and the admissible search space have been specified, the next component of the post-training framework concerns the mechanism used to obtain the local information required to guide the optimization.
+
+In the standard setting, this information is provided by derivatives of the objective with respect to the trainable parameters, computed through first-order methods~\cite{nocedal2006numerical, bottou2018optimization}.
+However, for Large Language Models, the computational and memory requirements associated with gradient computation may become a significant bottleneck~\cite{rajbhandari2020zero, zhangRevisitingZerothOrderOptimization2024}: storing gradients, intermediate activations, and optimizer states during backpropagation can require up to $12\times$ the memory of inference alone~\cite{Malladi2023}, becoming prohibitive for large models in memory-constrained settings.
+
+Accordingly, this section first briefly reviews the first-order mechanisms used in conventional LLM post-training, then highlights the challenges that arise when the objective is defined through multi-token responses sampled from the model -- as in the reinforcement learning setting introduced before.
+The remainder of the section then focuses on \emph{Zeroth-Order} (\textbf{ZO}) methods~\cite{NesterovSpokoiny2017, Larson_2019}, which estimate gradient information using the model in an \emph{inference} context -- leveraging the mathematical tools introduced in Sections~\ref{subsec:finite_difference_approximations}--\ref{subsec:gaussian_sampling}.
+
+\subsection{First-Order Gradient Information}\label{subsec:first_order_gradient_information}
+
+When dealing with continuous optimization problems, the most direct way to obtain local information about the objective is through its derivatives, as in the gradient descent update~\eqref{eq:gradient_descent_update} and its stochastic variants such as Algorithm~\ref{alg:stochastic_gradient_descent} (SGD)~\cite{bottou2018optimization, ruderOverviewGradientDescent2017}.
+In general, given an objective $\mathcal{L}:\mathbb{R}^{D}\rightarrow\mathbb{R}$ and a current iterate $\theta_k$, a first-order method assumes access to
+\begin{equation}
+    g_k
+    =
+    \nabla_{\theta}
+    \mathcal{L}(\theta_k).
+\end{equation}
+For neural networks, this gradient is computed through \emph{backpropagation}~\cite{rumelhart1986learning, goodfellow2016deep}, implemented in modern deep learning frameworks via reverse-mode \emph{automatic differentiation}~\cite{griewank2008evaluating, baydin2018automatic, paszke2019pytorch}.
+A structural requirement arises within this paradigm: to propagate gradients via the chain rule, the composite mapping from the parameters $\theta$ to the objective $\mathcal{L}(\theta)$ must be continuous and (sub)differentiable with respect to $\theta$ -- i.e., both the loss function (with respect to the outputs) and the forward computation graph (with respect to $\theta$) must admit well-defined derivatives.
+
+Standard supervised objectives such as the cross-entropy loss -- i.e., the negative log-likelihood of Equation~\eqref{eq:next_token_nll}~\cite{bengio2003neural, radford2019language} -- satisfy this condition directly, as they operate continuously on the predicted probability distributions and are therefore suitable for backpropagation.
+
+\subsubsection{Score-Function Gradients}
+\label{subsubsec:score_function_gradients}
+
+A different approach is required when the computational graph is interrupted by a non-differentiable operation, such as discontinuous loss functions or the discrete sampling of token sequences from the model~\cite{wiher2022decoding, mohamed2020monte}.
+
+Notably, the reward-based post-training objective introduced in Equation~\eqref{eq:generic_reward_objective}~\cite{Ouyang2022InstructGPT, lambert2025reinforcementlearninghumanfeedback, davis2025objective} is defined through the expectation of a scalar reward function evaluated on multi-token responses \emph{sampled} autoregressively from the policy $\pi_{\theta}$:
+\begin{equation}
+    J_{\mathrm{RL}}(\theta)
+    =
+    \mathbb{E}_{\mathbf{x}\sim Q}
+    \left[
+        \mathbb{E}_{
+            \mathbf{y}
+            \sim
+            \pi_{\theta}(\cdot\mid\mathbf{x})
+        }
+        \left[
+            r(\mathbf{x},\mathbf{y})
+        \right]
+    \right].
+\end{equation}
+In the case of a discrete response space bounded by a maximum sequence length $T_{\max}$ -- a finite subset of $\mathcal{Y}^{\leq T_{\max}}$ for language models -- the inner expectation can be written explicitly as a finite sum over all admissible trajectories:
+\begin{equation}
+    J_{\mathrm{RL}}(\theta)
+    =
+    \mathbb{E}_{\mathbf{x}\sim Q}
+    \left[
+        \sum_{\mathbf{y}\in\mathcal{Y}^{\leq T_{\max}}}
+        r(\mathbf{x},\mathbf{y})
+        \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    \right].
+\end{equation}
+Since the prompt distribution $Q$ and the reward function $r(\mathbf{x},\mathbf{y})$ are independent of the model parameters $\theta$, the gradient operator can be moved inside the expectation and summation:
+\begin{equation}
+    \nabla_{\theta}J_{\mathrm{RL}}(\theta)
+    =
+    \mathbb{E}_{\mathbf{x}\sim Q}
+    \left[
+        \sum_{\mathbf{y}}
+        r(\mathbf{x},\mathbf{y})
+        \nabla_{\theta} \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    \right].
+\end{equation}
+While this analytical expression is exact, evaluating it directly is computationally intractable for language models\footnote{For instance, DeepSeek-V3~\cite{DeepSeekV3} uses a vocabulary of $|\mathcal{V}| = 129{,}280$ tokens, with a maximum context window of $128\text{k}$ tokens.
+Even restricting the response length to exactly $1024$ tokens yields $129{,}280^{1024} \approx 1.6\times10^{5234}$ possible trajectories, far beyond the reach of explicit enumeration.} due to the combinatorial explosion of the trajectory space with respect to both the vocabulary size $|\mathcal{V}|$ and the sequence length.
+
+To recover a tractable expectation, one applies the \emph{log-derivative trick} (or likelihood-ratio identity)~\cite{Williams1992, mohamed2020monte}, which rewrites the gradient of the trajectory probability as
+\begin{equation}
+    \nabla_{\theta}
+    \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    =
+    \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    \nabla_{\theta}
+    \log
+    \pi_{\theta}(\mathbf{y}\mid\mathbf{x}).
+\end{equation}
+Substituting this identity back into the summation yields
+\begin{equation}
+    \nabla_{\theta}J_{\mathrm{RL}}(\theta)
+    =
+    \mathbb{E}_{\mathbf{x}\sim Q}
+    \left[
+        \sum_{\mathbf{y}}
+        r(\mathbf{x},\mathbf{y})
+        \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+        \nabla_{\theta}
+        \log
+        \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    \right],
+\end{equation}
+which can now be expressed once again as an expectation under the model distribution $\pi_{\theta}$:
+\begin{equation}
+    \nabla_{\theta}J_{\mathrm{RL}}(\theta)
+    =
+    \mathbb{E}_{\mathbf{x}\sim Q}
+    \left[
+        \mathbb{E}_{
+            \mathbf{y}
+            \sim
+            \pi_{\theta}(\cdot\mid\mathbf{x})
+        }
+        \left[
+            r(\mathbf{x},\mathbf{y})
+            \nabla_{\theta}
+            \log
+            \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+        \right]
+    \right].
+    \label{eq:score_function_identity}
+\end{equation}
+Equation~\eqref{eq:score_function_identity} defines the \emph{score-function gradient} -- foundational to the REINFORCE algorithm~\cite{Williams1992}, covered in Section~\ref{subsubsec:reinforce}, where
+\begin{equation}
+    \nabla_{\theta}
+    \log
+    \pi_{\theta}(\mathbf{y}\mid\mathbf{x})
+    =
+    \sum_{t=1}^{|\mathbf{y}|}
+    \nabla_{\theta}
+    \log
+    \pi_{\theta}(y_t \mid \mathbf{x}, \mathbf{y}_{<t})
+\end{equation}
+is the \emph{score function} of the autoregressive policy, obtained from Equation~\eqref{eq:autoregressive_factorization}.
+
+This formulation allows the gradient to be estimated through Monte Carlo sampling~\cite{hammersley1964montecarlo, mohamed2020monte} by drawing batches of prompts $\mathbf{x}_i\sim Q$ and responses $\mathbf{y}_i\sim\pi_{\theta}(\cdot\mid\mathbf{x}_i)$, providing the theoretical foundation behind the \emph{Reinforcement Learning} (\textbf{RL}) fine-tuning algorithms detailed in Section~\ref{sec:policy_gradient_methods}.
+Practical policy-gradient methods such as GRPO (Section~\ref{sec:grpo}) build on this estimate by differentiating a surrogate loss formed from the sampled responses and their rewards~\cite{Schulman2017PPO,Shao2024DeepSeekMath}; its gradient need not match $\nabla_{\theta}J_{\mathrm{RL}}(\theta)$ in expectation, even though the target objective remains the expected reward~\eqref{eq:empirical_reward_objective}.
+
+Nonetheless, because computing $\nabla_{\theta}\log\pi_{\theta}(\mathbf{y}\mid\mathbf{x})$ still relies on backpropagation through the model, the associated hardware and memory requirements remain.
+This motivates \emph{Zeroth-Order} (ZO) methods, which remove the requirement for derivative access altogether by estimating local gradient information exclusively from forward evaluations of the scalar objective at perturbed parameter values, requiring neither $\nabla_{\theta}J_{\mathrm{RL}}(\theta)$ nor $\nabla_{\theta}\log\pi_{\theta}(\mathbf{y}\mid\mathbf{x})$.
+
+\subsection{Zeroth-Order Gradient Information}\label{subsec:ft_zeroth_order_estimations}
+
+A zeroth-order method replaces derivatives with evaluations of the objective: the model is only run in an inference context, at perturbed parameters, and $g_k$ is estimated from the resulting values with the tools of Section~\ref{sec:zeroth_order}.
+Since $D$ is extremely large for an LLM\footnote{For instance, the Qwen2.5 family ranges from $0.5$ to $72$ billion parameters~\cite{qwen25}, and DeepSeek-V3 has $671$ billion parameters in total~\cite{DeepSeekV3}.}, estimating each component of the gradient separately is out of reach, and only the randomized estimators~\eqref{eq:rge_subset} remain practical, with $p\ll D$ perturbations per iteration.
+In practice, the perturbations are Gaussian (Section~\ref{subsec:gaussian_sampling}), and each of them can be regenerated on the fly from a scalar random seed rather than stored in memory: the model is perturbed in place and restored afterwards, so that the estimate requires the same memory as inference~\cite{salimans2017evolutionstrategiesscalablealternative,Malladi2023}.
+
+The concrete algorithms implementing this mechanism are detailed in Sections~\ref{sec:zeroth_order_fine_tuning_methods}--\ref{subsec:evolution_strategies}, while the rounding errors introduced by in-place perturbations are discussed in Section~\ref{sec:numerical_considerations}.
+
+Since only values of $\mathcal{L}$ are needed, the structural requirement of Section~\ref{subsec:first_order_gradient_information} no longer applies: neither the loss nor the forward computation has to be differentiable.
+The same mechanism therefore serves every objective of Section~\ref{sec:objective_definition}, from the CE loss on demonstrations, for which MeZO was proposed (Section~\ref{subsec:mezo}), to verifiable rewards, to which ES has been applied (Section~\ref{subsec:evolution_strategies}).
+For the latter, when responses are sampled from each perturbed model, it approximates the same gradient as the score function~\eqref{eq:score_function_identity}, up to the smoothing of Section~\ref{subsec:gaussian_sampling}, by perturbing the parameters and scoring the resulting responses rather than differentiating their log-probabilities~\cite{salimans2017evolutionstrategiesscalablealternative,qiu2025evolution}.
+When candidate responses are instead generated with~\eqref{eq:next_token_greedy_decoding}, as in Part~\ref{part:experiments}, the reward of a candidate is piecewise constant in $\theta$, and the estimator targets the gradient of its Gaussian smoothing (Figure~\ref{fig:gaussian_smoothing}).
+
+\paragraph*{Changing Subspaces.}
+Each update combines the $p$ sampled perturbations, so at iteration $k$ the model moves within the affine slice $\theta_k+\Phi_k$, where $\Phi_k$ is their span, of dimension at most $p$, as for a selective method (Figure~\ref{fig:peft_selective}).
+Unlike the search space $\Phi$, however, $\Phi_k$ is drawn again at every iteration, and its slice passes through the current iterate rather than through $\theta_{\mathrm{init}}$: each update is confined to a slice, but the trajectory is not, as illustrated in Figure~\ref{fig:perturbation_planes}.
+
+Zeroth-order estimation thus leaves every model within reach, and restricting the search space remains a separate choice, made by perturbing the coordinates $u$ of Equation~\eqref{eq:peft_problem_coordinates} instead of $\theta$.
+Whether such a restriction, or one on the perturbations themselves -- as in LOZO (Section~\ref{subsec:structured_and_reduced_space_zo}) -- helps is tested in Section~\ref{experiment:search_space_parametrization}.
+
+\input{parts/2_fine_tuning/1_unified_framework/images/03_gradient_information_mechanisms/perturbation_planes}
+
+At this point, the gradient-information mechanism has been specified, but the gradient estimate alone does not determine how the model parameters are updated.
+This final choice is determined by the \emph{optimization rules} (Section~\ref{sec:optimization_rules}), which transform the available gradient information into the next iterate.

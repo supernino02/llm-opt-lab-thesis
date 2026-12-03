@@ -1,0 +1,11 @@
+\paragraph*{Countdown Response.}\label{ex:countdown_response}
+\leavevmode\hfill\tasktype{CoT \& Formatted Answer}\par\nopagebreak\smallskip
+\noindent{\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    Prompt & \texttt{<{}|im\_start|>{}system}\newline \texttt{You are a helpful assistant. You first think about the reasoning process in your mind and then provide the user with the answer.<{}|im\_end|>{}}\newline \texttt{<{}|im\_start|>{}user}\newline \texttt{Using the numbers [49,{} 77,{} 69],{} create an equation that equals 97. You can use basic arithmetic operations (+,{} -{},{} *,{} /) and each number can only be used once. Show your work in <{}think>{} <{}/think>{} tags. And return the final answer in <{}answer>{} <{}/answer>{} tags,{} for example <{}answer>{} (1 + 2) / 3 <{}/answer>{}.<{}|im\_end|>{}}\newline \texttt{<{}|im\_start|>{}assistant} \\
+    Response & \texttt{<{}think>{}}\newline \texttt{To create an equation that equals 97 using the numbers [49,{} 77,{} 69] with each number used only once,{} we can try different combinations of operations. Let'{}s start with a combination that might work:}\newline \texttt{}\newline \texttt{1. First,{} let'{}s try adding 77 and 69:}\newline \texttt{\mbox{}\ \ \ 77 + 69 = 146}\newline \texttt{}\newline \texttt{2. Now,{} we need to get closer to 97. We can subtract 49 from 146:}\newline \texttt{\mbox{}\ \ \ 146 -{} 49 = 97}\newline \texttt{}\newline \texttt{So,{} the equation that equals 97 using the numbers [49,{} 77,{} 69] is:}\newline \texttt{(77 + 69) -{} 49}\newline \texttt{<{}/think>{}}\newline \texttt{}\newline \texttt{<{}answer>{}(77 + 69) -{} 49<{}/answer>{}} \\
+    Reference & \texttt{(69-{}(49-{}77))} \\
+    Verified & \texttt{numbers [49,{} 77,{} 69],{} target 97} \\
+    \hline
+\end{tabularx}}

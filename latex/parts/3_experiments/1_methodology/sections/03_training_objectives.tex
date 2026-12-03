@@ -1,0 +1,8 @@
+% LOCKED
+\section{Training Objectives and Evaluation}\label{sec:training_objectives}\label{sec:comparison_protocol}
+The experiments instantiate the two training objectives of Section~\ref{sec:objective_definition}, filling the target-objective choice left open for zeroth-order methods in Table~\ref{tab:fine_tuning_components}: teacher-forced \emph{cross-entropy} (\textbf{CE}) on reference responses (Section~\ref{sec:gradient_based_supervised_fine_tuning}), as used in SFT, and a \emph{verifiable reward} (\textbf{VR}) evaluated on verbalized responses (Section~\ref{subsubsec:verifiable_rewards}), as in RLVR -- exact-match accuracy on the classification tasks, and regex-based answer verification on the reasoning tasks GSM8K and Countdown.
+
+During training, zeroth-order methods evaluate VR candidates using~\eqref{eq:next_token_greedy_decoding}, so that the objective is a deterministic function of the parameters, whereas first-order GRPO samples stochastic rollouts as in Section~\ref{sec:grpo}.
+
+Validation accuracy is measured on the pre-trained model $\theta_{\mathrm{pre}}$ before fine-tuning -- as the starting reference score -- and at regular intervals along the run, on a fixed set of prompts shared across methods and seeds, using greedy decoding.
+The correctness criteria are reported in Appendix~\ref{app:tasks_and_prompts}.

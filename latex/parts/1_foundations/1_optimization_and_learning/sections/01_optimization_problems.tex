@@ -1,0 +1,211 @@
+\section{The Optimization Problem}
+An optimization problem consists in finding the value of a variable that minimizes an objective function.
+Given $f:\mathbb{R}^n\to\mathbb{R}$, the goal is to find
+\begin{equation}\label{eq:optimization_problem}
+    x^\star \in \arg\min_{x\in\mathbb{R}^n}f(x),
+\end{equation}
+where $f$ is the \emph{objective function} and $x^\star$ is an \emph{optimal solution}.
+In this chapter, we focus on unconstrained optimization problems over $\mathbb{R}^n$, where the \emph{search space} is the full domain of the function $f$.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/01_optimization_problems/nonconvex_minimization}
+
+The corresponding \emph{optimal value} is then
+\begin{equation}
+    p^\star = f(x^\star).
+\end{equation}
+
+While an optimal solution can sometimes be found analytically, numerical methods are generally required to approximate it.
+Furthermore, some properties of the objective function can impact the convergence guarantees of the optimization methods, such as the presence of multiple local minima, or \emph{convexity}.
+
+\subsection{Convex Optimization}
+
+The problem is called a \emph{convex optimization problem} when its objective $f$ is convex, meaning that
+\begin{equation}\label{eq:convex_function}
+    f\bigl(\lambda x+(1-\lambda)y\bigr)
+    \leq \lambda f(x)+(1-\lambda)f(y),
+    \qquad \forall x,y\in\mathbb{R}^n,\quad \lambda\in[0,1].
+\end{equation}
+Geometrically, this means that the graph of $f$ lies on or below every chord joining two of its points, and, most notably, its affine first-order approximation at any point provides a global lower bound on $f$ -- provided that the function is differentiable.
+Moreover, the first-order condition
+\begin{equation}\label{eq:convex_first_order}
+    f(y) \geq f(x)+\nabla f(x)^{\top}(y-x)
+\end{equation}
+implies that any stationary point $x^\star$ satisfying $\nabla f(x^\star)=0$ is a global minimizer of the function~\cite{boyd2004convex}.
+For the sake of future analysis of the convergence of optimization algorithms, two stronger regularity assumptions are useful: a differentiable convex objective is said to be \emph{$m$-strongly convex} and \emph{$M$-smooth} if, for some $0 < m \leq M$ and for all $x, y \in \mathbb{R}^n$, it satisfies, respectively,
+\begin{align}
+    f(y) &\geq f(x) + \nabla f(x)^{\top}(y - x) + \frac{m}{2} \lVert y - x \rVert_2^2,
+    \label{eq:strong_convexity}\tag{$m$-strongly convex}
+    \\
+    f(y) &\leq f(x) + \nabla f(x)^{\top}(y - x) + \frac{M}{2} \lVert y - x \rVert_2^2.
+    \label{eq:smoothness}\tag{$M$-smooth}
+\end{align}
+While convexity is already sufficient to guarantee that any local minimizer is global, \emph{strong} convexity also guarantees the existence and uniqueness of the minimizer by providing a lower bound on the curvature of the function, hence ensuring that the function is not too flat.
+Smoothness, on the other hand, provides an upper bound on the curvature of the function, hence ensuring that the function is not too sharply curved.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/01_optimization_problems/strong_convexity}
+
+\subsection{Optimizing with Iterative Methods}\label{subsec:iterative_methods}
+
+When an optimal solution cannot be obtained in closed form, \emph{iterative methods} provide a practical approach to approximating it.
+
+Starting from an initial point $x_0\in\mathbb{R}^n$, these methods generate a sequence of candidate solutions $\{x_k\}_{k\geq0}$ according to an update rule of the form
+\begin{equation}\label{eq:iterative_update}
+    \boxed{
+        x_{k+1}=x_k+\alpha_k d_k
+    },
+\end{equation}
+where $d_k\in\mathbb{R}^n$ is the \emph{search direction} and $\alpha_k>0$ is the \emph{step size}.
+The common \emph{meta-procedure} is summarized in Algorithm~\ref{alg:general_iterative_method}, in which the choice of $d_k$ and $\alpha_k$ determines the specific optimization algorithm~\cite{nocedal2006numerical}.
+
+\input{parts/1_foundations/1_optimization_and_learning/algorithms/01_optimization_problems/general_iterative_method}
+A method is said to converge to the optimal value $p^\star$ when the generated sequence is a \emph{minimizing sequence}, meaning that
+\begin{equation}\label{eq:iterative_convergence}
+    \lim_{k\to\infty}\bigl(f(x_k)-p^\star\bigr)=0.
+\end{equation}
+Whether this condition holds depends on both the objective function and the update rule; the following methods illustrate how suitable assumptions lead to convergence guarantees.
+
+\subsubsection{Gradient Descent}\label{subsubsec:gradient_descent}
+
+\emph{Gradient descent} (\textbf{GD}) is the simplest first-order instance of the general iterative method~\cite{boyd2004convex}.
+It can be applied to any differentiable objective function, and it is particularly suited for convex objectives.
+At each iteration, it defines the negative gradient as its search direction
+\begin{equation}\label{eq:gradient_descent_direction}
+    d_k=-\nabla f(x_k),
+\end{equation}
+which is the direction of local steepest descent\footnote{The notion of steepest descent must be characterized by the norm it refers to.
+In this case, it is defined with respect to the Euclidean norm, i.e., an isotropic norm with symmetry along every direction.
+For example, in the case of Newton's method in Section~\ref{subsubsec:newton_method}, the norm is induced by the Hessian matrix.}.
+Substituting this direction into~\eqref{eq:iterative_update} gives the update rule
+\begin{equation}\label{eq:gradient_descent_update}
+    \boxed{
+    x_{k+1}=x_k-\alpha_k\nabla f(x_k)
+    },
+\end{equation}
+where the step size $\alpha_k$, also called the \emph{learning rate}, controls the length of the update.
+The search direction is motivated by the local first-order Taylor approximation of the objective:
+\[
+f(x_k + d_k) \approx f(x_k) + \nabla f(x_k)^{\top} d_k.
+\]
+Gradient descent is therefore the simplest member of the broader family of Taylor-based methods -- a class of methods that rely on the local Taylor expansion of the objective function to navigate it.
+
+For an $m$-strongly convex, $M$-smooth objective, gradient descent with $\alpha_k=1/M$ converges linearly, with a rate governed by the condition number $\kappa=M/m$~\cite{polyak1963gradient,boyd2004convex}.
+Notably, the convergence rate is independent of the dimension $n$ of the problem, and it only depends on the curvature of the objective function -- Figure~\ref{fig:optimizer_comparison_a} illustrates the slow progress of gradient descent on an ill-conditioned objective.
+
+Note that this convergence guarantee is only shown as an \enquote{ideal} case, since the assumptions will not be satisfied -- neither convexity nor smoothness -- in the scenarios that will be encountered later; the linear rate above then need not hold.
+
+Since the asymptotic condition in~\eqref{eq:iterative_convergence} cannot be verified in finite time, in practice the iterative procedure is repeated until an explicit stopping criterion is satisfied.
+For gradient descent, a natural choice follows from the optimality condition $\nabla f(x^\star)=0$.
+Given a tolerance $\varepsilon>0$, the iterations terminate when
+\begin{equation}\label{eq:gradient_stopping_criterion}
+    \lVert\nabla f(x_k)\rVert_2\leq\varepsilon.\tag{Stopping Criterion}
+\end{equation}
+It must be noted that this criterion is only a necessary condition for optimality, and it does not guarantee that the iterate is close to a global minimizer.
+In fact, for nonconvex objectives, it may be satisfied at a local minimum or even at a saddle point.
+
+\subsubsection{Newton's Method}\label{subsubsec:newton_method}
+
+As its name suggests, \emph{gradient descent} relies exclusively on first-order information (the gradient) to navigate the optimization landscape.
+This can lead to slow progress when the objective curves much more sharply in some directions than in others.
+\emph{Newton's method} addresses this by also accounting for the Hessian $\nabla^2 f(x)$, which describes the local curvature of the objective -- provided that it is twice differentiable.
+It is the classical example of a \emph{preconditioned} method, in which the gradient is multiplied by a matrix -- the \emph{preconditioner} -- that rescales it according to the local geometry of the objective.
+
+The idea is to replace the local linear approximation underlying gradient descent with a quadratic one:
+\begin{equation}\label{eq:newton_second_order_taylor}
+    f(x) \approx f(x_k) + \nabla f(x_k)^{\top}(x-x_k)
+    + \frac{1}{2}(x-x_k)^{\top}\nabla^2 f(x_k)(x-x_k).
+\end{equation}
+When the Hessian is positive definite, this approximation has a unique minimizer.
+Moving towards that point with a step size $\alpha_k$, which reaches it for $\alpha_k=1$, gives the Newton update:
+\begin{equation}\label{eq:newton_method_update}
+    \boxed{
+        x_{k+1}=x_k-\alpha_k\bigl(\nabla^2 f(x_k)\bigr)^{-1}\nabla f(x_k)
+    }.
+\end{equation}
+The Hessian thus adjusts the gradient direction according to the local curvature, hence allowing for a larger step in directions of low curvature and a smaller step in directions of high curvature.
+
+Accounting for curvature can reduce the sensitivity to ill-conditioning -- i.e., when the condition number $\kappa$ is large -- as illustrated in Figure~\ref{fig:optimizer_comparison_b}.
+Under suitable regularity assumptions and sufficiently close to the minimizer, Newton's method converges quadratically~\cite{boyd2004convex}.
+
+This faster local convergence comes at a higher cost per iteration: a dense Hessian requires quadratic memory in the number of variables, and computing the direction requires solving a linear system, by inverting the Hessian.
+These costs quickly become non-negligible as the dimension of the problem increases.
+We return to this trade-off in Section~\ref{subsec:curvature_aware_zo}, when discussing second-order information in memory-constrained zeroth-order optimization.
+
+\subsubsection{Momentum}\label{subsubsec:momentum}
+
+In gradient descent, the search direction depends only on the current gradient, with no \enquote{memory} of previous iterations.
+On ill-conditioned objectives, this produces the zigzag behaviour shown in Figure~\ref{fig:optimizer_comparison_a}: successive gradients point alternately across the valley, while their component along it remains small.
+
+The \emph{momentum method}~\cite{polyak1964methods} instead accumulates past gradients through an exponentially weighted moving average:
+\begin{equation}\label{eq:momentum_update}
+    \boxed{
+    m_{k+1}=\beta m_k+(1-\beta)\nabla f(x_k),
+    \qquad
+    x_{k+1}=x_k-\alpha_k m_{k+1}
+    }
+\end{equation}
+with $m_0=0$ and $\beta\in[0,1)$; for $\beta=0$, gradient descent is recovered.
+Components that change sign across iterations partially cancel, while those that persist add up: oscillations are damped, while progress along consistent directions accelerates (Figure~\ref{fig:optimizer_comparison_c}).
+
+The accumulated average can also carry the iterates through small bumps of the objective: on a nonconvex function such as the one in Figure~\ref{fig:nonconvex_minimization}, a shallow local minimum may be overcome instead of trapping the iterates -- as instead happens with gradient descent, whose update vanishes together with the gradient.
+
+Within this implementation, the price to pay is not compute-related but rather memory-wise: the method requires storing the \emph{momentum vector} $m_k\in\mathbb{R}^n$ across the procedure, which is an additional vector of the same dimension as the optimization variable.
+
+\subsubsection{Adam}\label{subsubsec:adam}
+
+Newton's method rescales the gradient according to the local curvature, at the cost of computing and inverting the Hessian.
+\emph{Adam}~\cite{kingma2015adam} obtains a cheaper, coordinatewise rescaling by combining the momentum average $m_k$ with a moving average $v_k$ of the squared gradients:
+\begin{equation}\label{eq:adam_moments}
+    m_{k+1}=\beta_1 m_k+(1-\beta_1)\nabla f(x_k),
+    \qquad
+    v_{k+1}=\beta_2 v_k+(1-\beta_2)\bigl(\nabla f(x_k)\bigr)^{2},
+\end{equation}
+\begin{equation}\label{eq:adam_update}
+    \boxed{
+    x_{k+1}=x_k-\alpha_k\,\frac{\hat m_{k+1}}{\sqrt{\hat v_{k+1}}+\delta}    },
+\end{equation}
+where squares, roots and divisions are elementwise, and $\delta>0$ avoids divisions by zero.
+Since both averages start from $m_0=v_0=0$, they are biased towards zero in the first iterations; $\hat m_{k+1}$ and $\hat v_{k+1}$ correct this bias by dividing them by $1-\beta_1^{k+1}$ and $1-\beta_2^{k+1}$, respectively.
+
+Through $m_k$, Adam inherits the ability of momentum to cross shallow local minima; moreover, the normalization keeps the steps from shrinking where the gradients are small, such as on plateaus or near saddle points, where gradient descent slows down.
+Similarly to momentum, it requires storing two additional vectors in $\mathbb{R}^n$.
+The four methods introduced so far are compared in Figure~\ref{fig:optimizer_comparison}.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/01_optimization_problems/optimizer_comparison}
+
+\subsection{Stochastic Optimization}
+The methods introduced so far assume access to exact derivatives of the objective.
+In some problems, however, evaluating the objective or its derivatives is impractical, and only \emph{stochastic} approximations are available -- as in Figure~\ref{fig:stochastic_loss_landscapes}.
+
+In those settings, the objective function is defined as the expectation of a random function $g(x,\xi)$, where $\xi$ is a realization of a random variable defined over the space $\Xi$, according to a distribution $\mathcal{D}$.
+Thus, we have a \emph{stochastic optimization problem} of the form
+\begin{equation}\label{eq:stochastic_optimization_problem}
+    g:\mathbb{R}^n\times\Xi\to\mathbb{R},\qquad x^\star \in\arg\min_{x\in\mathbb{R}^n}\mathbb{E}_{\xi\sim\mathcal{D}}[g(x,\xi)],
+\end{equation}
+where the objective function is implicitly defined as $f(x)=\mathbb{E}_{\xi\sim\mathcal{D}}[g(x,\xi)]$.
+
+The same observations made for the general optimization problem in Equation~\eqref{eq:optimization_problem} apply here: we can solve it analytically, if possible, or resort to iterative methods to approximate the solution.
+When evaluations of the expectation -- or its gradient -- are unattainable or computationally infeasible, we can instead apply iterative methods using sampled \emph{realizations}.
+
+\subsubsection{Stochastic Gradient Descent}\label{subsubsec:stochastic_gradient_descent}
+
+One could be tempted to solve the optimization problem by relying on its deterministic form, by fixing a realization $\xi$ and minimizing $g(\cdot,\xi)$ using an iterative method of choice.
+However, the resulting minimizer will depend on that realization, and need not minimize the expected objective $f$.
+Figure~\ref{fig:stochastic_loss_landscapes} illustrates this: each colored point solves the optimization problem defined by its corresponding realization of $\xi$, but is suboptimal for $f$.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/01_optimization_problems/stochastic_loss_landscapes}
+
+Instead of keeping $\xi$ fixed across iterations, one can draw a new realization $\xi_k\sim\mathcal{D}$ at each step $k$, replacing the gradient of the expected objective $\nabla f(x_k)$ in~\eqref{eq:gradient_descent_update} with $\nabla_x g(x_k,\xi_k)$ -- which is an unbiased estimator of the true gradient.
+Thus, the update rule becomes
+\begin{equation}\label{eq:sgd_update}
+    \boxed{x_{k+1}=x_k-\alpha_k\nabla_x g(x_k,\xi_k)}.
+\end{equation}
+Furthermore, by blindly applying~\eqref{eq:gradient_stopping_criterion}, the procedure could terminate early at a suboptimal point, since the sampled gradient $\nabla_x g(x_k,\xi_k)$ may be small even when $\nabla f(x_k)$ is not; for this reason, the stopping criterion is usually replaced by a simple iteration budget $K$, which specifies the number of iterations to be performed.
+
+The proposed procedure is summarized in Algorithm~\ref{alg:stochastic_gradient_descent}, and is referred to as \emph{Stochastic Gradient Descent} (\textbf{SGD})~\cite{bottou2018optimization}.
+
+\input{parts/1_foundations/1_optimization_and_learning/algorithms/01_optimization_problems/stochastic_gradient_descent}
+
+Under suitable assumptions, SGD's expected objective error is $\mathcal{O}(1/k)$~\cite{bottou2018optimization}.
+
+This methodology applies naturally to \emph{supervised learning}, where sampling training examples provides stochastic gradient estimates of an empirical objective, as discussed in Section~\ref{subsec:parametric_models_and_training}.
+The same substitution applies to the other update rules of Section~\ref{subsec:iterative_methods}: momentum and Adam, in particular, are mostly used with stochastic gradients, whose variability is also reduced by their moving averages.

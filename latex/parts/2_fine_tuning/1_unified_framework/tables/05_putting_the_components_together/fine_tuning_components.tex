@@ -1,0 +1,68 @@
+\begin{table}[H]
+    \centering
+    \begingroup
+    \def\currentrow{0}
+    \newcommand{\methodrow}[2]{%
+        \pgfmathtruncatemacro{\currentrow}{\currentrow-1}%
+        \path[draw=ThesisGrid,fill=white,rounded corners=2pt]
+            (0,{\currentrow-0.46}) rectangle (5,{\currentrow+0.46});
+        \path[fill=ThesisPanelFill]
+            (0.01,{\currentrow-0.45}) rectangle (0.98,{\currentrow+0.45});
+        \node[font=\fontsize{9}{10}\selectfont\bfseries,align=left,
+            anchor=west,text width=0.17\linewidth,inner sep=0pt,text=ThesisInk]
+            at (0.07,\currentrow) {#1\\{\normalfont\scriptsize\S\,\ref{#2}}};
+    }
+    \newcommand{\componentcell}[4][10]{%
+        \path[draw=#3!55,fill=#3!#1,rounded corners=2pt]
+            ({#2+0.04},{\currentrow-0.41}) rectangle ({#2+0.96},{\currentrow+0.41});
+        \node[font=\fontsize{9}{10}\selectfont,align=center,
+            text width=0.17\linewidth,inner sep=0pt,text=ThesisInk]
+            at ({#2+0.5},\currentrow) {#4};
+    }
+    \begin{tikzpicture}[x={0.2\linewidth},y=1.15cm]
+        \node[font=\footnotesize\bfseries,align=center] at (0.5,0.5)
+            {Method /\\implementation};
+        \node[font=\footnotesize\bfseries,align=center] at (1.5,0.5)
+            {Target\\objective};
+        \node[font=\footnotesize\bfseries,align=center] at (2.5,0.5)
+            {Search-space\\parametrization};
+        \node[font=\footnotesize\bfseries,align=center] at (3.5,0.5)
+            {Gradient\\information};
+        \node[font=\footnotesize\bfseries,align=center] at (4.5,0.5)
+            {Optimization\\rules};
+
+        \methodrow{First-order SFT}{sec:gradient_based_supervised_fine_tuning}
+        \componentcell{1}{ThesisOrange}{Cross-entropy\\on demonstrations}
+        \componentcell[32]{3}{ThesisTeal}{Backpropagation}
+
+        \methodrow{GRPO (RLVR)}{sec:grpo}
+        \componentcell{1}{ThesisOrange}{Verifier-based\\rewards}
+        \componentcell[32]{3}{ThesisTeal}{Group-relative\\surrogate}
+
+        \methodrow{MeZO}{subsec:mezo}
+        \componentcell{3}{ThesisTeal}{Zeroth-Order\\(centered)}
+        \componentcell{4}{ThesisViolet}{SGD}
+
+        \methodrow{LOZO}{subsec:structured_and_reduced_space_zo}
+        \componentcell{3}{ThesisTeal}{Zeroth-Order\\(low-rank)}
+        \componentcell{4}{ThesisViolet}{SGD}
+
+        \methodrow{HiZOO}{subsec:curvature_aware_zo}
+        \componentcell{3}{ThesisTeal}{Zeroth-Order\\(curvature)}
+        \componentcell{4}{ThesisViolet}{Preconditioning\\(diagonal Hessian)}
+
+        \methodrow{ES}{subsec:isotropic_es}
+        \componentcell{3}{ThesisTeal}{Zeroth-Order\\(fitness)}
+        \componentcell{4}{ThesisViolet}{SGD}
+
+        \methodrow{SNES}{subsec:separable_nes}
+        \componentcell{3}{ThesisTeal}{Zeroth-Order\\(fitness)}
+        \componentcell{4}{ThesisViolet}{Natural GD}
+
+        \path (0,{\currentrow-0.6}) rectangle (5,1.05);
+    \end{tikzpicture}
+    \endgroup
+    \caption{Instantiation of the four framework components across the methods of Chapter~\ref{chap:optimization_methods}.
+    Empty cells denote components left open by a method, which must be supplied to obtain a complete training procedure.}
+    \label{tab:fine_tuning_components}
+\end{table}

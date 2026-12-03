@@ -1,0 +1,184 @@
+% LOCKED
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=0.98cm,y=1cm,
+        lab/.style={font=\scriptsize,text=ThesisInk},
+        unit/.style={font=\scriptsize,text=ThesisInk},
+        tiny/.style={font=\tiny,text=ThesisMuted},
+        title/.style={font=\scriptsize\bfseries,text=ThesisInk,align=center},
+        sub/.style={font=\tiny,text=ThesisMuted,align=center},
+        guide/.style={draw=ThesisGrid,thin},
+        spine/.style={draw=ThesisMuted,line width=0.4pt},
+        reference/.style={draw=ThesisMuted!55,line width=1.6pt,line cap=round},
+        seed es/.style={draw=ThesisTeal!55,line width=0.3pt},
+        mean es/.style={draw=ThesisTeal,line width=0.95pt},
+        seed snes/.style={draw=ThesisRose!55,line width=0.3pt},
+        mean snes/.style={draw=ThesisRose,line width=0.95pt},
+        seed mezo/.style={draw=ThesisOrange!55,line width=0.3pt},
+        mean mezo/.style={draw=ThesisOrange,line width=0.95pt},
+        seed hizoo/.style={draw=ThesisViolet!55,line width=0.3pt},
+        mean hizoo/.style={draw=ThesisViolet,line width=0.95pt},
+    ]
+
+        \fill[ThesisBlue!8] (0.000,3.158) rectangle (6.800,3.411);
+        \fill[ThesisBlue!5] (6.800,3.411) -- (8.050,3.600) -- (8.050,0.400) -- (6.800,3.158) -- cycle;
+        \fill[ThesisBlue!3] (8.050,0.400) rectangle (14.150,3.600);
+        \draw[guide] (0.000,0.126) -- (6.800,0.126);
+        \node[lab,anchor=east] at (-0.070,0.126) {$-25$};
+        \draw[guide] (0.000,0.758) -- (6.800,0.758);
+        \node[lab,anchor=east] at (-0.070,0.758) {$-20$};
+        \draw[guide] (0.000,1.389) -- (6.800,1.389);
+        \node[lab,anchor=east] at (-0.070,1.389) {$-15$};
+        \draw[guide] (0.000,2.021) -- (6.800,2.021);
+        \node[lab,anchor=east] at (-0.070,2.021) {$-10$};
+        \draw[guide] (0.000,2.653) -- (6.800,2.653);
+        \node[lab,anchor=east] at (-0.070,2.653) {$-5$};
+        \draw[guide] (0.000,3.284) -- (6.800,3.284);
+        \node[lab,anchor=east] at (-0.070,3.284) {0};
+        \draw[ThesisGrid!55,densely dotted] (0.950,0.000) -- (0.950,3.600);
+        \node[lab,anchor=north] at (0.950,-0.060) {0.001};
+        \draw[ThesisGrid!55,densely dotted] (2.583,0.000) -- (2.583,3.600);
+        \node[lab,anchor=north] at (2.583,-0.060) {0.01};
+        \draw[ThesisGrid!55,densely dotted] (4.216,0.000) -- (4.216,3.600);
+        \node[lab,anchor=north] at (4.216,-0.060) {0.1};
+        \draw[ThesisGrid!55,densely dotted] (5.849,0.000) -- (5.849,3.600);
+        \node[lab,anchor=north] at (5.849,-0.060) {1};
+        \draw[spine] (0.000,3.600) -- (0.000,0.000) -- (6.800,0.000);
+        \draw[ThesisInk,line width=0.55pt] (0.000,3.284) -- (6.800,3.284);
+        \node[lab,anchor=north] at (3.400,-0.390) {rate $\eta$ of the scales};
+        \node[unit,rotate=90,anchor=south] at (-0.700,1.800) {accuracy minus ES (points)};
+        \node[title,anchor=base] at (3.400,4.180) {(a) Full linear range};
+        \node[sub,anchor=base] at (3.400,3.700) {$\alpha$ and $\sigma_0$ of the best ES setting};
+        \draw[guide] (8.050,0.400) -- (14.150,0.400);
+        \node[lab,anchor=west] at (14.220,0.400) {$-1$};
+        \draw[guide] (8.050,1.200) -- (14.150,1.200);
+        \node[lab,anchor=west] at (14.220,1.200) {$-0.5$};
+        \draw[guide] (8.050,2.000) -- (14.150,2.000);
+        \node[lab,anchor=west] at (14.220,2.000) {0};
+        \draw[guide] (8.050,2.800) -- (14.150,2.800);
+        \node[lab,anchor=west] at (14.220,2.800) {$+0.5$};
+        \draw[guide] (8.050,3.600) -- (14.150,3.600);
+        \node[lab,anchor=west] at (14.220,3.600) {$+1$};
+        \draw[ThesisGrid!55,densely dotted] (8.850,0.400) -- (8.850,3.600);
+        \node[lab,anchor=north] at (8.850,0.340) {0.001};
+        \draw[ThesisGrid!55,densely dotted] (10.350,0.400) -- (10.350,3.600);
+        \node[lab,anchor=north] at (10.350,0.340) {0.01};
+        \draw[ThesisGrid!55,densely dotted] (11.850,0.400) -- (11.850,3.600);
+        \node[lab,anchor=north] at (11.850,0.340) {0.1};
+        \draw[ThesisGrid!55,densely dotted] (13.350,0.400) -- (13.350,3.600);
+        \node[lab,anchor=north] at (13.350,0.340) {1};
+        \draw[ThesisInk,line width=0.55pt] (8.050,2.000) -- (14.150,2.000);
+        \node[lab,anchor=north] at (11.100,0.010) {rate $\eta$ of the scales};
+        \node[title,anchor=base] at (11.100,4.180) {(b) Zoom on $[-1, +1]$ points};
+        \node[sub,anchor=base] at (11.100,3.700) {$\alpha$ and $\sigma_0$ of the best ES setting};
+        \draw[ThesisBlue!65,densely dashed,line width=0.5pt] (0.000,3.158) rectangle (6.800,3.411);
+        \draw[ThesisBlue!65,densely dashed,line width=0.5pt] (6.800,3.411) -- (8.050,3.600);
+        \draw[ThesisBlue!65,densely dashed,line width=0.5pt] (6.800,3.158) -- (8.050,0.400);
+        \draw[ThesisBlue!65,densely dashed,line width=0.5pt] (8.050,0.400) -- (8.050,3.600) -- (14.150,3.600);
+        \draw[spine] (8.050,0.400) -- (14.150,0.400) -- (14.150,3.600);
+        \fill[ThesisTeal] (0.375,3.133) circle (1.25pt);
+        \fill[ThesisViolet] (0.480,3.208) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisTeal] (0.584,3.234) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (0.689,3.246) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (0.793,3.259) circle (1.25pt);
+        \fill[ThesisOrange] (0.898,3.284) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (1.002,3.297) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (1.107,3.297) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (1.211,3.309) circle (1.25pt);
+        \fill[ThesisOrange] (1.316,3.309) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisViolet] (1.420,3.322) circle (1.25pt);
+        \fill[ThesisViolet] (1.525,3.373) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisViolet] (2.008,3.221) circle (1.25pt);
+        \fill[ThesisTeal] (2.113,3.221) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (2.217,3.259) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (2.322,3.259) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (2.426,3.284) circle (1.25pt);
+        \fill[ThesisOrange] (2.531,3.284) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (2.635,3.309) circle (1.25pt);
+        \fill[ThesisBlue] (2.740,3.309) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisViolet] (2.844,3.309) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisOrange] (2.949,3.309) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisViolet] (3.053,3.335) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (3.158,3.335) circle (1.25pt);
+        \fill[ThesisViolet] (3.641,2.741) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisViolet] (3.746,2.804) circle (1.25pt);
+        \fill[ThesisViolet] (3.850,3.095) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (3.955,3.259) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (4.059,3.259) circle (1.25pt);
+        \fill[ThesisTeal] (4.164,3.272) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (4.268,3.284) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisTeal] (4.373,3.284) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (4.477,3.335) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (4.582,3.360) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (4.686,3.373) circle (1.25pt);
+        \fill[ThesisOrange] (4.791,3.385) circle (1.25pt);
+        \fill[ThesisViolet] (5.274,0.202) circle (1.25pt);
+        \fill[ThesisViolet] (5.379,0.392) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisTeal] (5.483,0.745) circle (1.25pt);
+        \fill[ThesisBlue] (5.588,0.846) circle (1.25pt);
+        \fill[ThesisViolet] (5.692,1.579) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (5.797,1.819) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (5.901,2.488) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (6.006,3.032) circle (1.25pt);
+        \fill[ThesisBlue] (6.110,3.145) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (6.215,3.183) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (6.319,3.183) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisOrange] (6.424,3.284) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisViolet] (8.320,1.040) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisTeal] (8.426,1.360) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (8.532,1.520) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (8.638,1.680) circle (1.25pt);
+        \fill[ThesisOrange] (8.744,2.000) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (8.850,2.160) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (8.956,2.160) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (9.062,2.320) circle (1.25pt);
+        \fill[ThesisOrange] (9.168,2.320) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisViolet] (9.274,2.480) circle (1.25pt);
+        \fill[ThesisViolet] (9.380,3.120) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisViolet] (9.820,1.200) circle (1.25pt);
+        \fill[ThesisTeal] (9.916,1.200) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (10.013,1.680) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (10.109,1.680) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (10.205,2.000) circle (1.25pt);
+        \fill[ThesisOrange] (10.302,2.000) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (10.398,2.320) circle (1.25pt);
+        \fill[ThesisBlue] (10.495,2.320) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisViolet] (10.591,2.320) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisOrange] (10.687,2.320) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisViolet] (10.784,2.640) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (10.880,2.640) circle (1.25pt);
+        \fill[ThesisBlue] (11.390,1.680) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisTeal] (11.505,1.680) circle (1.25pt);
+        \fill[ThesisTeal] (11.620,1.840) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (11.735,2.000) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisTeal] (11.850,2.000) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (11.965,2.640) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (12.080,2.960) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisBlue] (12.195,3.120) circle (1.25pt);
+        \fill[ThesisOrange] (12.310,3.280) circle (1.25pt);
+        \fill[ThesisBlue] (13.235,0.720) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisOrange] (13.350,0.720) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \fill[ThesisOrange] (13.465,2.000) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \fill[ThesisBlue] (2.650,-1.020) circle (1.45pt);
+        \node[lab,anchor=west] at (2.740,-1.020) {SNLI};
+        \fill[ThesisViolet] (4.000,-1.020) circle (1.45pt);
+        \node[lab,anchor=west] at (4.090,-1.020) {SST-5};
+        \fill[ThesisTeal] (5.480,-1.020) circle (1.45pt);
+        \node[lab,anchor=west] at (5.570,-1.020) {TREC};
+        \fill[ThesisOrange] (6.830,-1.020) circle (1.45pt);
+        \node[lab,anchor=west] at (6.920,-1.020) {COPA};
+        \fill[ThesisInk] (8.530,-1.020) circle (1.25pt);
+        \node[lab,anchor=west] at (8.630,-1.020) {0.5B};
+        \fill[ThesisInk] (9.580,-1.020) +(-1.15pt,-1.15pt) rectangle +(1.15pt,1.15pt);
+        \node[lab,anchor=west] at (9.680,-1.020) {1.5B};
+        \fill[ThesisInk] (10.630,-1.020) +(0,1.55pt) -- +(1.45pt,-1.10pt) -- +(-1.45pt,-1.10pt) -- cycle;
+        \node[lab,anchor=west] at (10.730,-1.020) {3B};
+    \end{tikzpicture}
+    \caption{
+        Validation accuracy of z-SNES minus the best ES setting across all twelve task--model settings and four scale learning rates $\eta$.
+        (a)~Full linear range showing the accuracy drops at $\eta=1$ and on SST-5 at $\eta=0.1$.
+        (b)~Enlarged view of the shaded $[-1, +1]$-point band of panel~(a), where almost every run with $\eta\le 0.01$ lies.
+    }
+    \label{fig:snes_zscore_rates}
+\end{figure}

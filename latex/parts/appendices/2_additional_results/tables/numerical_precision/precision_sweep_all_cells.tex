@@ -1,0 +1,26 @@
+% LOCKED
+\begin{table}[htbp]
+    \centering
+    \small
+
+    \caption{
+        Final validation accuracy (\%) on SST-5 with Qwen2.5-0.5B, for each precision of the model and of the buffer and each restoration: mean and standard deviation over the seeds, with the best mean of each column in bold.
+    }
+    \label{tab:precision_sweep}
+
+    \begin{tabular}{@{\hspace{3pt}}l@{\hspace{8pt}}l@{\hspace{8pt}}l r@{\;}l r@{\;}l r@{\;}l@{\hspace{3pt}}}
+        \hline
+        \multicolumn{3}{c}{Configuration} & \multicolumn{6}{c}{Validation accuracy (\%)} \\
+        \cmidrule(lr){1-3} \cmidrule(lr){4-9}
+        \textbf{Model} & \textbf{Buffer} & \textbf{Restoration} & \multicolumn{2}{c}{\textbf{MeZO (CE)}} & \multicolumn{2}{c}{\textbf{ES (CE)}} & \multicolumn{2}{c}{\textbf{ES (VR)}} \\
+        \hline
+        \multirow{2}{*}{bf16} & \multirow{2}{*}{bf16} & walk & 35.6 & $\pm\,$0.4 & 43.0 & $\pm\,$0.7 & \textbf{47.7} & $\pm\,$1.3 \\
+        & & anchor & \textbf{43.7} & $\pm\,$0.4 & \textbf{44.1} & $\pm\,$0.7 & \textbf{47.7} & $\pm\,$0.8 \\
+        \hline
+        \multirow{2}{*}{fp16} & \multirow{2}{*}{fp32} & walk & 43.2 & $\pm\,$1.2 & 43.7 & $\pm\,$0.8 & 47.1 & $\pm\,$0.7 \\
+        & & anchor & 42.4 & $\pm\,$0.8 & 43.8 & $\pm\,$1.1 & 47.0 & $\pm\,$1.1 \\
+        \hline
+        fp32 & fp32 & anchor & 42.7 & $\pm\,$1.2 & 43.5 & $\pm\,$1.1 & 47.0 & $\pm\,$0.3 \\
+        \hline
+    \end{tabular}
+\end{table}

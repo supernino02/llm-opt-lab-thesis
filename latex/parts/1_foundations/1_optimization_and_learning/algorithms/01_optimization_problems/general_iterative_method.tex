@@ -1,0 +1,14 @@
+\begin{minialgorithm}{General iterative optimization method.}
+\label{alg:general_iterative_method}
+\begin{algorithmic}
+\Require Initial point $x_0$ and a stopping criterion.
+\State $k\gets0$
+\While{the stopping criterion is not satisfied}
+    \State Choose a search direction $d_k$.
+    \State Choose a step size $\alpha_k>0$.
+    \State $x_{k+1}\gets x_k+\alpha_kd_k$.
+    \State $k\gets k+1$.
+\EndWhile
+\State \Return $x_k$.
+\end{algorithmic}
+\end{minialgorithm}

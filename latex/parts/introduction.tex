@@ -1,0 +1,53 @@
+% LOCKED
+\specialchapter{Introduction}
+
+Large Language Models (LLMs) acquire broad language capabilities during pre-training by learning to predict the next token over large corpora of text.
+However, next-token prediction alone does not teach a model to follow instructions, respect human preferences, or solve downstream tasks as expected by a user.
+For this reason, \emph{post-training} stages steer pre-trained models towards desired behaviours using heterogeneous methodologies based on demonstrations, preferences, or verifiable rewards~\cite{Ouyang2022InstructGPT,lambert2025reinforcementlearninghumanfeedback}.
+While these stages usually rely on backpropagation, storing intermediate activations, gradients, and optimizer states requires several times the memory of forward evaluation alone~\cite{Malladi2023,zhangRevisitingZerothOrderOptimization2024}, so a model that fits on given hardware for inference can still be too large to fine-tune.
+
+To address this bottleneck, \emph{zeroth-order} methods are used in a \emph{black-box} setting, where forward evaluations of perturbed models each return only a single scalar objective value, and these values guide the iterative update of the model parameters~\cite{Larson_2019}.
+For instance, MeZO~\cite{Malladi2023} compares two opposite perturbations regenerated on the fly from a random seed, while Evolution Strategies (ES) aggregate a population of perturbed candidates evaluated in parallel across independent workers, such as GPUs~\cite{salimans2017evolutionstrategiesscalablealternative,qiu2025evolution}.
+Both use \emph{isotropic} perturbations defined by a shared parameter scale and require no differentiation; hence, the same methodology applies to smooth cross-entropy losses and discontinuous verifiable rewards alike.
+Notably, since Gaussian finite differences recover in expectation the gradient of a smoothed objective~\cite{NesterovSpokoiny2017}, recent methods mirror first-order optimizers through diagonal preconditioning in HiZOO~\cite{zhao2025hizoo}, low-rank perturbations in LOZO~\cite{chenEnhancingZerothOrderFinetuning2024}, and per-coordinate anisotropic adaptation in separable Natural Evolution Strategies (SNES)~\cite{schaul2011high}.
+
+On a language model, however, each iteration affords only a few tens of evaluations ($p$) against billions of parameters ($D$), placing training in the regime $p\ll D$ where every evaluation collapses all parameter contributions into a single scalar.
+In this thesis, we study what performance zeroth-order post-training can achieve without backpropagation and whether design choices from first-order optimization still carry over when $p\ll D$.
+To separate the effect of each design choice, we first cast gradient-based and zeroth-order methods within a common optimization framework, and then compare them through controlled experiments.
+
+\section*{Thesis Roadmap}
+The thesis progresses in three parts, from mathematical foundations to a unified design framework and an empirical study.
+
+\paragraph*{Part~\ref{part:foundations} -- Machine Learning and Optimization.}
+Part~\ref{part:foundations} establishes the optimization and language-modeling background.
+Chapter~\ref{chap:optimization_and_learning} introduces iterative optimization, covering gradient descent alongside stochastic and adaptive methods.
+It then develops randomized finite differences, showing how Gaussian perturbations estimate a smoothed gradient even on discontinuous losses, and finally frames supervised learning as empirical-risk minimization.
+Chapter~\ref{chap:language_models} then specializes this view to autoregressive language models, tracing the training pipeline from next-token pre-training to multi-stage post-training.
+
+\paragraph*{Part~\ref{part:fine_tuning} -- Post-Training Language Models.}
+Part~\ref{part:fine_tuning} bridges first-order and zeroth-order post-training from a design perspective.
+Chapter~\ref{chap:unified_framework} decomposes post-training into four modular components: the \emph{objective}, encoding supervision through demonstrations, preferences, or verifiable rewards; the \emph{search-space parametrization}, restricting admissible updates as in LoRA~\cite{hu2022lora}; the \emph{gradient-information mechanism}, supplied via differentiation or scalar evaluations; and the \emph{optimization rule}, which implements the iterative algorithms introduced earlier.
+Chapter~\ref{chap:optimization_methods} instantiates these components into well-established first-order methods from the literature (supervised fine-tuning, REINFORCE, and GRPO~\cite{Shao2024DeepSeekMath}) and a unified covariance-preconditioned formulation covering MeZO, LOZO, HiZOO, ES, and SNES, alongside controlled variants designed to isolate the effect of individual design choices against a shared baseline.
+
+\paragraph*{Part~\ref{part:experiments} -- Zeroth-Order Post-Training: An Empirical Study.}
+Part~\ref{part:experiments} evaluates how far the first-order parallel holds in practice.
+Chapter~\ref{chap:experimental_methodology} describes the shared experimental pipeline, the instruction-tuned Qwen2.5 models~\cite{qwen25} (0.5B to 3B parameters, with selective ablations at 14B) across ten classification and reasoning tasks, the cross-entropy and verifiable-reward objectives, and the half-precision safeguards required by in-place perturbations.
+Chapter~\ref{chap:experimental_results} then examines each aspect experimentally: local objective landscapes and minibatch ties (Section~\ref{sec:objective_landscapes}), population size and update scaling at a fixed evaluation budget (Section~\ref{sec:population_size}), subspace restrictions and LoRA (Section~\ref{sec:peft_rlvr}), coordinatewise adaptation in SNES and HiZOO (Section~\ref{sec:anisotropic_perturbations}), and a cross-method benchmark across twelve classification settings comparing all five zeroth-order methods against greedy random search and supervised fine-tuning (Section~\ref{sec:final_comparison}).
+
+\section*{Contributions and Scope}
+By separating global step dynamics from fine-grained parameter structure, this thesis makes four main contributions:
+\begin{itemize}
+    \item \textbf{A unified formulation and ablation design (Part~\ref{part:fine_tuning}):} Framing diverse gradient-based and zeroth-order post-training methods within one four-component architecture, and casting the assessed zeroth-order methods under a single covariance-preconditioned update with controlled variants.
+
+    \item \textbf{Landscape, proxy, and population-scaling analysis (Sections~\ref{sec:objective_landscapes}--\ref{sec:population_size}):} Showing how zeroth-order updates extract a directional slope, clarifying when cross-entropy acts as a reliable proxy for accuracy, and establishing when population size, at a fixed evaluation budget,  only becomes a parallel-throughput choice.
+
+    \item \textbf{Subspace restrictions and per-coordinate adaptation (Sections~\ref{sec:peft_rlvr}--\ref{sec:anisotropic_perturbations}):} Showing that subspace restrictions save no memory and bring no consistent gain under zeroth-order updates, while per-coordinate adaptation in SNES and HiZOO reduces to global rescaling or learning-rate decay.
+
+    \item \textbf{Unified pipeline and cross-method benchmark (Chapter~\ref{chap:experimental_methodology} and Section~\ref{sec:final_comparison}):} Providing a reproducible framework with half-precision safeguards and a cross-method benchmark, where zeroth-order methods reach comparable plateaus with no single winner, while supervised fine-tuning generally remains ahead.
+\end{itemize}
+
+The experimental framework and the scripts and configurations needed to reproduce the experiments are available on GitHub as \texttt{llm-opt-lab}\footnote{\url{https://github.com/supernino02/llm-opt-lab}}.
+
+These conclusions are subject to experimental limitations: our evaluation covers a single model family, budgets up to a few thousand candidate evaluations, and black-box methods operating on dense or per-coordinate updates.
+Approaches that exploit internal model signals or adapt fewer, structured coarse scales fall outside our experiments and may behave differently; these limitations and the resulting directions for future work are discussed in the Conclusions.
+Finally, the appendices collect the algorithm pseudocode (Appendix~\ref{app:optimization_algorithms}), the Additional Experimental Results with supporting tables (Appendix~\ref{app:additional_results}), and the implementation details of the experimental framework (Appendix~\ref{app:experimental_framework}).

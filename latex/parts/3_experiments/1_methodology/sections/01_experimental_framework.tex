@@ -1,0 +1,6 @@
+\section{Experimental Framework}\label{sec:experimental_framework}
+The experiments use a common framework to compare zeroth-order methods and first-order baselines on the same data and with the same evaluation metrics.
+The refactored implementation is available on GitHub as \texttt{llm-opt-lab}\footnote{\url{https://github.com/supernino02/llm-opt-lab}}.
+
+Appendix~\ref{app:experimental_framework} describes the execution environment and compares the framework with the MeZO\footnote{\url{https://github.com/princeton-nlp/mezo}} and ES-at-Scale\footnote{\url{https://github.com/VsonicV/es-at-scale}} implementations on the same hardware within each workload.
+The framework reduces iteration wall time by \textbf{44.6\%} relative to MeZO on cross-entropy (CE), and by \textbf{27.7\%} and \textbf{7.0\%} relative to ES-at-Scale on verifiable rewards (VR) for classification and chain-of-thought reasoning, respectively.

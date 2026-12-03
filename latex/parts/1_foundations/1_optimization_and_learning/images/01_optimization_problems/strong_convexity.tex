@@ -1,0 +1,32 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1.5cm,y=1.5cm]
+        \draw[primarypath]
+            plot[domain=-0.4:1.85,samples=100]
+            (\x,{0.5*\x*\x+0.1*\x*\x*\x*\x});
+        \node[left] at
+            (1.8,{0.5*(1.8)^2+0.1*(1.8)^4+0.1}) {$f(y)$};
+
+        \draw[ThesisOrange,thick,dashed]
+            plot[domain=-0.1:1.65,samples=100]
+            (\x,{0.6+1.4*(\x-1)+2.0*(\x-1)*(\x-1)});
+        \node[left,font=\footnotesize] at
+            (0.1,{0.6+1.4*(0.1-1)+2.0*(0.1-1)*(0.1-1)})
+            {$f(x)+\nabla f(x)^{\top}(y-x)+\frac{M}{2}\lVert y-x\rVert_2^2$};
+
+        \draw[ThesisOrange,thick,densely dotted]
+            plot[domain=-0.4:1.85,samples=100]
+            (\x,{0.6+1.4*(\x-1)+0.4*(\x-1)*(\x-1)});
+        \node[right,font=\footnotesize,text=ThesisOrange] at
+            (1.85,{0.6+1.4*(1.85-1)+0.4*(1.85-1)*(1.85-1)-0.1})
+            {$f(x)+\nabla f(x)^{\top}(y-x)+\frac{m}{2}\lVert y-x\rVert_2^2$};
+
+        \coordinate (x) at (1,0.6);
+        \node[point,label={[below right]:$(x,f(x))$}] at (x) {};
+    \end{tikzpicture}
+    \caption{
+        A convex function bounded at any point by (i) a quadratic upper bound with curvature $M$ and (ii) a quadratic lower bound with curvature $m$.
+        The existence of such bounds is a guarantee of smoothness and strong convexity, respectively.
+    }
+    \label{fig:strong_convexity_bound}
+\end{figure}

@@ -1,0 +1,44 @@
+\chapter{The Elements Of Post-Training}\label{chap:unified_framework}
+
+In the previous chapter, we introduced the main ideas behind the pre-training of a Large Language Model, along with the motivations behind the need for a post-training stage.
+In this chapter, we focus on post-training from a \emph{design perspective}, providing an overview of the main methods used to implement it, and framing them within a unified framework.
+
+This framework is not intended to be a comprehensive survey covering all existing methods, but rather a conceptual tool to understand the commonalities and differences between them.
+Within this framework, we identify four main components that define a post-training procedure and are shared across the different methods.
+In the next sections, we use those components to define practical post-training methods, highlighting the design choices that differentiate them.
+
+\input{parts/2_fine_tuning/1_unified_framework/images/00_introduction/fine_tuning_pipeline}
+
+The first component defines the learning problems associated with demonstrations, preferences, and rewards.
+The remaining components describe how to approach those problems.
+Specific choices for these components combine to form practical post-training algorithms, as illustrated in Section~\ref{sec:putting_components_together}.
+The first-order and zeroth-order implementations considered in this thesis are developed in Chapter~\ref{chap:optimization_methods}.
+
+The four components that define an optimization-based fine-tuning procedure are:
+\begin{enumerate}
+    \item \textbf{Objective definition:} defines the source of the training signal -- such as demonstrations, preferences, learned rewards, or verifiable rewards -- and determines the objective that expresses the desired behaviour to be learned by the model.
+
+    \item \textbf{Search-space parametrization:} specifies the set of admissible parameter updates, determining the search space of the optimization process.
+    This includes both full fine-tuning and parameter-efficient methods, namely \emph{Parameter-Efficient Fine-Tuning} (\textbf{PEFT}).
+
+    \item \textbf{Gradient-information mechanism:} specifies how to obtain local information regarding the selected objective landscape.
+    This information may be obtained directly through analytical differentiation and backpropagation, stochastic score-function estimators such as policy-gradient estimators, or numerically through \emph{Zeroth-Order} (\textbf{ZO}) evaluations.
+
+    \item \textbf{Optimization rules:} define how local information, once obtained, is used to move the parameter iterate.
+    Different update rules introduce trade-offs in convergence speed, stability, memory requirements, and computational cost, motivating the use of methods ranging from SGD to momentum-based and adaptive optimizers.
+\end{enumerate}
+An algorithm prescribes choices for some of these components while leaving others unspecified: a concrete implementation must hence supply the remaining choices, as illustrated in Table~\ref{tab:fine_tuning_components}.
+For instance, DPO defines a preference-based objective, PEFT methods specify the search-space parametrization, ZO methods provide local information through function evaluations, and Adam defines an update rule.
+
+This decomposition is summarized in Figure~\ref{fig:fine_tuning_pipeline}; the following sections study its four components separately and in this order.
+Chapter~\ref{chap:optimization_methods} then uses these definitions to describe first-order SFT, REINFORCE, GRPO, and zeroth-order alternatives to these methods.
+
+\input{parts/2_fine_tuning/1_unified_framework/sections/01_objective_definition}
+
+\input{parts/2_fine_tuning/1_unified_framework/sections/02_search_space_parametrization}
+
+\input{parts/2_fine_tuning/1_unified_framework/sections/03_gradient_information_mechanisms}
+
+\input{parts/2_fine_tuning/1_unified_framework/sections/04_optimization_rules}
+
+\input{parts/2_fine_tuning/1_unified_framework/sections/05_putting_the_components_together}

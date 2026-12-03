@@ -1,0 +1,29 @@
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{0.95\linewidth}{@{}p{3.8cm}X@{}}
+        \toprule
+        \textbf{Prompt $\mathbf{x}$} &
+        Simplify the following sentence:
+        \enquote{Many authors of this period described
+        Eastern Mediterranean cooking in Greek and Latin.}
+        \\
+        \midrule
+        \textbf{Preferred $\mathbf{y}^{w}$} &
+        Many writers of that time discussed
+        Eastern Mediterranean cuisine in Greek and Latin.
+        \\
+        \midrule
+        \textbf{Rejected $\mathbf{y}^{l}$} &
+        Many writers of that time discussed
+        Mediterranean cuisine in Greek and Latin.
+        \\
+        \bottomrule
+    \end{tabularx}
+
+    \caption{
+        Illustrative preference tuple, adapted from UltraFeedback~\cite{cui2024ultrafeedback}.
+        Both responses provide reasonable paraphrases, but the preferred response preserves the geographical specificity of the original sentence.
+    }
+    \label{tab:preference_tuple}
+\end{table}

@@ -1,0 +1,144 @@
+% LOCKED
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+        every node/.style={font=\footnotesize,text=ThesisInk}]
+        \def\xbarzero{1.80}
+        \def\barw{12.00}
+        \def\xbarone{13.80}
+        \def\barhh{0.21}
+        \def\xtot{15.55}
+        \def\yorig{0.84}
+        \def\yref{0.34}
+
+        \node[font=\scriptsize,text=ThesisMuted,anchor=base east] at (\xtot,5.78) {Total (s)};
+
+        \begin{scope}[yshift=4.20cm]
+            \pgfmathsetmacro{\tot}{22.6005}
+            \node[font=\small\bfseries,anchor=base west] at (0,1.58)
+                {(a) CE signal};
+            \node[font=\scriptsize,text=ThesisMuted,anchor=base] at (\xbarzero+0.5*\barw,1.58)
+                {MeZO $\cdot$ QNLI $\cdot$ 14B $\cdot$ 1$\times$A100};
+            \foreach \pct in {0.25,0.50,0.75,1.00} {
+                \pgfmathsetmacro{\xx}{\xbarzero+\pct*\barw}
+                \draw[ThesisGrid] (\xx,0.06) -- (\xx,1.10);
+            }
+            \pgfmathsetmacro{\oa}{(15.0705/\tot)*\barw}
+            \pgfmathsetmacro{\ob}{(15.3395/\tot)*\barw}
+            \pgfmathsetmacro{\oc}{(22.5976/\tot)*\barw}
+            \pgfmathsetmacro{\od}{\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yorig-\barhh)     rectangle (\xbarzero+\oa,\yorig+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\oa,\yorig-\barhh) rectangle (\xbarzero+\ob,\yorig+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\ob,\yorig-\barhh) rectangle (\xbarzero+\oc,\yorig+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\oc,\yorig-\barhh) rectangle (\xbarzero+\od,\yorig+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\oa,\yorig) {$15.1$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ob+0.5*\oc,\yorig) {$7.3$};
+            \pgfmathsetmacro{\ra}{(7.9907/\tot)*\barw}
+            \pgfmathsetmacro{\rb}{(8.7494/\tot)*\barw}
+            \pgfmathsetmacro{\rc}{(12.4882/\tot)*\barw}
+            \pgfmathsetmacro{\rd}{(12.5263/\tot)*\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yref-\barhh)     rectangle (\xbarzero+\ra,\yref+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\ra,\yref-\barhh) rectangle (\xbarzero+\rb,\yref+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\rb,\yref-\barhh) rectangle (\xbarzero+\rc,\yref+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\rc,\yref-\barhh) rectangle (\xbarzero+\rd,\yref+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ra,\yref) {$8.0$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\rb+0.5*\rc,\yref) {$3.7$};
+            \draw[ThesisMuted,densely dotted,semithick] (\xbarzero+\rd,\yref) -- (\xbarone,\yref);
+            \draw[ThesisMuted] (\xbarzero,0.06) -- (\xbarzero,1.10);
+            \node[anchor=base east] at (\xbarzero-0.14,\yorig-0.09) {MeZO};
+            \node[anchor=base east] at (\xbarzero-0.14,\yref-0.09)  {Refactored};
+            \node[anchor=base east] at (\xtot,\yorig-0.09) {$22.6$};
+            \node[anchor=base east] at (\xtot,\yref-0.09)  {$\mathbf{12.5}$};
+        \end{scope}
+
+        \begin{scope}[yshift=2.10cm]
+            \pgfmathsetmacro{\tot}{77.6539}
+            \node[font=\small\bfseries,anchor=base west] at (0,1.58)
+                {(b) Classification accuracy};
+            \node[font=\scriptsize,text=ThesisMuted,anchor=base] at (\xbarzero+0.5*\barw,1.58)
+                {ES $\cdot$ QNLI $\cdot$ 14B $\cdot$ 2$\times$A100};
+            \foreach \pct in {0.25,0.50,0.75,1.00} {
+                \pgfmathsetmacro{\xx}{\xbarzero+\pct*\barw}
+                \draw[ThesisGrid] (\xx,0.06) -- (\xx,1.10);
+            }
+            \pgfmathsetmacro{\oa}{(63.8922/\tot)*\barw}
+            \pgfmathsetmacro{\ob}{(73.9590/\tot)*\barw}
+            \pgfmathsetmacro{\oc}{(77.3030/\tot)*\barw}
+            \pgfmathsetmacro{\od}{\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yorig-\barhh)     rectangle (\xbarzero+\oa,\yorig+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\oa,\yorig-\barhh) rectangle (\xbarzero+\ob,\yorig+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\ob,\yorig-\barhh) rectangle (\xbarzero+\oc,\yorig+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\oc,\yorig-\barhh) rectangle (\xbarzero+\od,\yorig+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\oa,\yorig) {$63.9$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\oa+0.5*\ob,\yorig) {$10.1$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ob+0.5*\oc,\yorig) {$3.3$};
+            \pgfmathsetmacro{\ra}{(49.8887/\tot)*\barw}
+            \pgfmathsetmacro{\rb}{(54.0348/\tot)*\barw}
+            \pgfmathsetmacro{\rc}{(55.6644/\tot)*\barw}
+            \pgfmathsetmacro{\rd}{(56.1333/\tot)*\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yref-\barhh)     rectangle (\xbarzero+\ra,\yref+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\ra,\yref-\barhh) rectangle (\xbarzero+\rb,\yref+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\rb,\yref-\barhh) rectangle (\xbarzero+\rc,\yref+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\rc,\yref-\barhh) rectangle (\xbarzero+\rd,\yref+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ra,\yref) {$49.9$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ra+0.5*\rb,\yref) {$4.1$};
+            \draw[ThesisMuted,densely dotted,semithick] (\xbarzero+\rd,\yref) -- (\xbarone,\yref);
+            \draw[ThesisMuted] (\xbarzero,0.06) -- (\xbarzero,1.10);
+            \node[anchor=base east] at (\xbarzero-0.14,\yorig-0.09) {ES-at-Scale};
+            \node[anchor=base east] at (\xbarzero-0.14,\yref-0.09)  {Refactored};
+            \node[anchor=base east] at (\xtot,\yorig-0.09) {$77.7$};
+            \node[anchor=base east] at (\xtot,\yref-0.09)  {$\mathbf{56.1}$};
+        \end{scope}
+
+        \begin{scope}[yshift=0cm]
+            \pgfmathsetmacro{\tot}{300.3063}
+            \node[font=\small\bfseries,anchor=base west] at (0,1.58)
+                {(c) Chain-of-thought};
+            \node[font=\scriptsize,text=ThesisMuted,anchor=base] at (\xbarzero+0.5*\barw,1.58)
+                {ES $\cdot$ Countdown $\cdot$ 1.5B $\cdot$ 2$\times$V100};
+            \foreach \pct/\lbl in {0.00/0\%,0.25/25\%,0.50/50\%,0.75/75\%,1.00/100\%} {
+                \pgfmathsetmacro{\xx}{\xbarzero+\pct*\barw}
+                \draw[ThesisGrid] (\xx,0) -- (\xx,1.10);
+                \node[font=\scriptsize,anchor=north] at (\xx,-0.08) {$\lbl$};
+            }
+            \pgfmathsetmacro{\oa}{(280.7380/\tot)*\barw}
+            \pgfmathsetmacro{\ob}{(283.0232/\tot)*\barw}
+            \pgfmathsetmacro{\oc}{(300.2291/\tot)*\barw}
+            \pgfmathsetmacro{\od}{\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yorig-\barhh)     rectangle (\xbarzero+\oa,\yorig+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\oa,\yorig-\barhh) rectangle (\xbarzero+\ob,\yorig+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\ob,\yorig-\barhh) rectangle (\xbarzero+\oc,\yorig+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\oc,\yorig-\barhh) rectangle (\xbarzero+\od,\yorig+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\oa,\yorig) {$280.7$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ob+0.5*\oc,\yorig) {$17.2$};
+            \pgfmathsetmacro{\ra}{(261.5073/\tot)*\barw}
+            \pgfmathsetmacro{\rb}{(262.9681/\tot)*\barw}
+            \pgfmathsetmacro{\rc}{(279.1145/\tot)*\barw}
+            \pgfmathsetmacro{\rd}{(279.2160/\tot)*\barw}
+            \fill[ThesisBlue!85]   (\xbarzero,\yref-\barhh)     rectangle (\xbarzero+\ra,\yref+\barhh);
+            \fill[ThesisTeal!85]   (\xbarzero+\ra,\yref-\barhh) rectangle (\xbarzero+\rb,\yref+\barhh);
+            \fill[ThesisViolet!85] (\xbarzero+\rb,\yref-\barhh) rectangle (\xbarzero+\rc,\yref+\barhh);
+            \fill[ThesisMuted!85]  (\xbarzero+\rc,\yref-\barhh) rectangle (\xbarzero+\rd,\yref+\barhh);
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\ra,\yref) {$261.5$};
+            \node[font=\scriptsize,text=white,inner sep=0pt] at (\xbarzero+0.5*\rb+0.5*\rc,\yref) {$16.1$};
+            \draw[ThesisMuted,densely dotted,semithick] (\xbarzero+\rd,\yref) -- (\xbarone,\yref);
+            \draw[ThesisMuted] (\xbarzero,1.10) -- (\xbarzero,0) -- (\xbarone,0);
+            \node[anchor=base east] at (\xbarzero-0.14,\yorig-0.09) {ES-at-Scale};
+            \node[anchor=base east] at (\xbarzero-0.14,\yref-0.09)  {Refactored};
+            \node[anchor=base east] at (\xtot,\yorig-0.09) {$300.3$};
+            \node[anchor=base east] at (\xtot,\yref-0.09)  {$\mathbf{279.2}$};
+            \node[font=\scriptsize,text=ThesisMuted,anchor=north] at (\xbarzero+0.5*\barw,-0.42)
+                {Share of original step time};
+        \end{scope}
+
+        \node[anchor=north,inner sep=0pt] at (7.90,-0.98) {
+            \textcolor{ThesisBlue!85}{\rule{0.30cm}{0.18cm}}\hspace{0.12cm}Population evaluation
+            \hspace{0.45cm}\textcolor{ThesisTeal!85}{\rule{0.30cm}{0.18cm}}\hspace{0.12cm}Model update
+            \hspace{0.45cm}\textcolor{ThesisViolet!85}{\rule{0.30cm}{0.18cm}}\hspace{0.12cm}Post-update scoring
+            \hspace{0.45cm}\textcolor{ThesisMuted!85}{\rule{0.30cm}{0.18cm}}\hspace{0.12cm}Other
+        };
+    \end{tikzpicture}
+    \caption{Iteration wall time (s) for MeZO (a) and ES-at-Scale (b,c) compared with the refactored framework ($100\%$ is the original step; shorter totals in bold).
+    Population evaluation includes perturbation, restoration and candidate scoring.}
+    \label{fig:pipeline_performance}
+\end{figure}

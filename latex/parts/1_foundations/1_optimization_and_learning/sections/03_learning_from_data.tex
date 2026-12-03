@@ -1,0 +1,149 @@
+\section{Learning from Data}\label{sec:learning_from_data}
+
+The optimization framework introduced so far allows us to find a minimizer of a given objective function $f:\mathbb{R}^n\to\mathbb{R}$, using either first-order or zeroth-order methods.
+What we cover now is how such objectives arise in the context of \emph{learning from data} -- where the goal is to learn a predictor that maps inputs to outputs, given a set of training examples -- and how this learning goal can be formulated as an optimization problem.
+
+In particular, we will focus on the \emph{supervised learning} setting, where each input is associated with a target output: we will use this formulation to introduce what it means to train a parametric model, and how the resulting optimization problem can be solved using the iterative methods introduced in Section~\ref{subsec:iterative_methods}.
+
+\subsection{Supervised Learning}\label{subsec:supervised_learning}
+In supervised learning, the training set $\mathcal{D}_N$ consists of $N$ examples, each pairing an input $x_i$ with a target $y_i$.
+The goal is to learn a predictor $f$ that maps inputs to outputs, such that it can accurately predict the target on new, unseen inputs.
+\begin{equation}
+    \boxed{
+    \mathcal{D}_N=\{(x_i,y_i)\}_{i=1}^{N}
+    \;\longmapsto\; f,
+    \qquad f(x')\approx y'
+    }.
+\end{equation}
+Here, $f:\mathcal{X}\to\mathcal{Y}$ maps the \emph{input space} $\mathcal{X}$ into the \emph{target space} $\mathcal{Y}$.
+The learning process leverages the demonstrations provided in $\mathcal{D}_N$ to select the learned predictor $f$: with the resulting function, we can make \emph{predictions} on new inputs $x'$, trying to estimate the corresponding target $y'$, unavailable at training time.
+Figure~\ref{fig:fitting_and_prediction} illustrates these two stages.
+
+To make this generalization goal well-defined, statistical learning assumes that inputs and targets are governed by an unknown joint probability distribution $P$ over $\mathcal{X}\times\mathcal{Y}$, and that both the training examples in $\mathcal{D}_N$ and any new pair $(x',y')$ are drawn \emph{independently and identically} (i.i.d.) from $P$\footnote{While this assumption is the cornerstone of statistical learning, it does not always hold in practice: when the test distribution differs from the training distribution, adapting the model requires a domain-adaptation or fine-tuning stage, discussed in Section~\ref{sec:post_training_as_fine_tuning}.}.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/fitting_and_prediction}
+
+Lastly, to bridge the gap between this abstract formulation and its actual implementation, we need a criterion to evaluate the quality of a predictor $f$ -- on the given demonstrations -- so that we can formulate the learning task as an optimization problem.
+
+\subsection{Loss Functions and Empirical Risk Minimization}\label{subsec:loss_functions_and_erm}
+A \emph{loss function} $\ell:\mathcal{Y}\times\mathcal{Y}\to\mathbb{R}_{\geq 0}$ is a nonnegative function that measures the discrepancy between a predicted output $f(x)$ and its true target $y$.
+In problems such as scalar regression -- predicting a single scalar value, as in Figure~\ref{fig:fitting_and_prediction} -- a common choice is the squared error loss $\ell(f(x),y)=(f(x)-y)^2$~\cite{goodfellow2016deep}.
+
+Notice that $\ell$ compares two elements of the target space $\mathcal{Y}$, whereas the input $x$ enters only through the prediction $f(x)$.
+Its choice is task-specific: it depends on both the structure of $\mathcal{Y}$ and on how prediction errors are penalized in the problem at hand.
+
+Within this framework, we can define the \emph{Expected Loss}, or \emph{population risk}, as the expected value of the loss function with respect to the distribution $P$.
+Since the set of demonstrations $\mathcal{D}_N$ is sampled from $P$, we can also define the \emph{Empirical Loss}, or \emph{empirical risk}, as the average loss over the training examples, providing an unbiased approximation of the expected loss:
+\begin{align}
+    \mathcal{L}(f)
+    &= \mathbb{E}_{(x,y)\sim P}[\ell(f(x),y)], \tag{Expected Loss}\label{eq:population_risk} \\
+    \hat{\mathcal{L}}_{\mathcal{D}_N}(f)
+    &= \frac{1}{N}\sum_{i=1}^N\ell(f(x_i),y_i). \tag{Empirical Loss}\label{eq:empirical_risk}
+\end{align}
+
+Given a \emph{hypothesis class} $\mathcal{F}$ -- the set of candidate predictors from which we want to select the best one -- the ideal learning problem is called \emph{Expected Risk Minimization}:
+\begin{equation}\label{eq:population_risk_minimization}
+    f^\star \in \arg\min_{f\in\mathcal{F}}\mathcal{L}(f).
+\end{equation}
+Since $P$ is unknown, this expectation generally cannot be evaluated directly\footnote{Even when $P$ is known, the population risk may have no closed-form expression and may require numerical approximation.}.
+We therefore use the empirical risk to formulate the \emph{Empirical Risk Minimization} (\textbf{ERM}) problem:
+\begin{equation}\label{eq:empirical_risk_minimization}
+    \hat{f} \in \arg\min_{f\in\mathcal{F}}\hat{\mathcal{L}}_{\mathcal{D}_N}(f). \tag{ERM}
+\end{equation}
+
+The goal hence becomes to select the predictor that minimizes the average loss over the training examples, as a proxy for minimizing the expected loss over the unknown distribution $P$.
+Figure~\ref{fig:empirical_risk_comparison} illustrates how empirical risk is used to compare candidate predictors.
+
+To connect this formulation to the numerical optimization methods introduced earlier, we next represent the predictor as a parametrized function $f_\theta$, so that selecting the best possible $f$ amounts to finding the optimal solution in the space of finite-dimensional parameter vectors $\theta$.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/empirical_risk_comparison}
+
+\subsection{Training Parametric Models}\label{subsec:parametric_models_and_training}
+Let the predictor be a parametric function $f_\theta:\mathcal{X}\to\mathcal{Y}$, where $\theta\in\mathbb{R}^D$ is a vector of parameters.
+Within this formulation, the hypothesis class $\mathcal{F}$ is the set of all functions that can be represented by the chosen parametrization, i.e., $\mathcal{F}=\{f_\theta:\theta\in\mathbb{R}^D\}$.
+
+The parametrization assigns a unique predictor $f_\theta$ to each parameter vector $\theta$.
+Different parameter vectors may represent the same function, for example due to symmetries in the architecture or the implementation of the parametrization.
+We can hence express the empirical risk as a function of the parameters:
+\begin{equation}\label{eq:parametric_empirical_risk}
+    \hat{\mathcal{L}}_{\mathcal{D}_N}(\theta) : \mathbb{R}^D \to \mathbb{R},
+    \qquad
+    \hat{\mathcal{L}}_{\mathcal{D}_N}(\theta)
+    :=\hat{\mathcal{L}}_{\mathcal{D}_N}(f_\theta).
+\end{equation}
+
+The corresponding unconstrained ERM problem then becomes an optimization problem over the parameter space, using the empirical risk as the objective function:
+\begin{equation}\label{eq:parametric_erm}
+    \boxed{
+        \hat{\theta} \in \arg\min_{\theta\in\mathbb{R}^D}
+        \frac{1}{N}\sum_{i=1}^N\ell(f_\theta(x_i),y_i)
+    }.
+\end{equation}
+In the optimization framework introduced earlier, the parameter vector $\theta\in\mathbb{R}^D$ now plays the role of the optimization variable $x\in\mathbb{R}^n$, and the empirical risk $\hat{\mathcal{L}}_{\mathcal{D}_N}(\theta)$ that of the objective $f$, whereas $f_\theta$ denotes the predictor and $x_i$ an input example.
+
+While many families of parametric models exist, this thesis focuses on \emph{neural networks}~\cite{goodfellow2016deep}, which underlie the language models studied from Chapter~\ref{chap:language_models} onward.
+In the general formulation that follows, we leave the internal structure of a neural network implicit and write $f_\theta$ for the predictor with trainable parameters $\theta$, deferring architectural details to the model implementations and structured subspace restrictions of Chapters~\ref{chap:experimental_methodology} and~\ref{chap:experimental_results}.
+
+\paragraph*{Training.} The process of adjusting the model parameters to reduce the empirical risk, seeking an approximate solution to the ERM problem, is called \emph{training}.
+The task of solving the optimization problem over the empirical risk can be accomplished, once again, analytically -- whenever possible -- or numerically, resorting to the iterative methods introduced in Section~\ref{subsec:iterative_methods}.
+
+Figure~\ref{fig:scalar_parameter_training} illustrates training in a simple regression problem.
+The predictor is a line through the origin, $f_\theta(x)=\theta x$, and the goal is to choose its slope $\theta\in\mathbb{R}$ to minimize the empirical squared-error loss.
+Gradient descent progressively adjusts this single parameter, changing the fitted line as the loss decreases.
+
+\input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/scalar_parameter_training}
+
+\subsubsection{ERM as a Stochastic Optimization Problem}
+
+Let $\ell:\mathbb{R}^D\times\mathcal{D}_N\to\mathbb{R}$ denote the per-example loss, with $\ell(\theta,(x_i,y_i)):=\ell(f_\theta(x_i),y_i)$.
+If $\xi$ is a training pair sampled uniformly from $\mathcal{D}_N$, the empirical objective can be written as
+\begin{equation}\label{eq:empirical_risk_expectation}
+    \hat{\mathcal{L}}_{\mathcal{D}_N}(\theta)
+    =\frac{1}{N}\sum_{\xi\in\mathcal{D}_N}\ell(\theta,\xi)
+    =\mathbb{E}_{\xi\sim \operatorname{Unif}(\mathcal{D}_N)}[\ell(\theta,\xi)].
+\end{equation}
+Consequently, the ERM problem of Equation~\eqref{eq:parametric_erm} takes the stochastic form
+\begin{equation}\label{eq:stochastic_erm}
+    \boxed{
+        \hat{\theta}\in\arg\min_{\theta\in\mathbb{R}^D}
+        \mathbb{E}_{\xi\sim \operatorname{Unif}(\mathcal{D}_N)}[\ell(\theta,\xi)]
+    }.
+\end{equation}
+This has the same form as Equation~\eqref{eq:stochastic_optimization_problem}: $\theta$ is the optimization variable, and the expectation is taken over randomly sampled training pairs $\xi=(x_i,y_i)$.
+For a fixed dataset, the objective remains deterministic.
+
+Figure~\ref{fig:stochastic_regression_training} illustrates three steps of SGD on the regression problem of Figure~\ref{fig:scalar_parameter_training}: because each step follows a single sampled pair, the update direction is noisy and can even increase the full empirical loss, as happens in the third step.
+
+\paragraph*{Minibatch Gradient Descent.} To reduce the variance of single-example gradients without evaluating the entire dataset at every step, \emph{Minibatch Gradient Descent} (\textbf{MBGD}) averages the gradient over a small subset of sampled examples, called a \emph{minibatch}~\cite{bottou2018optimization}.
+
+At iteration $k$, MBGD samples a subset of the training examples,
+\begin{equation}
+    \mathcal{B}_k
+    \subseteq
+    \mathcal{D}_N,
+    \qquad
+    |\mathcal{B}_k|
+    =
+    B,
+    \qquad
+    1 \leq B \leq N,
+\end{equation}
+and replaces the full-data objective by the corresponding minibatch objective
+\begin{equation}\label{eq:minibatch_objective}
+    \hat{\mathcal{L}}_{\mathcal{B}_k}(\theta)
+    :=\frac{1}{B}\sum_{\xi\in\mathcal{B}_k}\ell(\theta,\xi)
+    =
+    \frac{1}{B}
+    \sum_{(x_i,y_i)\in\mathcal{B}_k}
+    \ell\!\left(
+        f_\theta(x_i),y_i
+    \right).
+\end{equation}
+
+The batch size $B$ therefore interpolates between the two limiting cases: $B=N$ recovers full-batch gradient descent (Section~\ref{subsubsec:gradient_descent}), while $B=1$ recovers stochastic gradient descent (Section~\ref{subsubsec:stochastic_gradient_descent}).
+Intermediate values trade the lower per-iteration cost of SGD against the lower variance of the full-batch gradient.
+When the minibatch is sampled uniformly, its gradient is an unbiased estimator of the full-data gradient, while increasing $B$ generally reduces its sampling variance.
+
+\input{parts/1_foundations/1_optimization_and_learning/algorithms/03_learning_from_data/minibatch_gradient_descent}
+
+\input{parts/1_foundations/1_optimization_and_learning/images/03_learning_from_data/stochastic_regression_training}

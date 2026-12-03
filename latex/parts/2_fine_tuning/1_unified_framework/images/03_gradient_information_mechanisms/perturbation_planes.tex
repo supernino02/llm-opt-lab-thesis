@@ -1,0 +1,63 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.65cm,y=1.65cm,>=Latex,every node/.style={text=ThesisInk},
+    level line/.style={ThesisBlue!38,line width=.25pt},
+    star point/.style={star,star points=5,star point ratio=2.2,inner sep=0pt,minimum size=6.8pt,fill=ThesisInk,draw=white,line width=.3pt},
+    init point/.style={circle,inner sep=0pt,minimum size=4.8pt,fill=ThesisInk,draw=white,line width=.35pt},
+    iter point/.style={circle,inner sep=0pt,minimum size=4.2pt,fill=ZoWeight,draw=white,line width=.35pt},
+    candidate/.style={circle,inner sep=0pt,minimum size=4.0pt,fill=white,draw=ZoPerturbation,line width=.8pt},
+    slice line/.style={ZoCovariance!85,dashed,line width=.85pt},
+    zo step/.style={ZoWeight,line width=1.25pt,-{Latex[length=4.5pt]},shorten >=2.6pt},
+    point label/.style={font=\scriptsize,inner sep=1.5pt},
+]
+    \begin{scope}
+        \clip[rounded corners=2pt] (-1.620,-1.120) rectangle (2.280,1.720);
+        \fill[ThesisBlue!3!white] (-1.620,-1.120) rectangle (2.280,1.720);
+        \fill[ThesisBlue!5!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=3.2558,y radius=1.8200];
+        \fill[ThesisBlue!9!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.6833,y radius=1.5000];
+        \fill[ThesisBlue!14!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.1166,y radius=1.1832];
+        \fill[ThesisBlue!20!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.5953,y radius=0.8918];
+        \fill[ThesisBlue!27!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.0954,y radius=0.6124];
+        \fill[ThesisBlue!35!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.5992,y radius=0.3350];
+        \fill[ThesisBlue!44!white,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.3162,y radius=0.1768];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=3.2558,y radius=1.8200];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.6833,y radius=1.5000];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=2.1166,y radius=1.1832];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.5953,y radius=0.8918];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=1.0954,y radius=0.6124];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.5992,y radius=0.3350];
+        \draw[level line,rotate around={20.0:(0.70,0.60)}] (0.70,0.60) ellipse [x radius=0.3162,y radius=0.1768];
+        \draw[slice line] (-1.0541,-0.8228) -- (-0.5061,0.6804);
+        \draw[slice line] (-1.2407,0.3577) -- (0.9508,0.1645);
+        \draw[slice line] (-0.1328,-0.2335) -- (0.8960,0.9919);
+        \node[point label,text=ZoCovariance,anchor=south] at (-0.50,0.74) {$\theta_{\mathrm{init}}+\Phi_0$};
+        \node[point label,text=ZoCovariance,anchor=west] at (1.02,0.16) {$\theta_{1}+\Phi_1$};
+        \node[point label,text=ZoCovariance,anchor=south west] at (0.86,1.02) {$\theta_{2}+\Phi_2$};
+        \draw[zo step] (-0.9000,-0.4000) -- (-0.6430,0.3050);
+        \draw[zo step] (-0.6430,0.3050) -- (0.2530,0.2260);
+        \draw[zo step] (0.2530,0.2260) -- (0.4780,0.4940);
+        \node[candidate] at (-0.8315,-0.2121) {};
+        \node[candidate] at (-0.9685,-0.5879) {};
+        \node[candidate] at (-0.4438,0.2874) {};
+        \node[candidate] at (-0.8422,0.3226) {};
+        \node[candidate] at (0.3816,0.3792) {};
+        \node[candidate] at (0.1244,0.0728) {};
+        \node[star point] at (0.70,0.60) {};
+        \node[point label,anchor=west] at (0.78,0.60) {$\theta^{\star}$};
+        \node[init point] at (-0.9000,-0.4000) {};
+        \node[iter point] at (-0.6430,0.3050) {};
+        \node[iter point] at (0.2530,0.2260) {};
+        \node[iter point] at (0.4780,0.4940) {};
+        \node[point label,anchor=east] at (-0.9900,-0.3800) {$\theta_{\mathrm{init}}$};
+        \node[point label,anchor=south east] at (-0.7030,0.3750) {$\theta_{1}$};
+        \node[point label,anchor=north] at (0.3130,0.1360) {$\theta_{2}$};
+        \node[point label,anchor=south east] at (0.4180,0.5640) {$\theta_{3}$};
+    \end{scope}
+    \draw[ThesisMuted!55,rounded corners=2pt,line width=.45pt] (-1.620,-1.120) rectangle (2.280,1.720);
+\end{tikzpicture}
+\caption{Three iterations of a zeroth-order method with $p=1$, such as MeZO (Section~\ref{subsec:mezo}), starting from $\theta_{\mathrm{init}}$, on the same landscape as Figure~\ref{fig:peft_selective}.
+At each iterate, the objective is evaluated at $\theta_k\pm\sigma z$ (open), with a new $z$ at every iteration, and the update moves along the line $\theta_k+\Phi_k$ (dashed) through them.
+Each update is confined to its line, but the trajectory is not, unlike the models within reach of a selective method.
+The steps drawn decrease $\mathcal{L}$, which a single estimate does not guarantee.}
+\label{fig:perturbation_planes}
+\end{figure}

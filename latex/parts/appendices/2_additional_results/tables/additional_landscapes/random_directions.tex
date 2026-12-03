@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+    \centering
+    \small
+
+    \caption{
+        The random directions of Figure~\ref{fig:landscape_proxy_a}: \textbf{Ties} is the share of directions whose two candidates have the same value on $B$ random prompts, and \textbf{Better} the share of the candidates better than the pre-trained model on all the prompts.
+    }
+    \label{tab:landscape_directions}
+
+    \begin{tabular}{l c c c c}
+        \hline
+        & \multicolumn{3}{c}{\textbf{Ties}, $B=$} & \\
+        \cmidrule(lr){2-4}
+        \textbf{Objective} & 1 & 16 & 64 & \textbf{Better} \\
+        \hline
+        TREC, cross-entropy & 0\% & 0\% & 0\% & 32\% \\
+        TREC, accuracy & 79\% & 17\% & 6\% & 20\% \\
+        GSM8K, cross-entropy & 0\% & 0\% & 0\% & 61\% \\
+        GSM8K, accuracy & 68\% & 15\% & 5\% & 7\% \\
+        \hline
+    \end{tabular}
+\end{table}

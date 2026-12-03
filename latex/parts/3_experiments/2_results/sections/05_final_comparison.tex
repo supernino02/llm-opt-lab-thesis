@@ -1,0 +1,39 @@
+% LOCKED
+\section{Benchmarking the Methods}\label{sec:final_comparison}
+The previous sections compared each refinement of Chapter~\ref{chap:optimization_methods} with its isotropic baseline at matched settings.
+In this last section, we tune each method on its own grid -- using the hyperparameter values proposed in its original paper~\cite{Malladi2023,zhao2025hizoo,chenEnhancingZerothOrderFinetuning2024,qiu2025evolution,schaul2011high} -- to test whether any of them performs consistently better across tasks and models.
+
+We compare the five zeroth-order methods -- MeZO, HiZOO, LOZO, ES and SNES -- on all twelve combinations of four tasks from Table~\ref{tab:experimental_tasks} -- SNLI, SST-5, TREC and COPA -- with the instruction-tuned Qwen2.5 models of 0.5B, 1.5B and 3B parameters, alongside two references: a \textbf{greedy random search}, which moves to the best of four perturbations only when it lowers the training objective, and first-order SFT.
+Every method optimizes the cross-entropy of the reference response.
+The zeroth-order methods share a nominal budget of perturbed evaluations in each setting, and HiZOO also evaluates the unperturbed model at each step, bringing its total number of forward evaluations to 1.5 times that budget.
+We select each grid winner by its final validation accuracy on seed 123 and report its median final accuracy over the seeds.
+The setup and values of every setting are reported in Appendix~\ref{app:final_comparison}.
+
+\begingroup
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\input{parts/3_experiments/2_results/images/05_final_comparison/final_comparison_curves_all}
+\endgroup
+
+Figure~\ref{fig:final_comparison_curves_all} shows similar validation trajectories for the five zeroth-order optimizers.
+Greedy search advances in irregular jumps and finishes below MeZO in every setting, although it still improves on the pre-trained model in eight of the twelve.
+
+Figure~\ref{fig:final_comparison_delta_ranges} summarizes the final validation accuracy differences relative to MeZO across the 12 settings.
+Of the 48 comparisons, 47 are within three percentage points of MeZO, and no zeroth-order method is the best in every setting.
+
+\input{parts/3_experiments/2_results/images/05_final_comparison/final_comparison_delta_by_method}
+
+Notably, SNES follows ES and HiZOO follows MeZO -- or underperforms it (Section~\ref{sec:anisotropic_perturbations}) --, while LOZO clearly improves on MeZO only on TREC with Qwen2.5-0.5B\footnote{Here LOZO selects a displacement ten times smaller ($\sigma=10^{-4}$). The scale ablation in Section~\ref{subsec:low_rank_perturbations} suggests that the smaller displacement explains much of the gain.}.
+
+ES and SNES usually finish slightly ahead of MeZO.
+ES searches over three displacements and SNES inherits the selected one, while MeZO and HiZOO use a fixed $\sigma$ (Table~\ref{tab:final_comparison_grid}).
+Across the nine settings checked on seed 123, the average lead of ES disappears when it is restricted to MeZO's $\sigma=10^{-3}$.
+Table~\ref{tab:final_comparison_values} reports the SFT and greedy-search results.
+SFT achieves higher median validation accuracy than all five zeroth-order optimizers in nine of the twelve settings.
+
+Since the five zeroth-order optimizers achieve similar validation accuracy in most settings, we next compare their computational cost.
+
+\input{parts/3_experiments/2_results/images/05_final_comparison/final_comparison_cost}
+
+Mirroring Figure~\ref{fig:peft_compute_pareto}, Figure~\ref{fig:final_comparison_cost} compares accuracy change and GPU-time speedup relative to MeZO.
+At the common budget of perturbed evaluations, most methods use similar GPU time, with ES taking less on the larger models.
+HiZOO uses up to four times as much GPU time as MeZO for similar validation accuracy.

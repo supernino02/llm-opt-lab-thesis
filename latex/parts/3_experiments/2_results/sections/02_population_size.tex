@@ -1,0 +1,39 @@
+% LOCKED
+\section{Population Size and Update Scaling}\label{sec:population_size}\label{subsec:population_size}
+The cost of an iteration of ES is proportional to its population $p$, so that at a fixed budget of candidate evaluations a smaller population performs proportionally more iterations.
+Section~\ref{sec:objective_landscapes} showed that two evaluations already measure a slope, on both cross-entropy and accuracy -- given enough prompts.
+We now instead discuss the effect of population size on the learning dynamics of ES at a fixed budget, and how to scale the update to make small populations learn as well as large ones, hence providing results that, at least theoretically, disprove the need for bigger populations in ES.
+
+The ES update~\eqref{eq:es_update} averages $p$ weighted perturbations: like the RGE of Section~\ref{subsec:zo_llm}, its expectation aligns with the smoothed gradient regardless of $p$, while the estimation variance of a step scales inversely with $p$.
+Under this standard Monte Carlo view, trading a larger population per step for proportionally more steps at a fixed budget leaves the expected update direction unchanged and only trades per-step variance against step count, suggesting that the same learning rate $\alpha$ should suit every population.
+
+\input{parts/3_experiments/2_results/images/02_population_size/population_sweep}
+
+Figure~\ref{fig:population_sweep} tests this hypothesis, comparing the populations of ES at a fixed budget of candidate evaluations, again under both CE and VR objectives, with the displacement and the learning rate held fixed at the values tuned for $p=32$.
+It is immediate to see that it does not hold: smaller populations fail to learn, while large populations underperform.
+Cho and Han~\cite{Cho2026RewardAwarePopulation} attribute the failure of small populations on verifiable rewards to the granularity of the reward and to the z-score standardization: on few prompts two candidates often tie, and the z-scores turn every pair that does not tie into a full step, whatever the size of the gap.
+In this setting, however, every step evaluates all the 256 training prompts, on which two candidates rarely tie (Figure~\ref{fig:landscape_pairs}): the failure is rather a consequence of $p\ll D$, as the next subsection shows.
+
+\subsection{The Learning Rate Scales with the Population}
+While averaging repeated measurements of the same quantity ensures better approximations, with $p\ll D$ each perturbation measures a different direction: the $p$ Gaussian perturbations of a step are nearly\footnote{The cosine similarity between two independent Gaussian perturbations has mean $0$ and standard deviation $D^{-1/2}$ -- $\approx 4.5 \cdot 10^{-5}$, or $0.003^\circ$ from $90^\circ$, at $D = 5 \cdot 10^{8}$.} orthogonal, and so are those of all the following steps, as long as the whole evaluation budget remains far below $D$ -- here, 3200 against about $5\cdot10^{8}$ for Qwen2.5-0.5B.
+A step of ES is then not a noisy estimation of the gradient, but -- as for the RGE -- its projection on $p$ new directions, rescaled to be unbiased: its expected part along the gradient has the length $\alpha\sigma$ whatever the population, but the step is $\sqrt{D/p}$ times longer, and made of noise spread over all the $D$ coordinates~\cite{dailey2026esparadox}.
+Hence, the trajectory does not average repeated estimates of the same gradient, but accumulates its projections on all the directions sampled across the budget, whatever their grouping into steps, each entering with the weight $\alpha/p$.
+
+At a fixed $\alpha$, the population changes this weight: a smaller one gives every direction more weight -- sixteen times more at $p=2$ than at $p=32$ -- and accumulates noise until it collapses, while a larger one gives less, hence the slower improving rate.
+What must stay fixed across populations is therefore not the unbiasedness estimation of a step, but the weight of each direction, here denoted as $\eta=\alpha/p$: $\alpha$ must scale linearly with $p$~\cite{Cho2026RewardAwarePopulation}.
+
+Scaling $\alpha\propto\sqrt{p}$, instead, only equalizes the length of a step, and still treats the step as the unit of the trajectory, hence suffering from the same criticalities observed in Figure~\ref{fig:population_sweep}.
+
+Figure~\ref{fig:population_scaling} tests both rules against the fixed-rate baselines of Figure~\ref{fig:population_sweep} -- more details in Table~\ref{tab:population_values}.
+
+\input{parts/3_experiments/2_results/images/02_population_size/population_scaling}
+
+The results confirm this scaling: $\alpha\propto p$ stabilizes the small populations ($p\le 16$) on both objectives -- whereas $\alpha\propto\sqrt{p}$ still collapses at $p=2$ and lags behind at $p=4$.
+At the opposite end ($p\ge 64$ on the cross-entropy), $\alpha\propto p$ drops a few points below $\alpha\propto\sqrt{p}$: because a fixed $\eta$ makes the norm of a single update grow as $\sqrt{p}$, aggregating too many evaluations into one step eventually produces updates too large for the objective to remain approximately linear across the step.
+
+\subsection*{Takeaway}
+While The ES update is unbiased, with $p\ll D$ no population makes its step precise: every step is mostly noise, so that the trajectory is a sum over the sampled directions rather than over the steps.
+Hence, at a fixed budget and as long as individual steps remain sufficiently small, how many evaluations are aggregated into a step does not matter -- given that the learning rate per evaluation $\eta$ is choosen suitably.
+ES therefore does not require a large population -- nor does the z-score standardization prevent small ones from learning -- even on a discontinuous verifiable reward, as long as enough prompts make ties rare: the population becomes a choice of parallel throughput rather than an optimization barrier.
+
+What remains is the noise that every step spreads over all the $D$ coordinates, which Section~\ref{sec:peft_rlvr} tries to reduce by restricting the search space.

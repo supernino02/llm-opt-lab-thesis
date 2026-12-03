@@ -1,0 +1,50 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,every node/.style={text=ThesisInk}]
+        \newcommand{\matcell}[1]{\makebox[6.5pt][c]{$#1$}}%
+        \newcommand{\covmat}[4]{%
+            {\renewcommand{\arraystretch}{1.08}\setlength{\arraycolsep}{3.2pt}%
+            $\Sigma=\begin{bmatrix}\matcell{#1}&\matcell{#2}\\\matcell{#3}&\matcell{#4}\end{bmatrix}$}%
+        }%
+        \foreach \offset/\heading in {0/Full covariance,4.0/Diagonal covariance,8.0/Isotropic covariance}{
+            \node[font=\footnotesize\bfseries] at (\offset,1.26) {\heading};
+        }
+        \begin{scope}[shift={(0,0)}]
+            \begin{scope}[scale=0.58]
+                \draw[draw=ZoCovariance!85,fill=ZoCovariance!5,line width=0.6pt] plot[domain=0:360,samples=101]
+                    ({sqrt(2)*cos(\x)},{(cos(\x)+sin(\x))/sqrt(2)}) -- cycle;
+                \draw[draw=ZoCovariance!50,fill=ZoCovariance!12,line width=0.45pt] plot[domain=0:360,samples=101]
+                    ({0.5*sqrt(2)*cos(\x)},{0.5*(cos(\x)+sin(\x))/sqrt(2)}) -- cycle;
+            \end{scope}
+            \node[font=\footnotesize] at (0,-1.40) {\covmat{2}{1}{1}{1}};
+        \end{scope}
+        \begin{scope}[shift={(4.0,0)}]
+            \begin{scope}[scale=0.58]
+                \draw[draw=ZoCovariance!85,fill=ZoCovariance!5,line width=0.6pt] plot[domain=0:360,samples=101]
+                    ({sqrt(2)*cos(\x)},{sin(\x)}) -- cycle;
+                \draw[draw=ZoCovariance!50,fill=ZoCovariance!12,line width=0.45pt] plot[domain=0:360,samples=101]
+                    ({0.5*sqrt(2)*cos(\x)},{0.5*sin(\x)}) -- cycle;
+            \end{scope}
+            \node[font=\footnotesize] at (0,-1.40) {\covmat{2}{\text{--}}{\text{--}}{1}};
+        \end{scope}
+        \begin{scope}[shift={(8.0,0)}]
+            \begin{scope}[scale=0.58]
+                \draw[draw=ZoCovariance!85,fill=ZoCovariance!5,line width=0.6pt] plot[domain=0:360,samples=101]
+                    ({sqrt(1.5)*cos(\x)},{sqrt(1.5)*sin(\x)}) -- cycle;
+                \draw[draw=ZoCovariance!50,fill=ZoCovariance!12,line width=0.45pt] plot[domain=0:360,samples=101]
+                    ({0.5*sqrt(1.5)*cos(\x)},{0.5*sqrt(1.5)*sin(\x)}) -- cycle;
+            \end{scope}
+            \node[font=\footnotesize] at (0,-1.40) {\covmat{\tfrac{3}{2}}{\text{--}}{\text{--}}{\tfrac{3}{2}}};
+        \end{scope}
+        \foreach \offset in {0,4.0,8.0}{
+            \begin{scope}[shift={(\offset,0)},scale=0.58]
+                \draw[->,ThesisMuted!80,line width=0.45pt] (-1.62,0) -- (1.70,0) node[right,font=\scriptsize] {$\theta_1$};
+                \draw[->,ThesisMuted!80,line width=0.45pt] (0,-1.50) -- (0,1.58) node[right,font=\scriptsize] {$\theta_2$};
+                \node[circle,fill=ZoCovariance,draw=white,line width=0.35pt,inner sep=0pt,minimum size=3.2pt] at (0,0) {};
+            \end{scope}
+        }
+    \end{tikzpicture}
+    \caption{Gaussian search distributions $\mathcal{N}(\theta_k,\Sigma)$ in $D=2$: equal-density contours around $\theta_k$ above and their covariance matrices below.
+    Off-diagonal entries allow correlations and tilted contours; diagonal entries define independent axis-aligned scales; a single scalar gives isotropic noise.}
+    \label{fig:zo_covariance_structures}
+\end{figure}

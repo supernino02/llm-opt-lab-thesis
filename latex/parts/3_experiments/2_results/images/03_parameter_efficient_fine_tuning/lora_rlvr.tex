@@ -1,0 +1,130 @@
+% LOCKED
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm,y=1cm,
+        lab/.style={font=\scriptsize,text=ThesisInk},
+        tiny/.style={font=\tiny,text=ThesisMuted},
+        title/.style={font=\scriptsize\bfseries,text=ThesisInk,align=center},
+        rowname/.style={font=\scriptsize\bfseries,text=ThesisInk,anchor=east,inner sep=0pt},
+        rowmeta/.style={font=\tiny,text=ThesisMuted,anchor=east,inner sep=0pt},
+        seeddot/.style={circle,inner sep=0pt,minimum size=2.3pt,draw=none,fill opacity=0.62},
+        finaldot/.style={circle,inner sep=0pt,minimum size=4.6pt,draw=white,line width=0.5pt}
+    ]
+        \node[title,anchor=south,inner sep=1pt] at (2.225,3.730) {(a) Validation\\accuracy (\%)};
+        \node[title,anchor=south,inner sep=1pt] at (6.525,3.730) {(b) Peak VRAM\\per GPU (GiB)};
+        \node[title,anchor=south,inner sep=1pt] at (10.525,3.730) {(c) Training time per\\iteration (s) and run total};
+        \node[rowname,text=ThesisTeal] at (-0.18,3.100) {GRPO+LoRA};
+        \node[rowmeta] at (-0.18,2.880) {9.23M params};
+        \node[rowname,text=ThesisBlue] at (-0.18,2.200) {GRPO};
+        \node[rowmeta] at (-0.18,1.980) {1.54B params};
+        \node[rowname,text=ThesisOrange] at (-0.18,1.100) {ES};
+        \node[rowmeta] at (-0.18,0.880) {1.54B params};
+        \node[rowname,text=ThesisRose] at (-0.18,0.200) {ES+LoRA};
+        \node[rowmeta] at (-0.18,-0.020) {9.23M params};
+        \draw[thesis guide] (0.000,-0.350) -- (0.000,3.650);
+        \draw[ThesisMuted] (0.000,-0.350) -- (0.000,-0.410);
+        \node[lab,anchor=north] at (0.000,-0.420) {10};
+        \draw[thesis guide] (1.171,-0.350) -- (1.171,3.650);
+        \draw[ThesisMuted] (1.171,-0.350) -- (1.171,-0.410);
+        \node[lab,anchor=north] at (1.171,-0.420) {20};
+        \draw[thesis guide] (2.342,-0.350) -- (2.342,3.650);
+        \draw[ThesisMuted] (2.342,-0.350) -- (2.342,-0.410);
+        \node[lab,anchor=north] at (2.342,-0.420) {30};
+        \draw[thesis guide] (3.513,-0.350) -- (3.513,3.650);
+        \draw[ThesisMuted] (3.513,-0.350) -- (3.513,-0.410);
+        \node[lab,anchor=north] at (3.513,-0.420) {40};
+        \draw[ThesisInk!70,dash pattern=on 2.2pt off 1.5pt,line width=0.6pt] (0.659,1.550) -- (0.659,3.650);
+        \draw[ThesisInk!70,dash pattern=on 2.2pt off 1.5pt,line width=0.6pt] (0.476,-0.350) -- (0.476,1.550);
+        \node[tiny,anchor=south west,fill=white,inner sep=1pt] at (0.689,3.350) {base 15.6};
+        \node[tiny,anchor=north west,fill=white,inner sep=1pt] at (0.506,1.510) {base 14.1};
+        \draw[ThesisMuted!55,dashed,line width=0.5pt] (0.000,1.550) -- (4.450,1.550);
+        \draw[ThesisMuted] (0.000,-0.350) rectangle (4.450,3.650);
+        \draw[thesis guide] (4.950,-0.350) -- (4.950,3.650);
+        \draw[ThesisMuted] (4.950,-0.350) -- (4.950,-0.410);
+        \node[lab,anchor=north] at (4.950,-0.420) {0};
+        \draw[thesis guide] (5.737,-0.350) -- (5.737,3.650);
+        \draw[ThesisMuted] (5.737,-0.350) -- (5.737,-0.410);
+        \node[lab,anchor=north] at (5.737,-0.420) {15};
+        \draw[thesis guide] (6.525,-0.350) -- (6.525,3.650);
+        \draw[ThesisMuted] (6.525,-0.350) -- (6.525,-0.410);
+        \node[lab,anchor=north] at (6.525,-0.420) {30};
+        \draw[thesis guide] (7.312,-0.350) -- (7.312,3.650);
+        \draw[ThesisMuted] (7.312,-0.350) -- (7.312,-0.410);
+        \node[lab,anchor=north] at (7.312,-0.420) {45};
+        \draw[ThesisMuted!55,dashed,line width=0.5pt] (4.950,1.550) -- (8.100,1.550);
+        \draw[ThesisMuted] (4.950,-0.350) rectangle (8.100,3.650);
+        \draw[thesis guide] (8.600,-0.350) -- (8.600,3.650);
+        \draw[ThesisMuted] (8.600,-0.350) -- (8.600,-0.410);
+        \node[lab,anchor=north] at (8.600,-0.420) {0};
+        \draw[thesis guide] (9.563,-0.350) -- (9.563,3.650);
+        \draw[ThesisMuted] (9.563,-0.350) -- (9.563,-0.410);
+        \node[lab,anchor=north] at (9.563,-0.420) {150};
+        \draw[thesis guide] (10.525,-0.350) -- (10.525,3.650);
+        \draw[ThesisMuted] (10.525,-0.350) -- (10.525,-0.410);
+        \node[lab,anchor=north] at (10.525,-0.420) {300};
+        \draw[thesis guide] (11.488,-0.350) -- (11.488,3.650);
+        \draw[ThesisMuted] (11.488,-0.350) -- (11.488,-0.410);
+        \node[lab,anchor=north] at (11.488,-0.420) {450};
+        \draw[ThesisMuted!55,dashed,line width=0.5pt] (8.600,1.550) -- (12.450,1.550);
+        \draw[ThesisMuted] (8.600,-0.350) rectangle (12.450,3.650);
+        \draw[ThesisTeal!38,line width=2.3pt,line cap=round] (0.659,3.000) -- (3.556,3.000);
+        \node[seeddot,fill=ThesisTeal] at (3.678,3.180) {};
+        \node[seeddot,fill=ThesisTeal] at (3.861,3.240) {};
+        \node[seeddot,fill=ThesisTeal] at (3.129,3.300) {};
+        \node[finaldot,fill=ThesisTeal] at (3.556,3.000) {};
+        \node[lab,text=ThesisTeal,anchor=west,inner sep=1pt] at (3.656,3.000) {40.4};
+        \fill[ThesisTeal!78] (4.950,2.840) rectangle (6.627,3.160);
+        \draw[ThesisTeal,line width=0.6pt] (4.950,2.840) rectangle (6.627,3.160);
+        \node[lab,text=ThesisTeal,anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.5pt] at (6.667,3.000) {31.9};
+        \fill[ThesisTeal!78] (8.600,2.840) rectangle (8.648,3.160);
+        \draw[ThesisTeal,line width=0.6pt] (8.600,2.840) rectangle (8.648,3.160);
+        \node[lab,text=ThesisTeal,anchor=west,inner sep=2pt] at (8.648,3.000) {8\,s (0.2\,h)};
+        \draw[ThesisBlue!38,line width=2.3pt,line cap=round] (0.659,2.100) -- (2.275,2.100);
+        \node[seeddot,fill=ThesisBlue] at (2.763,2.280) {};
+        \node[seeddot,fill=ThesisBlue] at (2.214,2.340) {};
+        \node[seeddot,fill=ThesisBlue] at (1.848,2.400) {};
+        \node[finaldot,fill=ThesisBlue] at (2.275,2.100) {};
+        \node[lab,text=ThesisBlue,anchor=west,inner sep=1pt] at (2.375,2.100) {29.4};
+        \fill[ThesisBlue!78] (4.950,1.940) rectangle (7.439,2.260);
+        \draw[ThesisBlue,line width=0.6pt] (4.950,1.940) rectangle (7.439,2.260);
+        \node[lab,text=ThesisBlue,anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.5pt] at (7.479,2.100) {47.4};
+        \fill[ThesisBlue!78] (8.600,1.940) rectangle (8.641,2.260);
+        \draw[ThesisBlue,line width=0.6pt] (8.600,1.940) rectangle (8.641,2.260);
+        \node[lab,text=ThesisBlue,anchor=west,inner sep=2pt] at (8.641,2.100) {6\,s (0.2\,h)};
+        \draw[ThesisOrange!38,line width=2.3pt,line cap=round] (0.476,1.000) -- (2.427,1.000);
+        \node[seeddot,fill=ThesisOrange] at (2.580,1.180) {};
+        \node[seeddot,fill=ThesisOrange] at (2.488,1.240) {};
+        \node[seeddot,fill=ThesisOrange] at (2.214,1.300) {};
+        \node[finaldot,fill=ThesisOrange] at (2.427,1.000) {};
+        \node[lab,text=ThesisOrange,anchor=west,inner sep=1pt] at (2.527,1.000) {30.7};
+        \fill[ThesisOrange!78] (4.950,0.840) rectangle (5.252,1.160);
+        \draw[ThesisOrange,line width=0.6pt] (4.950,0.840) rectangle (5.252,1.160);
+        \node[lab,text=ThesisOrange,anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.5pt] at (5.292,1.000) {5.8};
+        \fill[ThesisOrange!78] (8.600,0.840) rectangle (9.489,1.160);
+        \draw[ThesisOrange,line width=0.6pt] (8.600,0.840) rectangle (9.489,1.160);
+        \node[lab,text=ThesisOrange,anchor=west,inner sep=2pt] at (9.489,1.000) {139\,s (3.8\,h)};
+        \draw[ThesisRose!38,line width=2.3pt,line cap=round] (0.476,0.100) -- (1.635,0.100);
+        \node[seeddot,fill=ThesisRose] at (1.848,0.280) {};
+        \node[seeddot,fill=ThesisRose] at (1.574,0.340) {};
+        \node[seeddot,fill=ThesisRose] at (1.482,0.400) {};
+        \node[finaldot,fill=ThesisRose] at (1.635,0.100) {};
+        \node[lab,text=ThesisRose,anchor=west,inner sep=1pt] at (1.735,0.100) {24.0};
+        \fill[ThesisRose!78] (4.950,-0.060) rectangle (5.233,0.260);
+        \draw[ThesisRose,line width=0.6pt] (4.950,-0.060) rectangle (5.233,0.260);
+        \node[lab,text=ThesisRose,anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.5pt] at (5.273,0.100) {5.4};
+        \fill[ThesisRose!78] (8.600,-0.060) rectangle (10.543,0.260);
+        \draw[ThesisRose,line width=0.6pt] (8.600,-0.060) rectangle (10.543,0.260);
+        \node[lab,text=ThesisRose,anchor=west,inner sep=2pt] at (10.543,0.100) {303\,s (8.4\,h)};
+        \node[finaldot,fill=ThesisInk] at (0.250,-0.970) {};
+        \node[lab,anchor=west] at (0.360,-0.970) {Final model};
+        \node[seeddot,fill=ThesisInk!70] at (2.750,-0.970) {};
+        \node[lab,anchor=west] at (2.860,-0.970) {runs with different seeds};
+    \end{tikzpicture}
+    \caption{
+        Verifiable-reward (VR) setting on Countdown, comparing ES and GRPO with and without LoRA on Qwen2.5-1.5B-Instruct.
+        In the first-order pipeline the model is loaded in bf16, whereas for ES it is loaded in fp16 (Section~\ref{sec:numerical_considerations}), hence the different pre-trained baseline accuracies.
+        The times in (c), measured on four A100 GPUs for GRPO and four V100 GPUs for ES, exclude the evaluations made along the run.
+    }
+    \label{fig:lora_rlvr}
+\end{figure}

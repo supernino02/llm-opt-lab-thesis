@@ -1,0 +1,16 @@
+\begin{minialgorithm}{Adam.}\label{alg:adam}
+\begin{algorithmic}
+\Require Initial point $x_0$, step sizes $\{\alpha_k\}$, decay rates $\beta_1,\beta_2\in[0,1)$, constant $\delta>0$, stopping tolerance $\varepsilon>0$.
+\State $m_0\gets0$, $v_0\gets0$, $k\gets0$
+\While{$\lVert\nabla f(x_k)\rVert_2>\varepsilon$}
+    \State $g_k\gets\nabla f(x_k)$.
+    \State $m_{k+1}\gets\beta_1 m_k+(1-\beta_1)g_k$.
+    \State $v_{k+1}\gets\beta_2 v_k+(1-\beta_2)g_k^{2}$.
+    \State $\hat m_{k+1}\gets m_{k+1}/(1-\beta_1^{k+1})$.
+    \State $\hat v_{k+1}\gets v_{k+1}/(1-\beta_2^{k+1})$.
+    \State $x_{k+1}\gets x_k-\alpha_k\,\hat m_{k+1}/\bigl(\sqrt{\hat v_{k+1}}+\delta\bigr)$.
+    \State $k\gets k+1$.
+\EndWhile
+\State \Return $x_k$.
+\end{algorithmic}
+\end{minialgorithm}

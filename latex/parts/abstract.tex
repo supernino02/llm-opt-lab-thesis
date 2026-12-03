@@ -1,0 +1,11 @@
+% LOCKED
+\begin{abstract}
+    Large Language Models acquire broad general capabilities during initial training on a large corpus of text, but are not yet tailored to specific tasks or user needs.
+    For this reason, additional \emph{post-training} stages are required to steer them towards desired behaviours, for which several distinct methodologies exist.
+    While they are usually implemented with backpropagation, its heavy memory and hardware requirements have motivated \emph{zeroth-order} alternatives that operate in a \emph{black-box} setting, where forward evaluations of perturbed models each return only a single scalar objective value, and these values guide the iterative update of the model parameters.
+    In this thesis, we first bring the diverse post-training approaches and their gradient-based implementations under a common optimization framework, and then express their zeroth-order counterparts within the same formulation by mirroring first-order methods.
+    Building on this parallel, we investigate experimentally whether design choices that hold in first-order post-training actually carry over to the zeroth-order regime.
+    Within the methods and budgets studied, our experiments show that this parallel holds only in part: scalar evaluations still provide a valid direction of improvement, yet yield little useful information for per-parameter adaptation.
+    Consequently, techniques borrowed directly from gradient-based training, such as restricting the search space or adapting per-parameter step sizes, bring no consistent advantage over perturbing all parameters at the same scale.
+    Our findings therefore suggest pursuing approaches tailored to forward-only evaluation, such as exploiting internal signals computed during the forward pass or searching across candidate models directly, rather than designing zeroth-order methods as approximations of backpropagation.
+\end{abstract}

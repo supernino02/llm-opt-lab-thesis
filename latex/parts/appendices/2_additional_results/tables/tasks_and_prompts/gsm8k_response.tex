@@ -1,0 +1,11 @@
+\paragraph*{GSM8K Response.}\label{ex:gsm8k_response}
+\leavevmode\hfill\tasktype{CoT \& Formatted Answer}\par\nopagebreak\smallskip
+\noindent{\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \hline
+    Prompt & \texttt{<{}|im\_start|>{}system}\newline \texttt{Solve the mathematics problem step by step. End your response with the final answer in the format '{}\#\#\#\# <{}answer>{}'{}.<{}|im\_end|>{}}\newline \texttt{<{}|im\_start|>{}user}\newline \texttt{A one-{}year subscription to a newspaper is offered with a 45\% discount. How much does the discounted subscription cost if a subscription normally costs \$80?<{}|im\_end|>{}}\newline \texttt{<{}|im\_start|>{}assistant} \\
+    Response & \texttt{To solve this problem,{} we need to calculate the discounted price of the subscription. [\dots]}\newline \texttt{1. Calculate the discount amount:}\newline \texttt{\mbox{}\ \ \ \textbackslash[ \textbackslash text\{Discount amount\} = 45\textbackslash\% \textbackslash times 80 = 0.45 \textbackslash times 80 = 36 \textbackslash]}\newline \texttt{2. Subtract the discount amount from the original price to find the discounted price:}\newline \texttt{\mbox{}\ \ \ \textbackslash[ \textbackslash text\{Discounted price\} = 80 -{} 36 = 44 \textbackslash]}\newline \texttt{So,{} the discounted subscription costs \$44. The final answer is:}\newline \texttt{\#\#\#\# \$44} \\
+    Reference & \texttt{We calculate first the discount: 80 * 45 / 100 = \$<{}<{}80*45/100=36>{}>{}36}\newline \texttt{So,{} the discounted subscription amounts to 80 \textendash{} 36 = \$<{}<{}80-{}36=44>{}>{}44}\newline \texttt{\#\#\#\# 44} \\
+    Answer & \texttt{44} \\
+    \hline
+\end{tabularx}}

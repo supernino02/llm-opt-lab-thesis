@@ -1,0 +1,39 @@
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\footnotesize, text=ThesisInk},
+        x=1cm,y=1cm
+    ]
+        \foreach \offset/\pa/\pb/\pc/\col/\heading in {
+            0/0.20/0.50/0.30/ThesisOrange/{Prediction A: $\mathbf{r}_A$},
+            4.1/0.60/0.30/0.10/ThesisBlue/{Target $\mathbf{p}$},
+            8.2/0.50/0.35/0.15/ThesisOrange/{Prediction B: $\mathbf{r}_B$}}{
+            \begin{scope}[xshift=\offset cm]
+                \node at (1.7,2.75) {\heading};
+                \draw[thesis axis] (0,0) -- (3.55,0);
+                \draw[thesis axis] (0,0) -- (0,2.25);
+                \foreach \tick in {0,1}{
+                    \draw[ThesisMuted] (-0.05,{2*\tick}) -- (0.05,{2*\tick});
+                    \ifdim\offset pt=0pt
+                        \node[anchor=east,font=\scriptsize] at (-0.09,{2*\tick}) {$\tick$};
+                    \fi
+                }
+                \foreach \xx/\prob/\word in {0.7/\pa/clear,1.8/\pb/cloudy,2.9/\pc/cat}{
+                    \pgfmathsetmacro{\shade}{25+75*\prob}
+                    \fill[\col!\shade!white]
+                        ({\xx-0.26},0) rectangle ({\xx+0.26},{2*\prob});
+                    \node[anchor=south,font=\scriptsize] at (\xx,{2*\prob+0.02})
+                        {\pgfmathprintnumber[fixed,precision=2]{\prob}};
+                    \node[anchor=north,font=\scriptsize] at (\xx,-0.09) {\texttt{\word}};
+                }
+            \end{scope}
+        }
+        \node at (1.7,-0.75) {$\ell_{\mathrm{CE}}(\mathbf{r}_A,\mathbf{p})\approx 1.29$};
+        \node at (9.9,-0.75) {$\ell_{\mathrm{CE}}(\mathbf{r}_B,\mathbf{p})\approx 0.92$};
+    \end{tikzpicture}
+    \caption{Two different predictions, $\mathbf{r}_A$ and $\mathbf{r}_B$, compared with the same target distribution $\mathbf{p}$ (center) in a toy vocabulary.
+        Prediction B has a lower cross-entropy loss than prediction A.
+        Cross-entropy weights each negative log predicted probability by the corresponding target probability.}
+    \label{fig:cross_entropy_loss}
+\end{figure}
