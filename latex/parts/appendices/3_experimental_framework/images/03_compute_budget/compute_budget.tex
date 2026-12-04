@@ -1,0 +1,50 @@
+% LOCKED
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=0.47cm,
+        every node/.style={font=\footnotesize,text=ThesisInk}]
+        \def\barstart{0.80}
+        \def\barwidth{7.60}
+        \def\barhalfheight{0.27}
+        \def\totalcolumn{9.75}
+
+        \fill[ThesisBlue!85] (\barstart,7.85) rectangle ++(0.30,0.42);
+        \node[anchor=west] at (\barstart+0.38,8.06) {One run per recipe};
+        \fill[ThesisOrange!85] (4.50,7.85) rectangle ++(0.30,0.42);
+        \node[anchor=west] at (4.88,8.06) {Additional repetitions};
+        \node[anchor=east,text=ThesisMuted] at (\totalcolumn,8.06) {Total};
+
+        \foreach \tick in {0,500,1000,1500} {
+            \pgfmathsetmacro{\tickx}{\barstart+\barwidth*(\tick/1800)}
+            \draw[ThesisGrid] (\tickx,0.55) -- (\tickx,7.45);
+            \node[anchor=north,text=ThesisMuted,font=\scriptsize] at (\tickx,0.43)
+                {\pgfmathprintnumber[1000 sep={\,}]{\tick}};
+        }
+        \node[anchor=north] at (\barstart+0.5*\barwidth,-0.23) {GPU-hours};
+
+        \foreach \row/\topic/\first/\total in {
+            7/{Numerical precision}/16.5/40.3,
+            6/{\S6.1 Objectives and estimators}/415.2/433.0,
+            5/{\S6.2 Population and update scaling}/153.6/214.9,
+            4/{\S6.3 Subspace restrictions}/554.0/943.4,
+            3/{\S6.4 Adaptive perturbations}/704.4/996.1,
+            2/{\S6.5 Benchmark}/1180.6/1725.8,
+            1/{Held-out test evaluation}/0.9/2.3
+        } {
+            \pgfmathsetmacro{\midpointx}{\barstart+\barwidth*(\first/1800)}
+            \pgfmathsetmacro{\endpointx}{\barstart+\barwidth*(\total/1800)}
+            \fill[ThesisBlue!85] (\barstart,\row-\barhalfheight)
+                rectangle (\midpointx,\row+\barhalfheight);
+            \fill[ThesisOrange!85] (\midpointx,\row-\barhalfheight)
+                rectangle (\endpointx,\row+\barhalfheight);
+            \node[anchor=east] at (\barstart-0.10,\row) {\topic};
+            \node[anchor=east] at (\totalcolumn,\row)
+                {\pgfmathprintnumber[fixed,fixed zerofill,precision=1,1000 sep={\,}]{\total}};
+        }
+    \end{tikzpicture}
+    \caption{%
+        Estimated GPU-hours by experiment, calculated as the number of allocated GPUs multiplied by elapsed job time or, where timings are unavailable, projected runtime.
+        The estimates count shared baselines separately when sections are run independently and include monitoring where full job timings are available; the benchmark cost in Table~\ref{tab:final_comparison_cost} counts training time only.
+    }
+    \label{fig:compute_budget}
+\end{figure}

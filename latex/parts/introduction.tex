@@ -46,7 +46,8 @@ By separating global step dynamics from fine-grained parameter structure, this t
     \item \textbf{Unified pipeline and cross-method benchmark (Chapter~\ref{chap:experimental_methodology} and Section~\ref{sec:final_comparison}):} Providing a reproducible framework with half-precision safeguards and a cross-method benchmark, where zeroth-order methods reach comparable plateaus with no single winner, while supervised fine-tuning generally remains ahead.
 \end{itemize}
 
-The experimental framework and the scripts and configurations needed to reproduce the experiments are available on GitHub as \texttt{llm-opt-lab}\footnote{\url{https://github.com/supernino02/llm-opt-lab}}.
+The experimental framework is available on GitHub as \texttt{llm-opt-lab}\footnote{\url{https://github.com/supernino02/llm-opt-lab}}.
+Appendix~\ref{app:additional_results} links the experiment configurations and the archive of recorded runs.
 
 These conclusions are subject to experimental limitations: our evaluation covers a single model family, budgets up to a few thousand candidate evaluations, and black-box methods operating on dense or per-coordinate updates.
 Approaches that exploit internal model signals or adapt fewer, structured coarse scales fall outside our experiments and may behave differently; these limitations and the resulting directions for future work are discussed in the Conclusions.
